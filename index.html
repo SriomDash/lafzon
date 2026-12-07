@@ -1,1300 +1,411 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>lafzon — Ghazal, Shayari &amp; Nazm</title>
-<meta name="description" content="A quiet, uncluttered space to write and read only three things: Ghazal, Shayari, and Nazm.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Noto+Nastaliq+Urdu:wght@400;600;700&family=Tiro+Devanagari+Hindi:ital@0;1&display=swap" rel="stylesheet">
-<style>
-:root {
-  --bg: #FAF5F0;
-  --bg-subtle: #F3EAE2;
-  --surface: #FFFFFF;
-  --ink: #1A182B;
-  --ink-soft: #3E3B52;
-  --muted: #6C6880;
-  --line: #E8DDD3;
-  --line-strong: #D6C7BA;
-  --accent: #C81E00;
-  --accent-hover: #A91800;
-  --accent-soft: #FCECE8;
-  --ghazal-bg: #FDEEEB;
-  --ghazal-ink: #A3220A;
-  --shayari-bg: #FDF2DF;
-  --shayari-ink: #8A5300;
-  --nazm-bg: #ECEEF9;
-  --nazm-ink: #2C3778;
-  --shadow-sm: 0 1px 2px rgba(26, 24, 43, 0.04), 0 6px 20px rgba(26, 24, 43, 0.03);
-  --shadow-md: 0 2px 6px rgba(26, 24, 43, 0.05), 0 14px 32px rgba(26, 24, 43, 0.05);
-  --radius-lg: 20px;
-  --radius-md: 12px;
-  --radius-pill: 999px;
-  color-scheme: light;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --bg: #0D1021;
-    --bg-subtle: #141830;
-    --surface: #151A33;
-    --ink: #F2EFF9;
-    --ink-soft: #D6D2E6;
-    --muted: #9894B2;
-    --line: #242A4C;
-    --line-strong: #353D6B;
-    --accent: #FF5B3D;
-    --accent-hover: #FF7156;
-    --accent-soft: rgba(255, 91, 61, 0.14);
-    --ghazal-bg: rgba(255, 91, 61, 0.14);
-    --ghazal-ink: #FF947E;
-    --shayari-bg: rgba(240, 166, 58, 0.15);
-    --shayari-ink: #F7C26B;
-    --nazm-bg: rgba(139, 152, 232, 0.16);
-    --nazm-ink: #B7C0F7;
-    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25), 0 8px 24px rgba(0, 0, 0, 0.18);
-    --shadow-md: 0 2px 8px rgba(0, 0, 0, 0.35), 0 16px 36px rgba(0, 0, 0, 0.25);
-    color-scheme: dark;
-  }
-}
-
-:root[data-theme="dark"] {
-  --bg: #0D1021;
-  --bg-subtle: #141830;
-  --surface: #151A33;
-  --ink: #F2EFF9;
-  --ink-soft: #D6D2E6;
-  --muted: #9894B2;
-  --line: #242A4C;
-  --line-strong: #353D6B;
-  --accent: #FF5B3D;
-  --accent-hover: #FF7156;
-  --accent-soft: rgba(255, 91, 61, 0.14);
-  --ghazal-bg: rgba(255, 91, 61, 0.14);
-  --ghazal-ink: #FF947E;
-  --shayari-bg: rgba(240, 166, 58, 0.15);
-  --shayari-ink: #F7C26B;
-  --nazm-bg: rgba(139, 152, 232, 0.16);
-  --nazm-ink: #B7C0F7;
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25), 0 8px 24px rgba(0, 0, 0, 0.18);
-  --shadow-md: 0 2px 8px rgba(0, 0, 0, 0.35), 0 16px 36px rgba(0, 0, 0, 0.25);
-  color-scheme: dark;
-}
-
-*, *::before, *::after {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
-}
-
-html {
-  scroll-behavior: smooth;
-  background: var(--bg);
-}
-
-body {
-  min-height: 100svh;
-  display: flex;
-  flex-direction: column;
-  background:
-    radial-gradient(60rem 36rem at 50% -10rem, var(--accent-soft), transparent 70%),
-    var(--bg);
-  color: var(--ink);
-  font-family: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
-  font-size: 1rem;
-  line-height: 1.6;
-  -webkit-font-smoothing: antialiased;
-  padding-top: env(safe-area-inset-top, 0px);
-  padding-bottom: env(safe-area-inset-bottom, 0px);
-}
-
-:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-  border-radius: 6px;
-}
-
-.sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border: 0;
-}
-
-.shell {
-  width: 100%;
-  max-width: 680px;
-  margin-inline: auto;
-  padding-inline: clamp(1rem, 4vw, 1.5rem);
-}
-
-/* Header */
-.topbar {
-  padding-block: 1.5rem 1.25rem;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-}
-
-.brand {
-  display: flex;
-  align-items: baseline;
-  gap: 0.65rem;
-  text-decoration: none;
-  color: inherit;
-}
-
-.brand h1 {
-  font-size: 1.45rem;
-  font-weight: 700;
-  letter-spacing: -0.03em;
-  line-height: 1;
-}
-
-.brand-ur {
-  font-family: "Noto Nastaliq Urdu", serif;
-  font-size: 1.35rem;
-  font-weight: 600;
-  color: var(--accent);
-  line-height: 1.4;
-}
-
-.brand-sub {
-  font-size: 0.875rem;
-  color: var(--muted);
-  margin-top: 0.15rem;
-}
-
-.theme-btn {
-  font: inherit;
-  font-size: 0.85rem;
-  font-weight: 500;
-  color: var(--muted);
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-pill);
-  padding: 0.4rem 0.9rem;
-  cursor: pointer;
-  transition: color 0.2s, border-color 0.2s, transform 0.15s;
-}
-
-.theme-btn:hover {
-  color: var(--ink);
-  border-color: var(--line-strong);
-}
-
-.theme-btn:active {
-  transform: scale(0.97);
-}
-
-/* Composer */
-.composer {
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-lg);
-  padding: clamp(1.1rem, 3vw, 1.5rem);
-  box-shadow: var(--shadow-md);
-}
-
-.form-picker {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 0.4rem;
-  background: var(--bg-subtle);
-  padding: 0.3rem;
-  border-radius: var(--radius-md);
-}
-
-.form-tab {
-  font: inherit;
-  border: 0;
-  background: transparent;
-  color: var(--muted);
-  border-radius: 9px;
-  padding: 0.55rem 0.5rem;
-  cursor: pointer;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.05rem;
-  transition: background 0.2s, color 0.2s, box-shadow 0.2s;
-}
-
-.form-tab:hover {
-  color: var(--ink);
-}
-
-.form-tab[aria-pressed="true"] {
-  background: var(--surface);
-  color: var(--ink);
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
-}
-
-.form-tab-name {
-  font-size: 0.95rem;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-}
-
-.form-tab-native {
-  font-family: "Tiro Devanagari Hindi", serif;
-  font-size: 0.8rem;
-  opacity: 0.78;
-  line-height: 1.3;
-}
-
-.form-tab[aria-pressed="true"] .form-tab-name {
-  color: var(--accent);
-}
-
-.composer-fields {
-  margin-top: 1rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-}
-
-.title-input {
-  width: 100%;
-  border: 0;
-  border-bottom: 1px solid var(--line);
-  background: transparent;
-  color: var(--ink);
-  font-family: "Newsreader", "Tiro Devanagari Hindi", Georgia, serif;
-  font-size: 1.15rem;
-  font-weight: 500;
-  padding: 0.45rem 0.15rem 0.6rem;
-  transition: border-color 0.2s;
-}
-
-.title-input::placeholder {
-  color: var(--muted);
-  opacity: 0.7;
-}
-
-.title-input:focus {
-  outline: none;
-  border-bottom-color: var(--accent);
-}
-
-.poem-input {
-  width: 100%;
-  min-height: 7.5rem;
-  resize: vertical;
-  border: 0;
-  background: transparent;
-  color: var(--ink);
-  padding: 0.65rem 0.15rem;
-  font-family: "Newsreader", Georgia, serif;
-  font-size: 1.18rem;
-  line-height: 1.85;
-}
-
-.poem-input::placeholder {
-  color: var(--muted);
-  opacity: 0.68;
-  font-style: italic;
-}
-
-.poem-input:focus {
-  outline: none;
-}
-
-/* Automatic script typography */
-.script-hi {
-  font-family: "Tiro Devanagari Hindi", "Noto Serif Devanagari", serif;
-  font-size: 1.24rem;
-  line-height: 1.95;
-  direction: ltr;
-  text-align: left;
-}
-
-.script-ur {
-  font-family: "Noto Nastaliq Urdu", "Noto Naskh Arabic", serif;
-  font-size: 1.22rem;
-  line-height: 2.45;
-  direction: rtl;
-  text-align: right;
-}
-
-.script-ro {
-  font-family: "Newsreader", Georgia, serif;
-  font-size: 1.18rem;
-  line-height: 1.82;
-  direction: ltr;
-  text-align: left;
-}
-
-.composer-foot {
-  margin-top: 0.85rem;
-  padding-top: 0.9rem;
-  border-top: 1px solid var(--line);
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-}
-
-.author-input {
-  flex: 1 1 11rem;
-  min-width: 0;
-  font: inherit;
-  font-size: 0.92rem;
-  color: var(--ink);
-  background: var(--bg-subtle);
-  border: 1px solid transparent;
-  border-radius: var(--radius-pill);
-  padding: 0.52rem 0.95rem;
-  transition: border-color 0.2s, background 0.2s;
-}
-
-.author-input::placeholder {
-  color: var(--muted);
-}
-
-.author-input:focus {
-  outline: none;
-  background: var(--surface);
-  border-color: var(--line-strong);
-}
-
-.post-btn {
-  font: inherit;
-  font-size: 0.93rem;
-  font-weight: 600;
-  color: #FFFFFF;
-  background: var(--accent);
-  border: 0;
-  border-radius: var(--radius-pill);
-  padding: 0.58rem 1.35rem;
-  cursor: pointer;
-  transition: background 0.2s, transform 0.15s;
-}
-
-.post-btn:hover {
-  background: var(--accent-hover);
-}
-
-.post-btn:active {
-  transform: scale(0.98);
-}
-
-.composer-error {
-  margin-top: 0.6rem;
-  font-size: 0.875rem;
-  color: var(--accent);
-  min-height: 1.3em;
-}
-
-.composer-error:empty {
-  display: none;
-}
-
-/* Feed Filter Bar */
-.feed-section {
-  margin-top: 2rem;
-  flex: 1;
-}
-
-.filter-bar {
-  display: flex;
-  align-items: center;
-  gap: 0.45rem;
-  flex-wrap: wrap;
-  padding-bottom: 1rem;
-  border-bottom: 1px solid var(--line);
-}
-
-.filter-btn {
-  font: inherit;
-  font-size: 0.9rem;
-  font-weight: 500;
-  color: var(--muted);
-  background: transparent;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-pill);
-  padding: 0.38rem 0.95rem;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  transition: background 0.2s, color 0.2s, border-color 0.2s;
-}
-
-.filter-btn:hover {
-  color: var(--ink);
-  border-color: var(--line-strong);
-}
-
-.filter-btn[aria-pressed="true"] {
-  background: var(--ink);
-  color: var(--bg);
-  border-color: var(--ink);
-}
-
-.filter-count {
-  font-size: 0.78rem;
-  opacity: 0.72;
-}
-
-/* Posts Stream */
-.posts {
-  margin-top: 1.25rem;
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-}
-
-.post {
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-lg);
-  padding: clamp(1.25rem, 3vw, 1.75rem);
-  box-shadow: var(--shadow-sm);
-  animation: fadeSlide 0.3s ease both;
-}
-
-@keyframes fadeSlide {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-.post-meta {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-  flex-wrap: wrap;
-}
-
-.post-meta-left {
-  display: flex;
-  align-items: center;
-  gap: 0.65rem;
-  flex-wrap: wrap;
-}
-
-.badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  font-size: 0.78rem;
-  font-weight: 600;
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
-  padding: 0.24rem 0.7rem;
-  border-radius: var(--radius-pill);
-}
-
-.badge-ghazal {
-  background: var(--ghazal-bg);
-  color: var(--ghazal-ink);
-}
-
-.badge-shayari {
-  background: var(--shayari-bg);
-  color: var(--shayari-ink);
-}
-
-.badge-nazm {
-  background: var(--nazm-bg);
-  color: var(--nazm-ink);
-}
-
-.post-author {
-  font-size: 0.9rem;
-  font-weight: 500;
-  color: var(--ink-soft);
-}
-
-.post-time {
-  font-size: 0.82rem;
-  color: var(--muted);
-}
-
-.post-title {
-  margin-top: 1rem;
-  font-weight: 600;
-  color: var(--ink);
-  letter-spacing: -0.01em;
-}
-
-.post-title.script-ro {
-  font-size: 1.3rem;
-  line-height: 1.35;
-}
-
-.post-title.script-hi {
-  font-size: 1.38rem;
-  line-height: 1.5;
-}
-
-.post-title.script-ur {
-  font-size: 1.4rem;
-  line-height: 2.1;
-}
-
-.post-body {
-  margin-top: 0.85rem;
-  color: var(--ink);
-  white-space: pre-wrap;
-  word-break: break-word;
-}
-
-.post-title + .post-body {
-  margin-top: 0.65rem;
-}
-
-.post-actions {
-  margin-top: 1.25rem;
-  padding-top: 0.85rem;
-  border-top: 1px solid var(--line);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-}
-
-.post-actions-left,
-.post-actions-right {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-
-.act-btn {
-  font: inherit;
-  font-size: 0.86rem;
-  font-weight: 500;
-  color: var(--muted);
-  background: transparent;
-  border: 1px solid transparent;
-  border-radius: var(--radius-pill);
-  padding: 0.3rem 0.72rem;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  transition: color 0.18s, background 0.18s, border-color 0.18s;
-}
-
-.act-btn:hover {
-  color: var(--ink);
-  background: var(--bg-subtle);
-}
-
-.act-btn[aria-pressed="true"] {
-  color: var(--accent);
-  background: var(--accent-soft);
-}
-
-.act-btn-danger:hover {
-  color: var(--accent);
-  background: var(--accent-soft);
-}
-
-.act-delete-confirm {
-  color: var(--accent);
-  background: var(--accent-soft);
-  border-color: transparent;
-}
-
-.act-delete-confirm:hover {
-  background: var(--accent);
-  color: #FFFFFF;
-}
-
-.empty-state {
-  text-align: center;
-  padding: 3rem 1.25rem;
-  color: var(--muted);
-  border: 1px dashed var(--line-strong);
-  border-radius: var(--radius-lg);
-}
-
-.empty-state p {
-  max-width: 30ch;
-  margin-inline: auto;
-}
-
-/* Footer */
-footer {
-  margin-top: 3.5rem;
-  padding-block: 1.5rem 2.25rem;
-  text-align: center;
-  font-size: 0.84rem;
-  color: var(--muted);
-}
-
-@media (max-width: 480px) {
-  .topbar {
-    padding-block: 1.1rem 1rem;
-  }
-  .composer-foot {
-    flex-direction: column;
-    align-items: stretch;
-  }
-  .author-input {
-    flex: none;
-    width: 100%;
-  }
-  .post-btn {
-    width: 100%;
-    text-align: center;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
-    animation: none !important;
-    transition: none !important;
-  }
-  html {
-    scroll-behavior: auto;
-  }
-}
-</style>
-</head>
-<body>
-
-<header class="shell topbar">
-  <div>
-    <a class="brand" href="#top" id="top">
-      <h1>lafzon</h1>
-      <span class="brand-ur" dir="rtl" lang="ur">لفظوں</span>
-    </a>
-    <p class="brand-sub">Only Ghazal, Shayari &amp; Nazm.</p>
-  </div>
-  <button class="theme-btn" id="theme-toggle" type="button" aria-label="Toggle color theme">Dark</button>
-</header>
-
-<main class="shell">
-  <section class="composer" aria-label="Write a new post">
-    <form id="post-form" novalidate>
-      <div class="form-picker" role="group" aria-label="Choose form">
-        <button class="form-tab" id="pick-ghazal" type="button" data-form="ghazal" aria-pressed="false">
-          <span class="form-tab-name">Ghazal</span>
-          <span class="form-tab-native" lang="hi">ग़ज़ल</span>
-        </button>
-        <button class="form-tab" id="pick-shayari" type="button" data-form="shayari" aria-pressed="true">
-          <span class="form-tab-name">Shayari</span>
-          <span class="form-tab-native" lang="hi">शायरी</span>
-        </button>
-        <button class="form-tab" id="pick-nazm" type="button" data-form="nazm" aria-pressed="false">
-          <span class="form-tab-name">Nazm</span>
-          <span class="form-tab-native" lang="hi">नज़्म</span>
-        </button>
-      </div>
-
-      <div class="composer-fields">
-        <label class="sr-only" for="poem-title">Title (optional)</label>
-        <input
-          class="title-input"
-          id="poem-title"
-          type="text"
-          maxlength="120"
-          placeholder="Title (optional)"
-          autocomplete="off"
-        >
-
-        <label class="sr-only" for="poem-body">Write your verse</label>
-        <textarea
-          class="poem-input script-ro"
-          id="poem-body"
-          rows="4"
-          maxlength="4000"
-          placeholder="Write your shayari in Hindi, Urdu, or Roman…"
-          required
-        ></textarea>
-      </div>
-
-      <p class="composer-error" id="composer-error" role="alert"></p>
-
-      <div class="composer-foot">
-        <label class="sr-only" for="poem-author">Pen name</label>
-        <input
-          class="author-input"
-          id="poem-author"
-          type="text"
-          maxlength="48"
-          placeholder="Pen name / तख़ल्लुस (optional)"
-          autocomplete="nickname"
-        >
-        <button class="post-btn" id="submit-post" type="submit">Post Shayari</button>
-      </div>
-    </form>
-  </section>
-
-  <section class="feed-section" aria-label="Published verses">
-    <div class="filter-bar" role="group" aria-label="Filter by form">
-      <button class="filter-btn" id="filter-all" type="button" data-filter="all" aria-pressed="true">
-        All <span class="filter-count" id="count-all">0</span>
-      </button>
-      <button class="filter-btn" id="filter-ghazal" type="button" data-filter="ghazal" aria-pressed="false">
-        Ghazal <span class="filter-count" id="count-ghazal">0</span>
-      </button>
-      <button class="filter-btn" id="filter-shayari" type="button" data-filter="shayari" aria-pressed="false">
-        Shayari <span class="filter-count" id="count-shayari">0</span>
-      </button>
-      <button class="filter-btn" id="filter-nazm" type="button" data-filter="nazm" aria-pressed="false">
-        Nazm <span class="filter-count" id="count-nazm">0</span>
-      </button>
-    </div>
-
-    <div class="posts" id="posts-feed" aria-live="polite"></div>
-  </section>
-</main>
-
-<footer class="shell">
-  lafzon.in · Ghazal, Shayari &amp; Nazm · Posts are saved locally in your browser.
-</footer>
-
-<script>
-(function () {
-  var ALLOWED_FORMS = ['ghazal', 'shayari', 'nazm'];
-  var FORM_META = {
-    ghazal: {
-      label: 'Ghazal',
-      native: 'ग़ज़ल',
-      placeholder: 'Write your ghazal — couplets linked by rhyme and refrain…',
-      titlePlaceholder: 'Title or matla (optional)'
-    },
-    shayari: {
-      label: 'Shayari',
-      native: 'शायरी',
-      placeholder: 'Write your shayari in Hindi, Urdu, or Roman…',
-      titlePlaceholder: 'Title (optional)'
-    },
-    nazm: {
-      label: 'Nazm',
-      native: 'नज़्म',
-      placeholder: 'Write your nazm — a poem around a single thought…',
-      titlePlaceholder: 'Title of the nazm (optional)'
-    }
-  };
-
-  var STORAGE_POSTS = 'lafzon:posts:v2';
-  var STORAGE_WAH = 'lafzon:wah:v2';
-  var STORAGE_AUTHOR = 'lafzon:author:v2';
-  var STORAGE_THEME = 'lafzon:theme';
-
-  var SEED_POSTS = [
-    {
-      id: 'seed-1',
-      form: 'shayari',
-      title: '',
-      body: 'कुछ बातें लफ़्ज़ों में नहीं समातीं,\nफिर भी लफ़्ज़ ही उन्हें घर देते हैं।',
-      author: 'lafzon',
-      createdAt: Date.now() - 1000 * 60 * 45,
-      wah: 12,
-      owned: false
-    },
-    {
-      id: 'seed-2',
-      form: 'ghazal',
-      title: 'हवाओं का पता',
-      body: 'तेरा नाम हवाओं पर लिखा था मैंने,\nअब हर झोंका तेरा पता देता है।\n\nख़ामोशी भी एक ज़बान है इस शहर में,\nशोर हर बात को अधूरी बना देता है।\n\nगिरना बुरा नहीं, उठना सलीक़े से सीख,\nरास्ता चलने वालों को मंज़िल बता देता है।',
-      author: 'lafzon',
-      createdAt: Date.now() - 1000 * 60 * 60 * 3,
-      wah: 19,
-      owned: false
-    },
-    {
-      id: 'seed-3',
-      form: 'nazm',
-      title: 'चाय की भाप',
-      body: 'कुछ यादें चाय की भाप जैसी होती हैं—\nउठती हैं,\nकमरे में चुपचाप महकती हैं,\nऔर देखते-देखते बिखर जाती हैं।\n\nपीछे रह जाती है बस एक गुनगुनी ख़ामोशी,\nऔर प्याली के किनारे ठहरा हुआ शाम का रंग।',
-      author: 'lafzon',
-      createdAt: Date.now() - 1000 * 60 * 60 * 8,
-      wah: 15,
-      owned: false
-    },
-    {
-      id: 'seed-4',
-      form: 'shayari',
-      title: '',
-      body: 'اس نے بس اتنا کہا تھا، "پھر ملیں گے"\nاور ہم عمر بھر دروازہ کھولے بیٹھے ہیں',
-      author: 'lafzon',
-      createdAt: Date.now() - 1000 * 60 * 60 * 16,
-      wah: 24,
-      owned: false
-    },
-    {
-      id: 'seed-5',
-      form: 'ghazal',
-      title: 'Shehar ki khidkiyan',
-      body: 'Shehar bahut bada hai, par koi apna nahin,\nHar khidki mein roshni hai, kisi mein sapna nahin.\n\nJo reh gaya tha hothon par, wohi sabse gehra tha,\nHar dard ko lafzon mein kehna bhi zaroori nahin.',
-      author: 'lafzon',
-      createdAt: Date.now() - 1000 * 60 * 60 * 28,
-      wah: 9,
-      owned: false
-    },
-    {
-      id: 'seed-6',
-      form: 'nazm',
-      title: 'Ankahi baatein',
-      body: 'Sabse gehri baatein aksar bina bole kahi jaati hain—\nchupchaap paas aa baithna,\nek purane khat ka barson daraaz mein salamat rehna.\n\nShayad isi liye shayari apni lagti hai;\nwoh ankahi baaton ko saans lene ki jagah deti hai.',
-      author: 'lafzon',
-      createdAt: Date.now() - 1000 * 60 * 60 * 40,
-      wah: 11,
-      owned: false
-    }
-  ];
-
-  // Theme handling
-  var root = document.documentElement;
-  var themeBtn = document.getElementById('theme-toggle');
-
-  function isDark() {
-    var saved = root.getAttribute('data-theme');
-    return saved ? saved === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
-  }
-
-  function syncThemeLabel() {
-    themeBtn.textContent = isDark() ? 'Light' : 'Dark';
-  }
-
-  try {
-    var storedTheme = localStorage.getItem(STORAGE_THEME);
-    if (storedTheme === 'light' || storedTheme === 'dark') {
-      root.setAttribute('data-theme', storedTheme);
-    }
-  } catch (e) {}
-  syncThemeLabel();
-
-  themeBtn.addEventListener('click', function () {
-    var next = isDark() ? 'light' : 'dark';
-    root.setAttribute('data-theme', next);
-    try { localStorage.setItem(STORAGE_THEME, next); } catch (e) {}
-    syncThemeLabel();
-  });
-
-  // Script detection (Urdu / Devanagari / Roman)
-  function detectScript(text) {
-    if (!text) return 'ro';
-    var ur = (text.match(/[\u0600-\u06FF\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFF]/g) || []).length;
-    var hi = (text.match(/[\u0900-\u097F]/g) || []).length;
-    if (ur > 0 && ur >= hi) return 'ur';
-    if (hi > 0) return 'hi';
-    return 'ro';
-  }
-
-  function applyScriptClass(el, text) {
-    var sc = detectScript(text);
-    el.classList.remove('script-hi', 'script-ur', 'script-ro');
-    el.classList.add('script-' + sc);
-    el.dir = sc === 'ur' ? 'rtl' : 'ltr';
-    el.lang = sc === 'ro' ? 'en' : sc;
-  }
-
-  // Storage helpers
-  function loadPosts() {
-    try {
-      var raw = localStorage.getItem(STORAGE_POSTS);
-      if (raw) {
-        var parsed = JSON.parse(raw);
-        if (Array.isArray(parsed)) {
-          return parsed.filter(function (p) {
-            return p && ALLOWED_FORMS.indexOf(p.form) !== -1 && typeof p.body === 'string' && p.body.trim();
-          });
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+
+  <!-- Primary SEO Meta Tags -->
+  <title>lafzon — Independent Writers &amp; Original Ghazal, Shayari &amp; Nazm</title>
+  <meta name="title" content="lafzon — Independent Writers &amp; Original Ghazal, Shayari &amp; Nazm">
+  <meta name="description" content="Discover independent writers and their original works on lafzon — a quiet, uncluttered literary home to publish and read authentic Ghazal, Shayari, and Nazm in Hindi, Urdu, and Roman scripts.">
+  <meta name="keywords" content="independent writers, independent writers and their works, independent poets, Indian independent writers, self-published poetry, indie writers platform, original ghazal, Hindi shayari, Urdu nazm, literary community India, publish poetry online, independent Hindi writers, independent Urdu poets, contemporary shayari, Roman Urdu poetry, creative writing works, lafzon, lafzon.in">
+  <meta name="author" content="lafzon">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+  <meta name="theme-color" content="#FAF5EC">
+  <link rel="canonical" href="https://lafzon.in/">
+
+  <!-- Icons & Manifest -->
+  <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
+  <link rel="manifest" href="site.webmanifest">
+
+  <!-- Open Graph / Social Sharing -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="lafzon">
+  <meta property="og:url" content="https://lafzon.in/">
+  <meta property="og:title" content="lafzon — Home for Independent Writers &amp; Their Works">
+  <meta property="og:description" content="Read and publish original Ghazal, Shayari, and Nazm by independent writers in Hindi, Urdu, and Roman scripts.">
+  <meta property="og:image" content="https://lafzon.in/assets/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="lafzon logo — fountain pen nib and calligraphic L for independent writers of Ghazal, Shayari, and Nazm">
+  <meta property="og:locale" content="en_IN">
+
+  <!-- Twitter / X Card -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:url" content="https://lafzon.in/">
+  <meta name="twitter:title" content="lafzon — Independent Writers &amp; Original Ghazal, Shayari &amp; Nazm">
+  <meta name="twitter:description" content="A quiet literary platform showcasing independent writers and their original Ghazal, Shayari, and Nazm in Hindi, Urdu, and Roman scripts.">
+  <meta name="twitter:image" content="https://lafzon.in/assets/og-image.png">
+
+  <!-- Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,500;1,600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Noto+Nastaliq+Urdu:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Tiro+Devanagari+Hindi:ital@0;1&display=swap" rel="stylesheet">
+
+  <!-- Stylesheet -->
+  <link rel="stylesheet" href="css/styles.css">
+
+  <!-- Structured Data (JSON-LD) for Search Engines -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Organization",
+        "@id": "https://lafzon.in/#organization",
+        "name": "lafzon",
+        "alternateName": "لفظوں",
+        "url": "https://lafzon.in/",
+        "logo": {
+          "@type": "ImageObject",
+          "url": "https://lafzon.in/assets/lafzon-icon-512.png",
+          "width": 512,
+          "height": 512
+        },
+        "description": "An independent literary platform dedicated to independent writers and their original Ghazal, Shayari, and Nazm works across Hindi, Urdu, and Roman scripts."
+      },
+      {
+        "@type": "WebSite",
+        "@id": "https://lafzon.in/#website",
+        "url": "https://lafzon.in/",
+        "name": "lafzon — Independent Writers & Their Works",
+        "description": "Discover independent writers and read or publish original Ghazal, Shayari, and Nazm in Hindi, Urdu, and Roman scripts.",
+        "inLanguage": ["en", "hi", "ur"],
+        "publisher": {
+          "@id": "https://lafzon.in/#organization"
+        },
+        "potentialAction": {
+          "@type": "SearchAction",
+          "target": "https://lafzon.in/?q={search_term_string}",
+          "query-input": "required name=search_term_string"
+        }
+      },
+      {
+        "@type": "CollectionPage",
+        "@id": "https://lafzon.in/#collection",
+        "url": "https://lafzon.in/",
+        "name": "Independent Writers' Works — Ghazal, Shayari & Nazm Anthology",
+        "isPartOf": {
+          "@id": "https://lafzon.in/#website"
+        },
+        "about": [
+          "Independent Writers",
+          "Original Poetry",
+          "Ghazal",
+          "Shayari",
+          "Nazm",
+          "Hindi Literature",
+          "Urdu Literature"
+        ],
+        "mainEntity": {
+          "@type": "ItemList",
+          "name": "Featured Works by Independent Writers",
+          "itemListElement": [
+            {
+              "@type": "ListItem",
+              "position": 1,
+              "item": {
+                "@type": "CreativeWork",
+                "name": "हवाओं का पता",
+                "genre": "Ghazal",
+                "inLanguage": "hi",
+                "author": { "@type": "Person", "name": "lafzon" }
+              }
+            },
+            {
+              "@type": "ListItem",
+              "position": 2,
+              "item": {
+                "@type": "CreativeWork",
+                "name": "चाय की भाप",
+                "genre": "Nazm",
+                "inLanguage": "hi",
+                "author": { "@type": "Person", "name": "lafzon" }
+              }
+            },
+            {
+              "@type": "ListItem",
+              "position": 3,
+              "item": {
+                "@type": "CreativeWork",
+                "name": "Shehar ki khidkiyan",
+                "genre": "Ghazal",
+                "inLanguage": "en",
+                "author": { "@type": "Person", "name": "lafzon" }
+              }
+            },
+            {
+              "@type": "ListItem",
+              "position": 4,
+              "item": {
+                "@type": "CreativeWork",
+                "name": "Ankahi baatein",
+                "genre": "Nazm",
+                "inLanguage": "en",
+                "author": { "@type": "Person", "name": "lafzon" }
+              }
+            }
+          ]
         }
       }
-    } catch (e) {}
-    return SEED_POSTS.slice();
+    ]
   }
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <div class="reading-progress" id="reading-progress" aria-hidden="true"></div>
 
-  function savePosts() {
-    try { localStorage.setItem(STORAGE_POSTS, JSON.stringify(posts)); } catch (e) {}
-  }
+  <!-- Header -->
+  <header class="shell topbar reveal-up" style="--delay: 0ms" id="top">
+    <a class="brand" href="#top" aria-label="lafzon — Home for Independent Writers">
+      <span class="brand-emblem">
+        <img
+          src="assets/lafzon-logo.png"
+          alt="lafzon logo — calligraphic fountain pen L"
+          width="42"
+          height="42"
+          decoding="async"
+        >
+      </span>
+      <span class="brand-text">
+        <span class="brand-title-row">
+          <span class="brand-name">lafzon</span>
+          <span class="brand-ur" dir="rtl" lang="ur">لفظوں</span>
+        </span>
+        <span class="brand-tagline">Independent Writers · Ghazal, Shayari &amp; Nazm</span>
+      </span>
+    </a>
 
-  function loadWah() {
-    try {
-      var parsed = JSON.parse(localStorage.getItem(STORAGE_WAH) || '[]');
-      return Array.isArray(parsed) ? parsed : [];
-    } catch (e) {
-      return [];
-    }
-  }
+    <div class="topbar-controls">
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a class="nav-link" href="#compose">Write</a>
+        <a class="nav-link" href="#works">Works</a>
+        <a class="nav-link" href="#independent-writers">About</a>
+      </nav>
 
-  function saveWah() {
-    try { localStorage.setItem(STORAGE_WAH, JSON.stringify(wahIds)); } catch (e) {}
-  }
+      <div class="theme-switcher" role="group" aria-label="Choose reading color scheme">
+        <button class="theme-opt" type="button" data-theme-choice="paper" aria-pressed="true">Paper</button>
+        <button class="theme-opt" type="button" data-theme-choice="sepia" aria-pressed="false">Sepia</button>
+        <button class="theme-opt" type="button" data-theme-choice="night" aria-pressed="false">Night</button>
+      </div>
+    </div>
+  </header>
 
-  // Relative time formatter
-  function timeAgo(ts) {
-    var diff = Math.max(0, Math.floor((Date.now() - ts) / 1000));
-    if (diff < 45) return 'Just now';
-    if (diff < 3600) return Math.floor(diff / 60) + 'm ago';
-    if (diff < 86400) return Math.floor(diff / 3600) + 'h ago';
-    var days = Math.floor(diff / 86400);
-    if (days < 30) return days + 'd ago';
-    return new Date(ts).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
-  }
+  <!-- Main Content -->
+  <main class="shell" id="main-content">
 
-  function copyText(text, btn) {
-    var original = btn.textContent;
-    function done() {
-      btn.textContent = 'Copied';
-      setTimeout(function () { btn.textContent = original; }, 1400);
-    }
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).then(done, fallback);
-    } else {
-      fallback();
-    }
-    function fallback() {
-      var ta = document.createElement('textarea');
-      ta.value = text;
-      ta.style.position = 'fixed';
-      ta.style.opacity = '0';
-      document.body.appendChild(ta);
-      ta.select();
-      try { document.execCommand('copy'); done(); } catch (e) {}
-      document.body.removeChild(ta);
-    }
-  }
+    <!-- Editorial Hero -->
+    <section class="hero reveal-up" style="--delay: 70ms" aria-labelledby="hero-heading">
+      <span class="hero-eyebrow">
+        <span class="hero-dot" aria-hidden="true"></span>
+        Independent Literary Space
+      </span>
+      <h1 class="hero-title" id="hero-heading">
+        Where <em>independent writers</em> give their words a quiet home.
+      </h1>
+      <p class="hero-lead">
+        Discover original works by independent poets and writers — dedicated strictly to
+        <strong>Ghazal</strong>, <strong>Shayari</strong>, and <strong>Nazm</strong> across
+        Hindi (Devanagari), Urdu (Nastaliq), and Roman scripts. No noise, no algorithms — just verse.
+      </p>
 
-  // State
-  var posts = loadPosts();
-  var wahIds = loadWah();
-  var selectedForm = 'shayari';
-  var activeFilter = 'all';
-  var confirmingDeleteId = null;
+      <div class="hero-actions">
+        <a class="btn-primary" href="#compose">Publish Your Verse</a>
+        <a class="btn-ghost" href="#works">Explore Writers' Works</a>
+      </div>
 
-  // DOM refs
-  var formEl = document.getElementById('post-form');
-  var titleEl = document.getElementById('poem-title');
-  var bodyEl = document.getElementById('poem-body');
-  var authorEl = document.getElementById('poem-author');
-  var submitBtn = document.getElementById('submit-post');
-  var errorEl = document.getElementById('composer-error');
-  var feedEl = document.getElementById('posts-feed');
+      <div class="hero-stats" aria-label="Collection summary">
+        <div class="stat-item">
+          <span class="stat-value" id="stat-works">6</span>
+          <span class="stat-label">Published Works</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-value" id="stat-writers">1</span>
+          <span class="stat-label">Independent Voices</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-value">3 Scripts</span>
+          <span class="stat-label">Hindi · Urdu · Roman</span>
+        </div>
+      </div>
+    </section>
 
-  // Restore last used pen name
-  try {
-    var savedAuthor = localStorage.getItem(STORAGE_AUTHOR);
-    if (savedAuthor) authorEl.value = savedAuthor;
-  } catch (e) {}
+    <div class="ornament-divider reveal-up" style="--delay: 120ms" aria-hidden="true">✦ &nbsp; Pen a Verse &nbsp; ✦</div>
 
-  // Composer form switcher (strictly ghazal, shayari, nazm)
-  function setComposerForm(form) {
-    if (ALLOWED_FORMS.indexOf(form) === -1) return;
-    selectedForm = form;
-    var meta = FORM_META[form];
-    document.querySelectorAll('.form-tab').forEach(function (btn) {
-      btn.setAttribute('aria-pressed', btn.dataset.form === form ? 'true' : 'false');
-    });
-    titleEl.placeholder = meta.titlePlaceholder;
-    bodyEl.placeholder = meta.placeholder;
-    submitBtn.textContent = 'Post ' + meta.label;
-    errorEl.textContent = '';
-  }
+    <!-- Verse Composer -->
+    <section class="composer reveal-up" style="--delay: 160ms" id="compose" aria-label="Publish a new verse">
+      <div class="composer-head">
+        <h2 class="composer-heading">Compose</h2>
+        <span class="script-pill" id="script-indicator">Auto script · हिंदी / اردو / Roman</span>
+      </div>
 
-  document.querySelectorAll('.form-tab').forEach(function (btn) {
-    btn.addEventListener('click', function () {
-      setComposerForm(btn.dataset.form);
-      bodyEl.focus();
-    });
-  });
+      <form id="post-form" novalidate>
+        <div class="form-picker" role="group" aria-label="Choose poetic form">
+          <button class="form-tab" id="pick-ghazal" type="button" data-form="ghazal" aria-pressed="false">
+            <span class="form-tab-name">Ghazal</span>
+            <span class="form-tab-native" lang="hi">ग़ज़ल</span>
+          </button>
+          <button class="form-tab" id="pick-shayari" type="button" data-form="shayari" aria-pressed="true">
+            <span class="form-tab-name">Shayari</span>
+            <span class="form-tab-native" lang="hi">शायरी</span>
+          </button>
+          <button class="form-tab" id="pick-nazm" type="button" data-form="nazm" aria-pressed="false">
+            <span class="form-tab-name">Nazm</span>
+            <span class="form-tab-native" lang="hi">नज़्म</span>
+          </button>
+        </div>
 
-  // Auto-grow textarea & live script typography
-  function syncInputScripts() {
-    applyScriptClass(bodyEl, bodyEl.value);
-    bodyEl.style.height = 'auto';
-    bodyEl.style.height = Math.max(120, bodyEl.scrollHeight) + 'px';
-  }
+        <div class="composer-fields">
+          <label class="sr-only" for="poem-title">Title (optional)</label>
+          <input
+            class="title-input"
+            id="poem-title"
+            type="text"
+            maxlength="120"
+            placeholder="Title (optional)"
+            autocomplete="off"
+          >
 
-  bodyEl.addEventListener('input', function () {
-    errorEl.textContent = '';
-    syncInputScripts();
-  });
+          <label class="sr-only" for="poem-body">Write your verse</label>
+          <textarea
+            class="poem-input script-ro"
+            id="poem-body"
+            rows="4"
+            maxlength="4000"
+            placeholder="Write your shayari in Hindi, Urdu, or Roman…"
+            required
+          ></textarea>
+        </div>
 
-  titleEl.addEventListener('input', function () {
-    applyScriptClass(titleEl, titleEl.value);
-  });
+        <p class="composer-error" id="composer-error" role="alert"></p>
 
-  // Cmd/Ctrl + Enter to post
-  bodyEl.addEventListener('keydown', function (e) {
-    if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
-      e.preventDefault();
-      formEl.requestSubmit();
-    }
-  });
+        <div class="composer-foot">
+          <label class="sr-only" for="poem-author">Writer pen name or takhallus</label>
+          <input
+            class="author-input"
+            id="poem-author"
+            type="text"
+            maxlength="48"
+            placeholder="Pen name / तख़ल्लुस (optional)"
+            autocomplete="nickname"
+          >
+          <div class="composer-submit-wrap">
+            <span class="shortcut-hint" aria-hidden="true">Ctrl + Enter</span>
+            <button class="post-btn" id="submit-post" type="submit">Publish Shayari</button>
+          </div>
+        </div>
+      </form>
+    </section>
 
-  // Publish handler
-  formEl.addEventListener('submit', function (e) {
-    e.preventDefault();
-    if (ALLOWED_FORMS.indexOf(selectedForm) === -1) return;
+    <div class="ornament-divider reveal-up" style="--delay: 210ms" aria-hidden="true">✦ &nbsp; Anthology of Works &nbsp; ✦</div>
 
-    var rawBody = bodyEl.value.replace(/\r\n/g, '\n').trim();
-    if (!rawBody) {
-      errorEl.textContent = 'Please write your ' + FORM_META[selectedForm].label.toLowerCase() + ' before posting.';
-      bodyEl.focus();
-      return;
-    }
+    <!-- Published Works Stream -->
+    <section class="feed-section reveal-up" style="--delay: 250ms" id="works" aria-label="Published works by independent writers">
+      <div class="feed-header">
+        <div class="feed-controls-row">
+          <div class="filter-bar" role="group" aria-label="Filter works by literary form">
+            <button class="filter-btn" id="filter-all" type="button" data-filter="all" aria-pressed="true">
+              All <span class="filter-count" id="count-all">0</span>
+            </button>
+            <button class="filter-btn" id="filter-ghazal" type="button" data-filter="ghazal" aria-pressed="false">
+              Ghazal <span class="filter-count" id="count-ghazal">0</span>
+            </button>
+            <button class="filter-btn" id="filter-shayari" type="button" data-filter="shayari" aria-pressed="false">
+              Shayari <span class="filter-count" id="count-shayari">0</span>
+            </button>
+            <button class="filter-btn" id="filter-nazm" type="button" data-filter="nazm" aria-pressed="false">
+              Nazm <span class="filter-count" id="count-nazm">0</span>
+            </button>
+          </div>
 
-    var rawTitle = titleEl.value.trim();
-    var rawAuthor = authorEl.value.trim();
+          <div class="search-wrap">
+            <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <label class="sr-only" for="feed-search">Search independent writers and their works</label>
+            <input
+              class="search-input"
+              id="feed-search"
+              type="search"
+              placeholder="Search writers or verses…"
+              autocomplete="off"
+            >
+          </div>
+        </div>
 
-    if (rawAuthor) {
-      try { localStorage.setItem(STORAGE_AUTHOR, rawAuthor); } catch (err) {}
-    }
+        <div class="active-writer-bar" id="active-writer-bar" hidden>
+          <span>Showing works by independent writer <strong id="active-writer-name"></strong></span>
+          <button class="clear-writer-btn" id="clear-writer-filter" type="button">Show all writers</button>
+        </div>
+      </div>
 
-    var newPost = {
-      id: 'p-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7),
-      form: selectedForm,
-      title: rawTitle,
-      body: rawBody,
-      author: rawAuthor || 'Anonymous',
-      createdAt: Date.now(),
-      wah: 0,
-      owned: true
-    };
+      <div class="posts" id="posts-feed" aria-live="polite"></div>
+    </section>
 
-    posts.unshift(newPost);
-    savePosts();
+    <!-- SEO & Editorial Section for Independent Writers -->
+    <section class="about-writers reveal-up" style="--delay: 300ms" id="independent-writers" aria-labelledby="writers-about-title">
+      <div class="about-writers-head">
+        <h2 id="writers-about-title">Built for Independent Writers &amp; Original Works</h2>
+        <p>
+          <strong>lafzon</strong> celebrates independent writers, self-published poets, and everyday storytellers
+          who write from the heart. Every line is typeset automatically in its native script — whether you compose
+          in Devanagari Hindi, Nastaliq Urdu, or Roman transliteration — so your work is read with the dignity it deserves.
+        </p>
+      </div>
 
-    titleEl.value = '';
-    bodyEl.value = '';
-    errorEl.textContent = '';
-    applyScriptClass(titleEl, '');
-    syncInputScripts();
+      <div class="forms-grid">
+        <article class="form-card">
+          <h3>Ghazal <span lang="hi">ग़ज़ल</span></h3>
+          <p>
+            Linked couplets (<em>ash'aar</em>) bound by a shared meter, rhyme (<em>qaafiya</em>), and refrain
+            (<em>radeef</em>), where each sher stands as a complete world of its own.
+          </p>
+        </article>
 
-    if (activeFilter !== 'all' && activeFilter !== selectedForm) {
-      setFilter(selectedForm);
-    } else {
-      render();
-    }
-  });
+        <article class="form-card">
+          <h3>Shayari <span lang="hi">शायरी</span></h3>
+          <p>
+            Distilled two-line or four-line verses carrying raw emotion, longing, wit, and reflection — written
+            by independent voices for intimate reading.
+          </p>
+        </article>
 
-  // Filter handling
-  function setFilter(next) {
-    activeFilter = next;
-    confirmingDeleteId = null;
-    document.querySelectorAll('.filter-btn').forEach(function (btn) {
-      btn.setAttribute('aria-pressed', btn.dataset.filter === next ? 'true' : 'false');
-    });
-    render();
-  }
+        <article class="form-card">
+          <h3>Nazm <span lang="hi">नज़्म</span></h3>
+          <p>
+            Free-flowing or metered poetry woven around a single theme, memory, or narrative arc — giving
+            independent writers room to breathe.
+          </p>
+        </article>
+      </div>
+    </section>
+  </main>
 
-  document.querySelectorAll('.filter-btn').forEach(function (btn) {
-    btn.addEventListener('click', function () {
-      setFilter(btn.dataset.filter);
-    });
-  });
+  <!-- Footer -->
+  <footer class="shell site-footer">
+    <div class="footer-brand">
+      <img
+        class="footer-logo"
+        src="assets/lafzon-logo.png"
+        alt="lafzon emblem"
+        width="28"
+        height="28"
+        loading="lazy"
+      >
+      <span>lafzon</span>
+    </div>
+    <p>lafzon.in · A quiet anthology for independent writers and their original Ghazal, Shayari &amp; Nazm.</p>
+    <p class="footer-note">Drafts and published posts are currently saved locally in your browser.</p>
+  </footer>
 
-  // Build post element safely using DOM nodes (no HTML injection)
-  function createPostCard(post) {
-    var article = document.createElement('article');
-    article.className = 'post';
-    article.dataset.id = post.id;
+  <!-- Toast Notification -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-    // Meta row
-    var meta = document.createElement('div');
-    meta.className = 'post-meta';
-
-    var metaLeft = document.createElement('div');
-    metaLeft.className = 'post-meta-left';
-
-    var badge = document.createElement('span');
-    badge.className = 'badge badge-' + post.form;
-    badge.textContent = FORM_META[post.form].label;
-
-    var author = document.createElement('span');
-    author.className = 'post-author';
-    author.textContent = post.author;
-
-    metaLeft.appendChild(badge);
-    metaLeft.appendChild(author);
-
-    var time = document.createElement('time');
-    time.className = 'post-time';
-    time.dateTime = new Date(post.createdAt).toISOString();
-    time.textContent = timeAgo(post.createdAt);
-
-    meta.appendChild(metaLeft);
-    meta.appendChild(time);
-    article.appendChild(meta);
-
-    // Optional title
-    if (post.title) {
-      var h2 = document.createElement('h2');
-      h2.className = 'post-title';
-      applyScriptClass(h2, post.title);
-      h2.textContent = post.title;
-      article.appendChild(h2);
-    }
-
-    // Poem body
-    var body = document.createElement('p');
-    body.className = 'post-body';
-    applyScriptClass(body, post.body);
-    body.textContent = post.body;
-    article.appendChild(body);
-
-    // Actions
-    var actions = document.createElement('div');
-    actions.className = 'post-actions';
-
-    var actionsLeft = document.createElement('div');
-    actionsLeft.className = 'post-actions-left';
-
-    var liked = wahIds.indexOf(post.id) !== -1;
-    var wahBtn = document.createElement('button');
-    wahBtn.type = 'button';
-    wahBtn.className = 'act-btn act-wah';
-    wahBtn.dataset.id = post.id;
-    wahBtn.setAttribute('aria-pressed', liked ? 'true' : 'false');
-    wahBtn.textContent = 'Wah · ' + (post.wah || 0);
-
-    var copyBtn = document.createElement('button');
-    copyBtn.type = 'button';
-    copyBtn.className = 'act-btn act-copy';
-    copyBtn.dataset.id = post.id;
-    copyBtn.textContent = 'Copy';
-
-    actionsLeft.appendChild(wahBtn);
-    actionsLeft.appendChild(copyBtn);
-    actions.appendChild(actionsLeft);
-
-    if (post.owned) {
-      var actionsRight = document.createElement('div');
-      actionsRight.className = 'post-actions-right';
-
-      if (confirmingDeleteId === post.id) {
-        var confirmBtn = document.createElement('button');
-        confirmBtn.type = 'button';
-        confirmBtn.className = 'act-btn act-btn-danger act-delete-confirm';
-        confirmBtn.dataset.id = post.id;
-        confirmBtn.textContent = 'Confirm delete';
-
-        var cancelBtn = document.createElement('button');
-        cancelBtn.type = 'button';
-        cancelBtn.className = 'act-btn act-delete-cancel';
-        cancelBtn.textContent = 'Cancel';
-
-        actionsRight.appendChild(confirmBtn);
-        actionsRight.appendChild(cancelBtn);
-      } else {
-        var delBtn = document.createElement('button');
-        delBtn.type = 'button';
-        delBtn.className = 'act-btn act-btn-danger act-delete';
-        delBtn.dataset.id = post.id;
-        delBtn.textContent = 'Delete';
-        actionsRight.appendChild(delBtn);
-      }
-      actions.appendChild(actionsRight);
-    }
-
-    article.appendChild(actions);
-    return article;
-  }
-
-  function render() {
-    var counts = { all: posts.length, ghazal: 0, shayari: 0, nazm: 0 };
-    posts.forEach(function (p) {
-      if (counts[p.form] !== undefined) counts[p.form]++;
-    });
-
-    document.getElementById('count-all').textContent = counts.all;
-    document.getElementById('count-ghazal').textContent = counts.ghazal;
-    document.getElementById('count-shayari').textContent = counts.shayari;
-    document.getElementById('count-nazm').textContent = counts.nazm;
-
-    var visible = activeFilter === 'all'
-      ? posts
-      : posts.filter(function (p) { return p.form === activeFilter; });
-
-    feedEl.innerHTML = '';
-
-    if (visible.length === 0) {
-      var empty = document.createElement('div');
-      empty.className = 'empty-state';
-      var msg = document.createElement('p');
-      var label = activeFilter === 'all' ? 'verse' : FORM_META[activeFilter].label.toLowerCase();
-      msg.textContent = 'No ' + label + ' posted yet. Write the first one above.';
-      empty.appendChild(msg);
-      feedEl.appendChild(empty);
-      return;
-    }
-
-    var frag = document.createDocumentFragment();
-    visible.forEach(function (post) {
-      frag.appendChild(createPostCard(post));
-    });
-    feedEl.appendChild(frag);
-  }
-
-  // Delegated post actions
-  feedEl.addEventListener('click', function (e) {
-    var btn = e.target.closest('button');
-    if (!btn) return;
-    var id = btn.dataset.id;
-
-    if (btn.classList.contains('act-wah')) {
-      var post = posts.find(function (p) { return p.id === id; });
-      if (!post) return;
-      var idx = wahIds.indexOf(id);
-      if (idx === -1) {
-        wahIds.push(id);
-        post.wah = (post.wah || 0) + 1;
-      } else {
-        wahIds.splice(idx, 1);
-        post.wah = Math.max(0, (post.wah || 0) - 1);
-      }
-      saveWah();
-      savePosts();
-      render();
-      return;
-    }
-
-    if (btn.classList.contains('act-copy')) {
-      var target = posts.find(function (p) { return p.id === id; });
-      if (!target) return;
-      var formatted = (target.title ? target.title + '\n\n' : '') +
-        target.body + '\n— ' + target.author + ' (lafzon.in)';
-      copyText(formatted, btn);
-      return;
-    }
-
-    if (btn.classList.contains('act-delete')) {
-      confirmingDeleteId = id;
-      render();
-      return;
-    }
-
-    if (btn.classList.contains('act-delete-cancel')) {
-      confirmingDeleteId = null;
-      render();
-      return;
-    }
-
-    if (btn.classList.contains('act-delete-confirm')) {
-      posts = posts.filter(function (p) { return p.id !== id; });
-      confirmingDeleteId = null;
-      savePosts();
-      render();
-    }
-  });
-
-  setComposerForm('shayari');
-  render();
-})();
-</script>
+  <!-- Structured Scripts -->
+  <script src="js/data.js" defer></script>
+  <script src="js/app.js" defer></script>
 </body>
 </html>

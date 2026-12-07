@@ -1,0 +1,22 @@
+{
+  "name": "lafzon — Independent Writers & Original Ghazal, Shayari & Nazm",
+  "short_name": "lafzon",
+  "description": "A quiet, uncluttered literary home for independent writers and their original Ghazal, Shayari, and Nazm in Hindi, Urdu, and Roman scripts.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FAF5EC",
+  "theme_color": "#142548",
+  "icons": [
+    {
+      "src": "assets/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "assets/lafzon-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
