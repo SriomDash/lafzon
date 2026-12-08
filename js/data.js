@@ -1,7 +1,7 @@
 /**
- * lafzon — Static Data & Configuration
- * Keeps literary form definitions, storage keys, and featured works
- * by independent writers cleanly separated from UI logic.
+ * lafzon — Static Data & Literary Configuration
+ * Holds poetic form definitions, opening epigraph couplets,
+ * storage keys, and featured works by independent writers.
  */
 (function (global) {
   'use strict';
@@ -12,22 +12,40 @@
     ghazal: {
       label: 'Ghazal',
       native: 'ग़ज़ल',
-      placeholder: 'Write your ghazal — couplets linked by rhyme (qaafiya) and refrain (radeef)…',
+      placeholder: 'Compose your ghazal — couplets bound by qaafiya and radeef…',
       titlePlaceholder: 'Title or matla (optional)'
     },
     shayari: {
       label: 'Shayari',
       native: 'शायरी',
-      placeholder: 'Write your shayari in Hindi, Urdu, or Roman…',
-      titlePlaceholder: 'Title (optional)'
+      placeholder: 'Let your shayari rest on the page — in Hindi, Urdu, or Roman…',
+      titlePlaceholder: 'Title or unwaan (optional)'
     },
     nazm: {
       label: 'Nazm',
       native: 'नज़्म',
-      placeholder: 'Write your nazm — a poem unfolding around a single thought…',
+      placeholder: 'Unfold your nazm around a single quiet thought…',
       titlePlaceholder: 'Title of the nazm (optional)'
     }
   };
+
+  var OPENING_COUPLETS = [
+    {
+      text: 'कुछ बातें लफ़्ज़ों में नहीं समातीं,\nफिर भी लफ़्ज़ ही उन्हें घर देते हैं।',
+      credit: '— Sher-e-Aghaaz · lafzon',
+      script: 'hi'
+    },
+    {
+      text: 'خاموشی جب قلم اٹھا لیتی ہے\nتو کاغذ پر بھی روشنی اتر آتی ہے',
+      credit: '— Mehfil-e-lafzon · لفظوں',
+      script: 'ur'
+    },
+    {
+      text: 'Some silences ask for nothing more\nthan a quiet page and an unhurried pen.',
+      credit: '— An Anthology for Independent Writers',
+      script: 'ro'
+    }
+  ];
 
   var STORAGE_KEYS = {
     posts: 'lafzon:posts:v2',
@@ -102,6 +120,7 @@
   global.LAFZON_DATA = {
     ALLOWED_FORMS: ALLOWED_FORMS,
     FORM_META: FORM_META,
+    OPENING_COUPLETS: OPENING_COUPLETS,
     STORAGE_KEYS: STORAGE_KEYS,
     SEED_POSTS: SEED_POSTS
   };

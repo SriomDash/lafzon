@@ -8,16 +8,18 @@ A quiet, uncluttered literary platform for **independent writers and their origi
 lafzon-site/
 ├── index.html                  # Semantic HTML, SEO meta, Open Graph, JSON-LD
 ├── css/
-│   └── styles.css              # 3-theme design system (Paper, Sepia, Night) & animations
+│   └── styles.css              # Poetic Vintage Botanical & Editorial Collage CSS
 ├── js/
 │   ├── data.js                 # Form metadata, storage keys, featured seed works
-│   └── app.js                  # Theme manager, script detection, composer, search & feed
+│   └── app.js                  # Atmosphere toggle, script detection, composer, search & feed
 ├── assets/
 │   ├── lafzon-logo.png         # Optimized transparent web logo (320×320)
 │   ├── lafzon-icon-512.png     # Square medallion icon (512×512)
 │   ├── apple-touch-icon.png    # Touch icon (180×180)
 │   ├── favicon.png             # Browser favicon (64×64)
-│   └── og-image.png            # Open Graph / Twitter social share preview (1200×630)
+│   ├── og-image.png            # Open Graph / Twitter social share preview (1200×630)
+│   ├── botanical-hero.jpg      # Chiaroscuro hibiscus & marigold film photograph
+│   └── botanical-plate.jpg     # Candlelit brass nib & pressed petals film plate
 ├── robots.txt                  # Search engine crawl directives
 ├── sitemap.xml                 # XML sitemap
 ├── site.webmanifest            # Web app manifest

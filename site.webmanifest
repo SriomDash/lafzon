@@ -4,8 +4,8 @@
   "description": "A quiet, uncluttered literary home for independent writers and their original Ghazal, Shayari, and Nazm in Hindi, Urdu, and Roman scripts.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#FAF5EC",
-  "theme_color": "#142548",
+  "background_color": "#0F0C0A",
+  "theme_color": "#3B1016",
   "icons": [
     {
       "src": "assets/apple-touch-icon.png",

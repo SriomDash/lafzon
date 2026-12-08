@@ -1,8 +1,8 @@
 /**
- * lafzon — Application Controller
- * Handles 3-theme switching, automatic Urdu/Hindi/Roman typography,
- * verse publishing, search & independent writer filtering, scroll reveals,
- * and accessible toast feedback.
+ * lafzon — Vintage Botanical & Editorial Collage Controller
+ * Manages Velvet/Parchment atmospheres, rotating opening couplet,
+ * automatic Urdu/Hindi/Roman typesetting, alternating parchment & oxblood
+ * collage folios, Mehfil reading mode, and floating Wah applause.
  */
 (function (global) {
   'use strict';
@@ -12,28 +12,26 @@
 
   var ALLOWED_FORMS = DATA.ALLOWED_FORMS;
   var FORM_META = DATA.FORM_META;
+  var COUPLETS = DATA.OPENING_COUPLETS || [];
   var STORAGE = DATA.STORAGE_KEYS;
   var SEED_POSTS = DATA.SEED_POSTS;
 
-  var VALID_THEMES = ['paper', 'sepia', 'night'];
+  var VALID_THEMES = ['velvet', 'parchment'];
+  var THEME_HEX = { velvet: '#0F0C0A', parchment: '#EAE0CC' };
 
   // ------------------------------------------------------------------------
-  // 1. Theme Manager (Paper / Sepia / Night)
+  // 1. Visual Atmosphere Manager (Default: Velvet Obsidian & Oxblood)
   // ------------------------------------------------------------------------
   var root = document.documentElement;
   var themeButtons = Array.prototype.slice.call(document.querySelectorAll('.theme-opt'));
   var metaThemeColor = document.querySelector('meta[name="theme-color"]');
-  var THEME_HEX = { paper: '#FAF5EC', sepia: '#F2E7D3', night: '#090E1C' };
 
   function resolveInitialTheme() {
     try {
       var saved = localStorage.getItem(STORAGE.theme);
-      // Migrate legacy v1 light/dark values gracefully
-      if (saved === 'light') return 'paper';
-      if (saved === 'dark') return 'night';
       if (VALID_THEMES.indexOf(saved) !== -1) return saved;
     } catch (e) {}
-    return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'night' : 'paper';
+    return 'velvet';
   }
 
   function applyTheme(theme, persist) {
@@ -59,7 +57,31 @@
   });
 
   // ------------------------------------------------------------------------
-  // 2. Reading Progress Bar
+  // 2. Rotating Opening Couplet (Sher-e-Aghaaz)
+  // ------------------------------------------------------------------------
+  var epigraphVerseEl = document.getElementById('epigraph-verse');
+  var epigraphCreditEl = document.getElementById('epigraph-credit');
+  var coupletIndex = 0;
+
+  if (epigraphVerseEl && epigraphCreditEl && COUPLETS.length > 1) {
+    setInterval(function () {
+      coupletIndex = (coupletIndex + 1) % COUPLETS.length;
+      var item = COUPLETS[coupletIndex];
+      epigraphVerseEl.style.opacity = '0';
+      setTimeout(function () {
+        epigraphVerseEl.textContent = item.text;
+        epigraphVerseEl.className = 'epigraph-verse' +
+          (item.script === 'ur' ? ' is-ur' : item.script === 'ro' ? ' is-ro' : '');
+        epigraphVerseEl.dir = item.script === 'ur' ? 'rtl' : 'ltr';
+        epigraphVerseEl.lang = item.script === 'ro' ? 'en' : item.script;
+        epigraphCreditEl.textContent = item.credit;
+        epigraphVerseEl.style.opacity = '1';
+      }, 440);
+    }, 9500);
+  }
+
+  // ------------------------------------------------------------------------
+  // 3. Reading Progress Thread
   // ------------------------------------------------------------------------
   var progressBar = document.getElementById('reading-progress');
   function updateProgress() {
@@ -73,7 +95,7 @@
   updateProgress();
 
   // ------------------------------------------------------------------------
-  // 3. Toast Feedback
+  // 4. Toast & Floating Mushaira Applause
   // ------------------------------------------------------------------------
   var toastEl = document.getElementById('toast');
   var toastTimer = null;
@@ -85,16 +107,32 @@
     clearTimeout(toastTimer);
     toastTimer = setTimeout(function () {
       toastEl.classList.remove('is-shown');
-    }, 2200);
+    }, 2400);
+  }
+
+  function spawnWahFloat(anchorEl) {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (!anchorEl) return;
+    var rect = anchorEl.getBoundingClientRect();
+    var mote = document.createElement('span');
+    mote.className = 'wah-float';
+    mote.setAttribute('aria-hidden', 'true');
+    mote.textContent = 'वाह ✦';
+    mote.style.left = (rect.left + rect.width / 2) + 'px';
+    mote.style.top = (rect.top - 4) + 'px';
+    document.body.appendChild(mote);
+    setTimeout(function () {
+      if (mote.parentNode) mote.parentNode.removeChild(mote);
+    }, 1250);
   }
 
   // ------------------------------------------------------------------------
-  // 4. Script Detection (Urdu / Devanagari / Roman)
+  // 5. Automatic Multilingual Script Detection
   // ------------------------------------------------------------------------
   var SCRIPT_LABELS = {
-    ur: 'Urdu · Nastaliq',
+    ur: 'Urdu · Nastaliq (RTL)',
     hi: 'Hindi · Devanagari',
-    ro: 'Roman · Latin'
+    ro: 'Roman · Editorial Serif'
   };
 
   function detectScript(text) {
@@ -116,7 +154,7 @@
   }
 
   // ------------------------------------------------------------------------
-  // 5. Storage Helpers
+  // 6. Storage Helpers
   // ------------------------------------------------------------------------
   function loadPosts() {
     try {
@@ -151,8 +189,12 @@
   }
 
   // ------------------------------------------------------------------------
-  // 6. Utilities
+  // 7. Utilities
   // ------------------------------------------------------------------------
+  function padFolio(num) {
+    return num < 10 ? 'Folio 0' + num : 'Folio ' + num;
+  }
+
   function timeAgo(ts) {
     var diff = Math.max(0, Math.floor((Date.now() - ts) / 1000));
     if (diff < 45) return 'Just now';
@@ -188,7 +230,7 @@
   }
 
   // ------------------------------------------------------------------------
-  // 7. State & DOM References
+  // 8. State & DOM References
   // ------------------------------------------------------------------------
   var posts = loadPosts();
   var wahIds = loadWah();
@@ -197,7 +239,8 @@
   var activeWriter = null;
   var searchQuery = '';
   var confirmingDeleteId = null;
-  var justLikedId = null;
+  var currentVisible = [];
+  var mehfilIndex = -1;
 
   var formEl = document.getElementById('post-form');
   var titleEl = document.getElementById('poem-title');
@@ -211,17 +254,23 @@
   var writerBarEl = document.getElementById('active-writer-bar');
   var writerNameEl = document.getElementById('active-writer-name');
   var clearWriterBtn = document.getElementById('clear-writer-filter');
-  var statWorksEl = document.getElementById('stat-works');
-  var statWritersEl = document.getElementById('stat-writers');
 
-  // Restore last used pen name
+  var modalEl = document.getElementById('mehfil-modal');
+  var modalCloseBtn = document.getElementById('mehfil-close');
+  var modalBadgeEl = document.getElementById('mehfil-badge');
+  var modalTitleEl = document.getElementById('mehfil-title');
+  var modalBodyEl = document.getElementById('mehfil-body');
+  var modalSigEl = document.getElementById('mehfil-signature');
+  var modalPrevBtn = document.getElementById('mehfil-prev');
+  var modalNextBtn = document.getElementById('mehfil-next');
+
   try {
     var savedAuthor = localStorage.getItem(STORAGE.author);
     if (savedAuthor && authorEl) authorEl.value = savedAuthor;
   } catch (e) {}
 
   // ------------------------------------------------------------------------
-  // 8. Composer Controls
+  // 9. Composer Controls
   // ------------------------------------------------------------------------
   function setComposerForm(form) {
     if (ALLOWED_FORMS.indexOf(form) === -1) return;
@@ -232,7 +281,7 @@
     });
     titleEl.placeholder = meta.titlePlaceholder;
     bodyEl.placeholder = meta.placeholder;
-    submitBtn.textContent = 'Publish ' + meta.label;
+    submitBtn.textContent = 'Inscribe ' + meta.label;
     errorEl.textContent = '';
   }
 
@@ -246,10 +295,12 @@
   function syncInputScripts() {
     var sc = applyScriptClass(bodyEl, bodyEl.value);
     if (scriptBadgeEl) {
-      scriptBadgeEl.textContent = bodyEl.value.trim() ? SCRIPT_LABELS[sc] : 'Auto script · हिंदी / اردو / Roman';
+      scriptBadgeEl.textContent = bodyEl.value.trim()
+        ? SCRIPT_LABELS[sc]
+        : 'Script sensed automatically · हिंदी / اردو / Roman';
     }
     bodyEl.style.height = 'auto';
-    bodyEl.style.height = Math.max(124, bodyEl.scrollHeight) + 'px';
+    bodyEl.style.height = Math.max(144, bodyEl.scrollHeight) + 'px';
   }
 
   bodyEl.addEventListener('input', function () {
@@ -274,7 +325,7 @@
 
     var rawBody = bodyEl.value.replace(/\r\n/g, '\n').trim();
     if (!rawBody) {
-      errorEl.textContent = 'Please write your ' + FORM_META[selectedForm].label.toLowerCase() + ' before publishing.';
+      errorEl.textContent = 'Please let a few lines rest on the parchment before inscribing.';
       bodyEl.focus();
       return;
     }
@@ -318,11 +369,11 @@
       render();
     }
 
-    showToast(FORM_META[selectedForm].label + ' published to lafzon');
+    showToast(FORM_META[selectedForm].label + ' inscribed into the diwan');
   });
 
   // ------------------------------------------------------------------------
-  // 9. Filters & Search
+  // 10. Filters & Search (?q= support)
   // ------------------------------------------------------------------------
   function setFilter(next) {
     activeFilter = next;
@@ -340,7 +391,6 @@
   });
 
   if (searchEl) {
-    // Support ?q= query parameter (aligns with Schema.org SearchAction)
     try {
       var urlQuery = new URLSearchParams(window.location.search).get('q');
       if (urlQuery) {
@@ -363,7 +413,79 @@
   }
 
   // ------------------------------------------------------------------------
-  // 10. Scroll Reveal Observer
+  // 11. Silence / Mehfil Focus Reading Modal
+  // ------------------------------------------------------------------------
+  function renderMehfilPage(idx) {
+    if (idx < 0 || idx >= currentVisible.length) return;
+    mehfilIndex = idx;
+    var post = currentVisible[idx];
+
+    modalBadgeEl.className = 'form-stamp form-stamp-' + post.form;
+    modalBadgeEl.textContent = FORM_META[post.form].label + ' · ' + FORM_META[post.form].native;
+
+    if (post.title) {
+      modalTitleEl.hidden = false;
+      modalTitleEl.className = 'mehfil-title';
+      applyScriptClass(modalTitleEl, post.title);
+      modalTitleEl.textContent = post.title;
+    } else {
+      modalTitleEl.hidden = true;
+      modalTitleEl.textContent = '';
+    }
+
+    modalBodyEl.className = 'mehfil-body';
+    applyScriptClass(modalBodyEl, post.body);
+    modalBodyEl.textContent = post.body;
+    modalSigEl.textContent = '— ' + post.author;
+
+    modalPrevBtn.disabled = idx <= 0;
+    modalNextBtn.disabled = idx >= currentVisible.length - 1;
+    modalPrevBtn.style.opacity = modalPrevBtn.disabled ? '0.35' : '1';
+    modalNextBtn.style.opacity = modalNextBtn.disabled ? '0.35' : '1';
+  }
+
+  function openMehfil(postId) {
+    var idx = currentVisible.findIndex(function (p) { return p.id === postId; });
+    if (idx === -1 || !modalEl) return;
+    renderMehfilPage(idx);
+    modalEl.classList.add('is-open');
+    modalEl.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+    modalCloseBtn.focus();
+  }
+
+  function closeMehfil() {
+    if (!modalEl || !modalEl.classList.contains('is-open')) return;
+    modalEl.classList.remove('is-open');
+    modalEl.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = '';
+  }
+
+  if (modalCloseBtn) modalCloseBtn.addEventListener('click', closeMehfil);
+  if (modalPrevBtn) {
+    modalPrevBtn.addEventListener('click', function () {
+      if (mehfilIndex > 0) renderMehfilPage(mehfilIndex - 1);
+    });
+  }
+  if (modalNextBtn) {
+    modalNextBtn.addEventListener('click', function () {
+      if (mehfilIndex < currentVisible.length - 1) renderMehfilPage(mehfilIndex + 1);
+    });
+  }
+  if (modalEl) {
+    modalEl.addEventListener('click', function (e) {
+      if (e.target === modalEl) closeMehfil();
+    });
+  }
+  document.addEventListener('keydown', function (e) {
+    if (!modalEl || !modalEl.classList.contains('is-open')) return;
+    if (e.key === 'Escape') closeMehfil();
+    if (e.key === 'ArrowLeft' && mehfilIndex > 0) renderMehfilPage(mehfilIndex - 1);
+    if (e.key === 'ArrowRight' && mehfilIndex < currentVisible.length - 1) renderMehfilPage(mehfilIndex + 1);
+  });
+
+  // ------------------------------------------------------------------------
+  // 12. Scroll Reveal Observer
   // ------------------------------------------------------------------------
   var cardObserver = null;
   if ('IntersectionObserver' in window) {
@@ -378,28 +500,18 @@
   }
 
   // ------------------------------------------------------------------------
-  // 11. Safe DOM Rendering
+  // 13. Safe DOM Rendering of Alternating Collage Folios
   // ------------------------------------------------------------------------
-  function updateHeroStats() {
-    if (statWorksEl) statWorksEl.textContent = String(posts.length);
-    if (statWritersEl) {
-      var writerMap = {};
-      posts.forEach(function (p) {
-        var key = (p.author || 'Anonymous').toLowerCase();
-        writerMap[key] = true;
-      });
-      statWritersEl.textContent = String(Object.keys(writerMap).length);
-    }
-  }
-
   function createPostCard(post, index) {
+    var isParchment = index % 2 === 0;
     var article = document.createElement('article');
-    article.className = 'post';
+    article.className = 'post ' + (isParchment ? 'folio-parchment' : 'folio-velvet');
     article.dataset.id = post.id;
+    article.dataset.form = post.form;
     article.setAttribute('itemscope', '');
     article.setAttribute('itemtype', 'https://schema.org/CreativeWork');
 
-    if (!cardObserver || index < 3) {
+    if (!cardObserver || index < 2) {
       article.classList.add('is-visible');
     }
 
@@ -410,31 +522,17 @@
     var metaLeft = document.createElement('div');
     metaLeft.className = 'post-meta-left';
 
-    var badge = document.createElement('span');
-    badge.className = 'badge badge-' + post.form;
-    badge.setAttribute('itemprop', 'genre');
-    badge.textContent = FORM_META[post.form].label;
+    var folioNum = document.createElement('span');
+    folioNum.className = 'folio-num';
+    folioNum.textContent = padFolio(index + 1);
 
-    var authorBtn = document.createElement('button');
-    authorBtn.type = 'button';
-    authorBtn.className = 'post-author-btn';
-    authorBtn.dataset.writer = post.author;
-    authorBtn.title = 'View all works by ' + post.author;
+    var stamp = document.createElement('span');
+    stamp.className = 'form-stamp form-stamp-' + post.form;
+    stamp.setAttribute('itemprop', 'genre');
+    stamp.textContent = FORM_META[post.form].label + ' · ' + FORM_META[post.form].native;
 
-    var authorSpan = document.createElement('span');
-    authorSpan.setAttribute('itemprop', 'author');
-    authorSpan.textContent = post.author;
-    authorBtn.appendChild(authorSpan);
-
-    if (post.owned) {
-      var tag = document.createElement('span');
-      tag.className = 'writer-tag';
-      tag.textContent = 'You';
-      authorBtn.appendChild(tag);
-    }
-
-    metaLeft.appendChild(badge);
-    metaLeft.appendChild(authorBtn);
+    metaLeft.appendChild(folioNum);
+    metaLeft.appendChild(stamp);
 
     var time = document.createElement('time');
     time.className = 'post-time';
@@ -464,6 +562,31 @@
     body.textContent = post.body;
     article.appendChild(body);
 
+    // Printed-book Signature Row
+    var sigRow = document.createElement('div');
+    sigRow.className = 'post-signature-row';
+
+    var authorBtn = document.createElement('button');
+    authorBtn.type = 'button';
+    authorBtn.className = 'post-author-btn';
+    authorBtn.dataset.writer = post.author;
+    authorBtn.title = 'Read all works by ' + post.author;
+
+    var authorSpan = document.createElement('span');
+    authorSpan.setAttribute('itemprop', 'author');
+    authorSpan.textContent = '— ' + post.author;
+    authorBtn.appendChild(authorSpan);
+
+    if (post.owned) {
+      var tag = document.createElement('span');
+      tag.className = 'writer-tag';
+      tag.textContent = 'Yours';
+      authorBtn.appendChild(tag);
+    }
+
+    sigRow.appendChild(authorBtn);
+    article.appendChild(sigRow);
+
     // Actions Row
     var actions = document.createElement('div');
     actions.className = 'post-actions';
@@ -474,7 +597,7 @@
     var liked = wahIds.indexOf(post.id) !== -1;
     var wahBtn = document.createElement('button');
     wahBtn.type = 'button';
-    wahBtn.className = 'act-btn act-wah' + (justLikedId === post.id ? ' just-liked' : '');
+    wahBtn.className = 'act-btn act-wah';
     wahBtn.dataset.id = post.id;
     wahBtn.setAttribute('aria-pressed', liked ? 'true' : 'false');
 
@@ -489,6 +612,12 @@
     wahBtn.appendChild(spark);
     wahBtn.appendChild(wahLabel);
 
+    var silenceBtn = document.createElement('button');
+    silenceBtn.type = 'button';
+    silenceBtn.className = 'act-btn act-read';
+    silenceBtn.dataset.id = post.id;
+    silenceBtn.textContent = 'Read in silence';
+
     var copyBtn = document.createElement('button');
     copyBtn.type = 'button';
     copyBtn.className = 'act-btn act-copy';
@@ -496,6 +625,7 @@
     copyBtn.textContent = 'Copy';
 
     actionsLeft.appendChild(wahBtn);
+    actionsLeft.appendChild(silenceBtn);
     actionsLeft.appendChild(copyBtn);
     actions.appendChild(actionsLeft);
 
@@ -506,23 +636,23 @@
       if (confirmingDeleteId === post.id) {
         var confirmBtn = document.createElement('button');
         confirmBtn.type = 'button';
-        confirmBtn.className = 'act-btn act-btn-danger act-delete-confirm';
+        confirmBtn.className = 'act-btn act-delete-confirm';
         confirmBtn.dataset.id = post.id;
-        confirmBtn.textContent = 'Confirm delete';
+        confirmBtn.textContent = 'Confirm removal';
 
         var cancelBtn = document.createElement('button');
         cancelBtn.type = 'button';
         cancelBtn.className = 'act-btn act-delete-cancel';
-        cancelBtn.textContent = 'Cancel';
+        cancelBtn.textContent = 'Keep';
 
         actionsRight.appendChild(confirmBtn);
         actionsRight.appendChild(cancelBtn);
       } else {
         var delBtn = document.createElement('button');
         delBtn.type = 'button';
-        delBtn.className = 'act-btn act-btn-danger act-delete';
+        delBtn.className = 'act-btn act-delete';
         delBtn.dataset.id = post.id;
-        delBtn.textContent = 'Delete';
+        delBtn.textContent = 'Remove';
         actionsRight.appendChild(delBtn);
       }
       actions.appendChild(actionsRight);
@@ -542,7 +672,6 @@
     document.getElementById('count-ghazal').textContent = counts.ghazal;
     document.getElementById('count-shayari').textContent = counts.shayari;
     document.getElementById('count-nazm').textContent = counts.nazm;
-    updateHeroStats();
 
     if (writerBarEl && writerNameEl) {
       if (activeWriter) {
@@ -553,7 +682,7 @@
       }
     }
 
-    var visible = posts.filter(function (p) {
+    currentVisible = posts.filter(function (p) {
       if (activeFilter !== 'all' && p.form !== activeFilter) return false;
       if (activeWriter && p.author.toLowerCase() !== activeWriter.toLowerCase()) return false;
       if (searchQuery) {
@@ -565,15 +694,15 @@
 
     feedEl.innerHTML = '';
 
-    if (visible.length === 0) {
+    if (currentVisible.length === 0) {
       var empty = document.createElement('div');
       empty.className = 'empty-state';
       var msg = document.createElement('p');
       if (searchQuery || activeWriter) {
-        msg.textContent = 'No verses match your current search or writer filter.';
+        msg.textContent = 'No verses whisper back for that search — try another word or voice.';
       } else {
         var label = activeFilter === 'all' ? 'verse' : FORM_META[activeFilter].label.toLowerCase();
-        msg.textContent = 'No ' + label + ' published yet. Write the first one above.';
+        msg.textContent = 'These pages await their first ' + label + '. Take the pen above.';
       }
       empty.appendChild(msg);
       feedEl.appendChild(empty);
@@ -581,20 +710,19 @@
     }
 
     var frag = document.createDocumentFragment();
-    visible.forEach(function (post, idx) {
+    currentVisible.forEach(function (post, idx) {
       var card = createPostCard(post, idx);
       frag.appendChild(card);
-      if (cardObserver && idx >= 3) {
+      if (cardObserver && idx >= 2) {
         cardObserver.observe(card);
       }
     });
     feedEl.appendChild(frag);
-    justLikedId = null;
     updateProgress();
   }
 
   // ------------------------------------------------------------------------
-  // 12. Delegated Feed Interactions
+  // 14. Delegated Feed Interactions
   // ------------------------------------------------------------------------
   feedEl.addEventListener('click', function (e) {
     var writerBtn = e.target.closest('.post-author-btn');
@@ -615,7 +743,7 @@
       if (idx === -1) {
         wahIds.push(id);
         post.wah = (post.wah || 0) + 1;
-        justLikedId = id;
+        spawnWahFloat(btn);
       } else {
         wahIds.splice(idx, 1);
         post.wah = Math.max(0, (post.wah || 0) - 1);
@@ -623,6 +751,11 @@
       saveWah();
       savePosts();
       render();
+      return;
+    }
+
+    if (btn.classList.contains('act-read')) {
+      openMehfil(id);
       return;
     }
 
@@ -652,7 +785,7 @@
       confirmingDeleteId = null;
       savePosts();
       render();
-      showToast('Verse removed');
+      showToast('Verse removed from your diwan');
     }
   });
 
