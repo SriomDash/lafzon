@@ -3186,3 +3186,463 @@ body::after {
     font-size: 0.9rem;
   }
 }
+
+
+/* --------------------------------------------------------------------------
+   21. Comprehensive Multi-Device Responsive System (Laptop · Tablet · Mobile)
+   -------------------------------------------------------------------------- */
+html, body {
+  overflow-x: clip;
+  -webkit-text-size-adjust: 100%;
+}
+
+.slider-viewport {
+  touch-action: pan-y;
+}
+
+.glass-search-dropdown,
+.letterbox-shell,
+.mehfil-folio,
+.profile-drawer {
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+}
+
+/* Safe-area support for Floating Pen FAB & Toast */
+.pen-fab {
+  right: max(clamp(1rem, 3vw, 2rem), env(safe-area-inset-right, 0px));
+  bottom: calc(clamp(1.1rem, 3vw, 2rem) + env(safe-area-inset-bottom, 0px));
+}
+
+.toast {
+  bottom: calc(1.5rem + env(safe-area-inset-bottom, 0px));
+  max-width: calc(100vw - 2rem);
+  text-align: center;
+}
+
+/* Touch devices (no hover): keep top-left profile subtly discoverable & tappable */
+@media (hover: none), (pointer: coarse) {
+  .profile-icon-btn {
+    opacity: 0.24;
+    transform: translate(0, 0) scale(0.96);
+  }
+  .profile-icon-btn:active,
+  .profile-icon-btn[aria-expanded="true"] {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* Compact Laptops (861px – 1220px): prevent top-left profile icon overlapping logo */
+@media (max-width: 1220px) and (min-width: 641px) {
+  .topbar {
+    padding-left: clamp(3.4rem, 5.5vw, 4.2rem);
+  }
+}
+
+/* Tablet & Small Laptop (<= 960px) */
+@media (max-width: 960px) {
+  .shell {
+    padding-inline: clamp(1rem, 3.8vw, 1.85rem);
+  }
+  .hero-headline {
+    font-size: clamp(2.25rem, 5vw, 3.3rem);
+  }
+  .colophon-card {
+    margin-left: -1.25rem;
+  }
+}
+
+/* Tablet Portrait & Phablet (<= 860px) */
+@media (max-width: 860px) {
+  .hero-collage {
+    grid-template-columns: 1fr;
+    gap: 2rem;
+    margin-top: 1.5rem;
+  }
+  .hero-copy {
+    padding-right: 0;
+  }
+  .hero-visual-stack {
+    padding: 0.85rem 0 0 0;
+  }
+  .hero-textile-back {
+    width: 72%;
+    height: 62%;
+  }
+  .epigraph-card {
+    margin: -2.1rem 0.75rem 0;
+    padding: 1.2rem 1.35rem;
+  }
+  .colophon-collage {
+    grid-template-columns: 1fr;
+    gap: 1.4rem;
+    margin-top: 3rem;
+  }
+  .colophon-plate-wrap {
+    max-width: 320px;
+    width: 100%;
+    margin-inline: auto;
+    padding: 0.75rem 0 0.75rem 0.75rem;
+  }
+  .colophon-card {
+    margin-left: 0;
+    padding: 1.65rem 1.4rem;
+  }
+  .post:nth-child(odd),
+  .post:nth-child(even) {
+    margin-left: 0;
+    margin-right: 0;
+  }
+}
+
+/* Mobile Phones (<= 640px) */
+@media (max-width: 640px) {
+  body {
+    font-size: 0.98rem;
+  }
+
+  .shell {
+    padding-inline: 1rem;
+  }
+
+  /* Clean 2-Row Mobile Topbar with safe space from top-left profile corner */
+  .topbar {
+    padding-block: 0.95rem 0.85rem;
+    gap: 0.75rem;
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .topbar-brand {
+    padding-left: 2.65rem;
+    gap: 0.65rem;
+  }
+
+  .logo-medallion {
+    width: 42px;
+    height: 42px;
+    padding: 4px;
+    box-shadow:
+      0 0 0 3px var(--bg-obsidian),
+      0 0 0 4px rgba(217, 138, 60, 0.35),
+      var(--glow-halation);
+  }
+
+  .brand-word {
+    font-size: 1.48rem;
+  }
+
+  .brand-ur {
+    font-size: 1.12rem;
+  }
+
+  .brand-sub {
+    font-size: 0.78rem;
+    line-height: 1.25;
+  }
+
+  .topbar-right {
+    width: 100%;
+    justify-content: space-between;
+    gap: 0.65rem;
+    padding-top: 0.55rem;
+    border-top: 1px solid var(--border-ivory-faint);
+  }
+
+  .topbar-nav {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.95rem;
+  }
+
+  .nav-link {
+    font-size: 0.94rem;
+    letter-spacing: 0.04em;
+    padding-block: 0.28rem;
+  }
+
+  .theme-opt {
+    font-size: 0.84rem;
+    padding: 0.28rem 0.62rem;
+  }
+
+  /* Hidden Profile Corner neatly sized for phone top-left */
+  .profile-peek-zone {
+    padding: 0.82rem 0.75rem 0.75rem 0.75rem;
+  }
+
+  .profile-icon-btn {
+    width: 38px;
+    height: 38px;
+  }
+
+  /* Glassmorphic Google Search Bar — iOS 16px zero-zoom + comfortable tap targets */
+  .global-search-dock {
+    margin-top: 0.85rem;
+  }
+
+  .glass-search-form {
+    padding: 0.34rem 0.38rem 0.34rem 0.9rem;
+    gap: 0.45rem;
+  }
+
+  .glass-search-input {
+    font-size: 16px;
+  }
+
+  .glass-search-go {
+    width: 36px;
+    height: 36px;
+  }
+
+  .glass-search-dropdown {
+    max-height: min(360px, 56dvh);
+    border-radius: 12px;
+  }
+
+  .search-result-item {
+    padding: 0.7rem 0.72rem;
+    min-height: 48px;
+  }
+
+  /* Hero Typography & Actions */
+  .hero-headline {
+    font-size: clamp(1.95rem, 8.2vw, 2.55rem);
+    line-height: 1.08;
+  }
+
+  .hero-lead {
+    font-size: 0.95rem;
+  }
+
+  .hero-actions {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.85rem;
+  }
+
+  .btn-crimson {
+    justify-content: center;
+    min-height: 46px;
+  }
+
+  .link-marigold {
+    align-self: center;
+  }
+
+  .epigraph-card {
+    margin: -1.65rem 0.45rem 0;
+    padding: 1.1rem 1.1rem 1rem;
+  }
+
+  /* 5-Slide Curated Showcases on Mobile */
+  .showcase-head {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+  }
+
+  .showcase-controls {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .slider-nav-btn {
+    width: 42px;
+    height: 42px;
+  }
+
+  .slider-viewport {
+    padding: 4px 0 12px;
+  }
+
+  .slide-item {
+    padding-inline: 0.15rem;
+  }
+
+  .slide-card {
+    min-height: 230px;
+    padding: 1.35rem 1.15rem;
+  }
+
+  .slide-card.slide-parchment {
+    box-shadow: -4px 5px 0 0 var(--surface-oxblood), var(--shadow-collage);
+  }
+
+  .slide-card.slide-velvet {
+    box-shadow: 4px 5px 0 0 var(--botanical-moss), var(--shadow-collage);
+  }
+
+  .slide-parchment .slide-verse.script-ro::first-letter,
+  .slide-velvet .slide-verse.script-ro::first-letter,
+  .post-body.script-ro::first-letter {
+    font-size: 2.55rem;
+    padding-right: 0.32rem;
+  }
+
+  .slide-foot {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.65rem;
+  }
+
+  .slide-actions {
+    width: 100%;
+    justify-content: flex-start;
+    flex-wrap: wrap;
+  }
+
+  .slider-dot {
+    width: 11px;
+    height: 11px;
+  }
+
+  .slider-footer {
+    justify-content: space-between;
+  }
+
+  /* Diwan Page Filter Bar & Feed Cards */
+  .diwan-banner {
+    margin-top: 1.15rem;
+    padding: 1.45rem 1.2rem;
+  }
+
+  .feed-header {
+    padding: 1rem 0.95rem;
+  }
+
+  .filter-bar {
+    gap: 0.85rem;
+    width: 100%;
+  }
+
+  .filter-btn {
+    font-size: 1.05rem;
+    min-height: 36px;
+  }
+
+  .search-input {
+    font-size: 16px;
+  }
+
+  .post {
+    padding: 1.35rem 1.15rem;
+  }
+
+  .post.folio-parchment {
+    box-shadow: -4px 5px 0 0 var(--surface-oxblood), var(--shadow-collage);
+  }
+
+  .post.folio-velvet {
+    box-shadow: 4px 5px 0 0 var(--botanical-moss), var(--shadow-collage);
+  }
+
+  .act-btn {
+    min-height: 38px;
+    padding: 0.35rem 0.72rem;
+    font-size: 0.96rem;
+  }
+
+  /* Floral Writing Letterbox Modal — Mobile Bottom-Friendly Sheet */
+  .letterbox-modal {
+    padding: 0.55rem;
+    align-items: end;
+  }
+
+  .letterbox-shell {
+    max-height: 92dvh;
+    padding: 0.65rem;
+    padding-bottom: calc(0.65rem + env(safe-area-inset-bottom, 0px));
+  }
+
+  .letterbox-paper {
+    padding: 1rem 1rem 1.15rem;
+  }
+
+  .letterbox-paper .title-input,
+  .letterbox-paper .poem-input,
+  .letterbox-paper .author-input {
+    font-size: 16px;
+  }
+
+  .letterbox-paper .poem-input {
+    min-height: 6.5rem;
+    line-height: 1.95rem;
+    background-image: repeating-linear-gradient(
+      to bottom,
+      transparent 0,
+      transparent calc(1.95rem - 1px),
+      rgba(59, 16, 22, 0.11) calc(1.95rem - 1px),
+      rgba(59, 16, 22, 0.11) 1.95rem
+    );
+  }
+
+  .letterbox-paper .composer-foot {
+    padding-left: 0;
+    padding-bottom: 0.35rem;
+  }
+
+  .letterbox-floral-corner {
+    width: 86px;
+    height: 86px;
+    opacity: 0.42;
+  }
+
+  .post-btn {
+    min-height: 44px;
+  }
+
+  /* Mehfil Silence Reading Modal on Mobile */
+  .mehfil-modal {
+    padding: 0.75rem;
+  }
+
+  .mehfil-folio {
+    max-height: 90dvh;
+    padding: 1.55rem 1.2rem;
+    box-shadow: 0 0 0 5px var(--surface-oxblood), var(--glow-halation), var(--shadow-deep);
+  }
+
+  .mehfil-body {
+    font-size: 1.1rem;
+    line-height: 1.95;
+  }
+
+  .mehfil-nav {
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  /* Profile Drawer safe areas */
+  .profile-drawer {
+    padding-top: calc(1.35rem + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(1.35rem + env(safe-area-inset-bottom, 0px));
+  }
+
+  /* Footer breathing room above Floating Pen FAB */
+  .site-footer {
+    padding-bottom: calc(5.25rem + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+/* Extra-Compact Phones (<= 380px, e.g. iPhone SE / small Android) */
+@media (max-width: 380px) {
+  .brand-sub {
+    display: none;
+  }
+  .topbar-nav {
+    gap: 0.65rem;
+  }
+  .nav-link {
+    font-size: 0.86rem;
+  }
+  .theme-opt {
+    padding: 0.22rem 0.5rem;
+    font-size: 0.8rem;
+  }
+  .form-tab-name {
+    font-size: 1.08rem;
+  }
+}

@@ -1004,16 +1004,19 @@
         dot.addEventListener('click', function () { goTo(i); });
       });
 
-      // Touch Swipe Support
+      // Touch Swipe Support (ignores vertical scrolling)
       var touchStartX = 0;
+      var touchStartY = 0;
       viewport.addEventListener('touchstart', function (e) {
         touchStartX = e.touches[0].clientX;
+        touchStartY = e.touches[0].clientY;
         paused = true;
       }, { passive: true });
       viewport.addEventListener('touchend', function (e) {
-        var delta = e.changedTouches[0].clientX - touchStartX;
-        if (Math.abs(delta) > 42) {
-          goTo(delta < 0 ? current + 1 : current - 1);
+        var deltaX = e.changedTouches[0].clientX - touchStartX;
+        var deltaY = e.changedTouches[0].clientY - touchStartY;
+        if (Math.abs(deltaX) > Math.abs(deltaY) && Math.abs(deltaX) > 40) {
+          goTo(deltaX < 0 ? current + 1 : current - 1);
         }
         paused = false;
       }, { passive: true });
