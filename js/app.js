@@ -202,6 +202,295 @@
   var posts = loadPosts();
   var wahIds = loadWah();
 
+  // Merge showcase creations into the full searchable catalog (deduplicated)
+  function ensureCatalogPosts() {
+    var seenBodies = {};
+    posts.forEach(function (p) {
+      seenBodies[p.body.trim()] = true;
+    });
+    var idxOffset = 1;
+    SHOWCASES.forEach(function (shelf) {
+      shelf.slides.forEach(function (slide) {
+        var key = (slide.body || '').trim();
+        if (!key || seenBodies[key]) return;
+        seenBodies[key] = true;
+        posts.push({
+          id: slide.id,
+          form: slide.form,
+          title: slide.title || '',
+          body: slide.body,
+          author: slide.author || 'lafzon',
+          createdAt: Date.now() - 1000 * 60 * 60 * (48 + idxOffset * 6),
+          wah: slide.wah || 0,
+          owned: false
+        });
+        idxOffset++;
+      });
+    });
+  }
+  ensureCatalogPosts();
+
+  // ------------------------------------------------------------------------
+  // 5b. Hidden Top-Left Personal Profile Drawer
+  // ------------------------------------------------------------------------
+  var profileOpenBtn = document.getElementById('open-profile-drawer');
+  var profileCloseBtn = document.getElementById('close-profile-drawer');
+  var profileDrawer = document.getElementById('profile-drawer');
+  var profileBackdrop = document.getElementById('profile-drawer-backdrop');
+  var profileAvatarEl = document.getElementById('profile-avatar');
+  var profileNameEl = document.getElementById('profile-name');
+  var profilePostsCountEl = document.getElementById('profile-posts-count');
+  var profileWahCountEl = document.getElementById('profile-wah-count');
+  var profileWorksLink = document.getElementById('profile-works-link');
+  var profileWriteBtn = document.getElementById('profile-write-btn');
+
+  function syncProfileDrawer() {
+    var savedPen = '';
+    try { savedPen = (localStorage.getItem(STORAGE.author) || '').trim(); } catch (e) {}
+    var displayName = savedPen || 'Guest Writer';
+    if (profileNameEl) profileNameEl.textContent = displayName;
+    if (profileAvatarEl) profileAvatarEl.textContent = displayName.charAt(0).toUpperCase();
+    var ownCount = posts.filter(function (p) { return p.owned; }).length;
+    if (profilePostsCountEl) profilePostsCountEl.textContent = String(ownCount);
+    if (profileWahCountEl) profileWahCountEl.textContent = String(wahIds.length);
+    if (profileWorksLink) {
+      profileWorksLink.href = savedPen
+        ? 'diwan.html?writer=' + encodeURIComponent(savedPen)
+        : 'diwan.html';
+    }
+  }
+
+  function openProfileDrawer() {
+    if (!profileDrawer) return;
+    syncProfileDrawer();
+    profileDrawer.classList.add('is-open');
+    profileDrawer.setAttribute('aria-hidden', 'false');
+    if (profileBackdrop) {
+      profileBackdrop.classList.add('is-open');
+      profileBackdrop.setAttribute('aria-hidden', 'false');
+    }
+    if (profileOpenBtn) profileOpenBtn.setAttribute('aria-expanded', 'true');
+    document.body.style.overflow = 'hidden';
+    if (profileCloseBtn) profileCloseBtn.focus();
+  }
+
+  function closeProfileDrawer() {
+    if (!profileDrawer || !profileDrawer.classList.contains('is-open')) return;
+    profileDrawer.classList.remove('is-open');
+    profileDrawer.setAttribute('aria-hidden', 'true');
+    if (profileBackdrop) {
+      profileBackdrop.classList.remove('is-open');
+      profileBackdrop.setAttribute('aria-hidden', 'true');
+    }
+    if (profileOpenBtn) profileOpenBtn.setAttribute('aria-expanded', 'false');
+    document.body.style.overflow = '';
+  }
+
+  if (profileOpenBtn) profileOpenBtn.addEventListener('click', openProfileDrawer);
+  if (profileCloseBtn) profileCloseBtn.addEventListener('click', closeProfileDrawer);
+  if (profileBackdrop) profileBackdrop.addEventListener('click', closeProfileDrawer);
+  if (profileWriteBtn) profileWriteBtn.addEventListener('click', closeProfileDrawer);
+  syncProfileDrawer();
+
+  // ------------------------------------------------------------------------
+  // 5c. Top Google-Style Glassmorphic Search Bar (Writers + Creations)
+  // ------------------------------------------------------------------------
+  var globalSearchShell = document.getElementById('glass-search-shell');
+  var globalSearchForm = document.getElementById('global-search-form');
+  var globalSearchInput = document.getElementById('global-search-input');
+  var globalSearchClear = document.getElementById('global-search-clear');
+  var globalSearchDropdown = document.getElementById('global-search-dropdown');
+
+  if (globalSearchForm && globalSearchInput && globalSearchDropdown) {
+    initGlobalSearch();
+  }
+
+  function initGlobalSearch() {
+    var activeIdx = -1;
+
+    function closeDropdown() {
+      globalSearchDropdown.classList.remove('is-open');
+      globalSearchInput.setAttribute('aria-expanded', 'false');
+      activeIdx = -1;
+    }
+
+    function openDropdown() {
+      globalSearchDropdown.classList.add('is-open');
+      globalSearchInput.setAttribute('aria-expanded', 'true');
+    }
+
+    function getUniqueWriters() {
+      var map = {};
+      var list = [];
+      posts.forEach(function (p) {
+        var name = (p.author || 'Anonymous').trim();
+        var key = name.toLowerCase();
+        if (!map[key]) {
+          map[key] = { name: name, count: 0 };
+          list.push(map[key]);
+        }
+        map[key].count++;
+      });
+      return list;
+    }
+
+    function renderDropdown(rawTerm) {
+      var term = (rawTerm || '').trim().toLowerCase();
+      globalSearchDropdown.innerHTML = '';
+      activeIdx = -1;
+
+      var writers = getUniqueWriters();
+      var matchedWriters = term
+        ? writers.filter(function (w) { return w.name.toLowerCase().indexOf(term) !== -1; }).slice(0, 4)
+        : writers.slice(0, 3);
+
+      var matchedWorks = term
+        ? posts.filter(function (p) {
+            var hay = ((p.title || '') + ' ' + p.body + ' ' + p.author + ' ' + p.form).toLowerCase();
+            return hay.indexOf(term) !== -1;
+          }).slice(0, 6)
+        : posts.slice(0, 4);
+
+      if (!matchedWriters.length && !matchedWorks.length) {
+        var empty = document.createElement('div');
+        empty.className = 'search-empty-msg';
+        empty.textContent = 'No writers or verses found for “' + rawTerm.trim() + '”.';
+        globalSearchDropdown.appendChild(empty);
+        openDropdown();
+        return;
+      }
+
+      if (matchedWriters.length) {
+        var wLabel = document.createElement('div');
+        wLabel.className = 'search-group-label';
+        wLabel.textContent = term ? 'Independent Writers' : 'Featured Writers';
+        globalSearchDropdown.appendChild(wLabel);
+
+        matchedWriters.forEach(function (w) {
+          var a = document.createElement('a');
+          a.className = 'search-result-item';
+          a.setAttribute('role', 'option');
+          a.href = 'diwan.html?writer=' + encodeURIComponent(w.name);
+
+          var main = document.createElement('span');
+          main.className = 'search-result-main';
+
+          var title = document.createElement('span');
+          title.className = 'search-result-title';
+          title.textContent = w.name;
+
+          var sub = document.createElement('span');
+          sub.className = 'search-result-sub';
+          sub.textContent = w.count + (w.count === 1 ? ' inscribed work' : ' inscribed works');
+
+          main.appendChild(title);
+          main.appendChild(sub);
+
+          var pill = document.createElement('span');
+          pill.className = 'search-result-pill pill-writer';
+          pill.textContent = 'Writer';
+
+          a.appendChild(main);
+          a.appendChild(pill);
+          globalSearchDropdown.appendChild(a);
+        });
+      }
+
+      if (matchedWorks.length) {
+        var cLabel = document.createElement('div');
+        cLabel.className = 'search-group-label';
+        cLabel.textContent = term ? 'Creations' : 'Popular Creations';
+        globalSearchDropdown.appendChild(cLabel);
+
+        matchedWorks.forEach(function (p) {
+          var a = document.createElement('a');
+          a.className = 'search-result-item';
+          a.setAttribute('role', 'option');
+          a.href = 'diwan.html?post=' + encodeURIComponent(p.id);
+
+          var firstLine = (p.body || '').split('\n')[0];
+          var main = document.createElement('span');
+          main.className = 'search-result-main';
+
+          var title = document.createElement('span');
+          title.className = 'search-result-title';
+          title.textContent = p.title || firstLine;
+
+          var sub = document.createElement('span');
+          sub.className = 'search-result-sub';
+          sub.textContent = 'by ' + p.author + (p.title ? ' · ' + firstLine : '');
+
+          main.appendChild(title);
+          main.appendChild(sub);
+
+          var pill = document.createElement('span');
+          pill.className = 'search-result-pill';
+          pill.textContent = FORM_META[p.form].label;
+
+          a.appendChild(main);
+          a.appendChild(pill);
+          globalSearchDropdown.appendChild(a);
+        });
+      }
+
+      openDropdown();
+    }
+
+    globalSearchInput.addEventListener('focus', function () {
+      renderDropdown(globalSearchInput.value);
+    });
+
+    globalSearchInput.addEventListener('input', function () {
+      var val = globalSearchInput.value;
+      if (globalSearchClear) globalSearchClear.hidden = !val;
+      renderDropdown(val);
+    });
+
+    if (globalSearchClear) {
+      globalSearchClear.addEventListener('click', function () {
+        globalSearchInput.value = '';
+        globalSearchClear.hidden = true;
+        renderDropdown('');
+        globalSearchInput.focus();
+      });
+    }
+
+    globalSearchInput.addEventListener('keydown', function (e) {
+      var items = globalSearchDropdown.querySelectorAll('.search-result-item');
+      if (e.key === 'ArrowDown' && items.length) {
+        e.preventDefault();
+        activeIdx = (activeIdx + 1) % items.length;
+        items.forEach(function (el, i) { el.classList.toggle('is-active', i === activeIdx); });
+        items[activeIdx].scrollIntoView({ block: 'nearest' });
+      } else if (e.key === 'ArrowUp' && items.length) {
+        e.preventDefault();
+        activeIdx = (activeIdx - 1 + items.length) % items.length;
+        items.forEach(function (el, i) { el.classList.toggle('is-active', i === activeIdx); });
+        items[activeIdx].scrollIntoView({ block: 'nearest' });
+      } else if (e.key === 'Enter' && activeIdx >= 0 && items[activeIdx]) {
+        e.preventDefault();
+        window.location.href = items[activeIdx].getAttribute('href');
+      } else if (e.key === 'Escape') {
+        closeDropdown();
+      }
+    });
+
+    globalSearchForm.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var q = globalSearchInput.value.trim();
+      closeDropdown();
+      window.location.href = q
+        ? 'diwan.html?q=' + encodeURIComponent(q)
+        : 'diwan.html';
+    });
+
+    document.addEventListener('click', function (e) {
+      if (globalSearchShell && !globalSearchShell.contains(e.target)) {
+        closeDropdown();
+      }
+    });
+  }
+
   // ------------------------------------------------------------------------
   // 6. Mehfil Distraction-Free Reading Modal (Shared Across Pages)
   // ------------------------------------------------------------------------
@@ -442,6 +731,7 @@
     if (e.key === 'Escape') {
       closeLetterbox();
       closeMehfil();
+      closeProfileDrawer();
     }
     if (modalEl && modalEl.classList.contains('is-open')) {
       if (e.key === 'ArrowLeft' && mehfilIndex > 0) renderMehfilPage(mehfilIndex - 1);
@@ -813,7 +1103,8 @@
       });
     });
 
-    // Read ?q= and ?form= URL parameters
+    // Read ?q=, ?form=, ?writer=, and ?post= URL parameters
+    var targetPostId = null;
     try {
       var params = new URLSearchParams(window.location.search);
       var urlForm = params.get('form');
@@ -823,10 +1114,18 @@
           btn.setAttribute('aria-pressed', btn.dataset.filter === activeFilter ? 'true' : 'false');
         });
       }
+      var urlWriter = params.get('writer');
+      if (urlWriter) {
+        activeWriter = urlWriter.trim();
+      }
       var urlQuery = params.get('q');
       if (urlQuery && searchEl) {
         searchEl.value = urlQuery;
         searchQuery = urlQuery.trim().toLowerCase();
+      }
+      var urlPost = params.get('post');
+      if (urlPost) {
+        targetPostId = urlPost.trim();
       }
     } catch (e) {}
 
@@ -1140,5 +1439,16 @@
 
     updateSearchFloralMood();
     renderFeed();
+
+    // If transferred from the top glassmorphic search bar to a specific creation
+    if (targetPostId) {
+      var targetCard = feedContainer.querySelector('[data-id="' + targetPostId.replace(/"/g, '') + '"]');
+      if (targetCard) {
+        targetCard.classList.add('is-visible', 'is-highlighted');
+        setTimeout(function () {
+          targetCard.scrollIntoView({ behavior: REDUCED_MOTION ? 'auto' : 'smooth', block: 'center' });
+        }, 180);
+      }
+    }
   }
 })(window);

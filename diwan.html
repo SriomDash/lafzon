@@ -58,6 +58,59 @@
     </defs>
   </svg>
 
+  <!-- Hidden Top-Left Personal Profile Icon (Edge-Peek on Hover/Focus) -->
+  <div class="profile-peek-zone" id="profile-peek-zone">
+    <button
+      class="profile-icon-btn"
+      id="open-profile-drawer"
+      type="button"
+      aria-label="Personal writer profile"
+      aria-expanded="false"
+      aria-controls="profile-drawer"
+      title="Personal Profile"
+    >
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+        <circle cx="12" cy="7" r="4"></circle>
+      </svg>
+    </button>
+  </div>
+
+  <!-- Personal Profile Slide-Out Drawer -->
+  <div class="profile-drawer-backdrop" id="profile-drawer-backdrop" aria-hidden="true"></div>
+  <aside class="profile-drawer surface-velvet ornate-frame" id="profile-drawer" aria-label="Personal writer profile" aria-hidden="true">
+    <div class="profile-drawer-head">
+      <div class="profile-identity">
+        <span class="profile-avatar" id="profile-avatar" aria-hidden="true">L</span>
+        <div>
+          <p class="profile-name" id="profile-name">Guest Writer</p>
+          <p class="profile-role">Independent Voice · lafzon</p>
+        </div>
+      </div>
+      <button class="letterbox-close" id="close-profile-drawer" type="button" aria-label="Close profile">✕</button>
+    </div>
+
+    <div class="profile-stats">
+      <div class="profile-stat-box">
+        <span class="profile-stat-val" id="profile-posts-count">0</span>
+        <span class="profile-stat-lbl">Your Works</span>
+      </div>
+      <div class="profile-stat-box">
+        <span class="profile-stat-val" id="profile-wah-count">0</span>
+        <span class="profile-stat-lbl">Verses Applauded</span>
+      </div>
+    </div>
+
+    <div class="profile-actions">
+      <button class="btn-crimson" type="button" data-open-letterbox id="profile-write-btn">Write a New Verse</button>
+      <a class="link-marigold" id="profile-works-link" href="diwan.html">View Your Works in Diwan →</a>
+    </div>
+
+    <p class="profile-note">
+      Account sign-in &amp; synced writer profiles are arriving next with the lafzon Auth API.
+    </p>
+  </aside>
+
   <!-- Header -->
   <header class="shell topbar reveal-up" style="--delay: 0ms" id="top">
     <a class="topbar-brand" href="index.html" aria-label="lafzon — Return to Home">
@@ -92,6 +145,31 @@
       </div>
     </div>
   </header>
+
+  <!-- Google-Style Glassmorphic Search Bar -->
+  <section class="shell global-search-dock reveal-up" style="--delay: 40ms" aria-label="Search writers and creations">
+    <div class="glass-search-shell" id="glass-search-shell">
+      <form class="glass-search-form" id="global-search-form" role="search" autocomplete="off">
+        <svg class="glass-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+        <label class="sr-only" for="global-search-input">Search independent writers, ghazals, shayari, and nazm</label>
+        <input
+          class="glass-search-input"
+          id="global-search-input"
+          type="search"
+          placeholder="Search independent writers, ghazals, shayari, nazm…"
+          aria-autocomplete="list"
+          aria-controls="global-search-dropdown"
+          aria-expanded="false"
+        >
+        <button class="glass-search-clear" id="global-search-clear" type="button" aria-label="Clear search" hidden>✕</button>
+        <button class="glass-search-go" type="submit" aria-label="Search">→</button>
+      </form>
+      <div class="glass-search-dropdown" id="global-search-dropdown" role="listbox" aria-label="Search suggestions"></div>
+    </div>
+  </section>
 
   <!-- Main Content -->
   <main class="shell shell-narrow" id="main-content">
