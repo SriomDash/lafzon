@@ -6,7 +6,8 @@ A quiet, uncluttered literary platform for **independent writers and their origi
 
 ```text
 lafzon-site/
-├── index.html                  # Semantic HTML, SEO meta, Open Graph, JSON-LD
+├── index.html                  # Page 1 (Home): Hero collage + 5-slide curated showcases + floral letterbox
+├── diwan.html                  # Page 2 (Diwan): Full searchable/filterable anthology + floral letterbox
 ├── css/
 │   └── styles.css              # Poetic Vintage Botanical & Editorial Collage CSS
 ├── js/

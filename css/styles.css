@@ -1973,3 +1973,754 @@ body::after {
     transform: none;
   }
 }
+
+
+/* --------------------------------------------------------------------------
+   15. Active Navigation State & 2-Page Banner (Diwan Page)
+   -------------------------------------------------------------------------- */
+.nav-link[aria-current="page"] {
+  color: var(--text-ivory);
+}
+
+.nav-link[aria-current="page"]::after {
+  transform: scaleX(1);
+  background: var(--accent-marigold);
+}
+
+.diwan-banner {
+  position: relative;
+  margin-top: clamp(1.6rem, 4vw, 2.75rem);
+  padding: clamp(1.75rem, 4vw, 2.65rem) clamp(1.45rem, 4vw, 2.5rem);
+  overflow: hidden;
+  transition: border-color var(--dur-slow) var(--ease-editorial), box-shadow var(--dur-slow) var(--ease-editorial);
+}
+
+.diwan-banner-inner {
+  position: relative;
+  z-index: 2;
+  max-width: 58ch;
+}
+
+.diwan-banner h1 {
+  margin-top: 0.9rem;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: clamp(2.15rem, 4.8vw, 3.2rem);
+  font-weight: 500;
+  line-height: 1.1;
+  color: #F2ECE1;
+}
+
+.diwan-banner h1 em {
+  font-style: italic;
+  color: var(--accent-marigold);
+}
+
+.diwan-banner p {
+  margin-top: 0.75rem;
+  font-size: 0.98rem;
+  color: #D2C3B5;
+  line-height: 1.78;
+}
+
+/* Subtle Floral Ornament in Diwan Search Header (changes with search/filter) */
+.feed-header {
+  position: relative;
+  padding: 1.25rem 1.35rem 1.25rem 1.35rem;
+  border: 1px solid var(--border-gold);
+  border-radius: var(--radius-sharp);
+  background: rgba(23, 18, 15, 0.62);
+  overflow: hidden;
+  transition: background-color var(--dur-slow) var(--ease-editorial), border-color var(--dur-slow) var(--ease-editorial);
+}
+
+:root[data-theme="parchment"] .feed-header {
+  background: rgba(245, 239, 226, 0.78);
+}
+
+.feed-header[data-floral="ghazal"] {
+  border-color: rgba(184, 41, 36, 0.5);
+  background: rgba(59, 16, 22, 0.42);
+}
+
+.feed-header[data-floral="nazm"] {
+  border-color: rgba(132, 164, 120, 0.45);
+  background: rgba(45, 59, 40, 0.36);
+}
+
+.feed-header[data-floral="shayari"] {
+  border-color: rgba(217, 138, 60, 0.52);
+  background: rgba(68, 42, 18, 0.32);
+}
+
+:root[data-theme="parchment"] .feed-header[data-floral="ghazal"] {
+  background: rgba(242, 224, 218, 0.85);
+}
+
+:root[data-theme="parchment"] .feed-header[data-floral="nazm"] {
+  background: rgba(229, 234, 224, 0.85);
+}
+
+:root[data-theme="parchment"] .feed-header[data-floral="shayari"] {
+  background: rgba(244, 232, 209, 0.88);
+}
+
+.search-floral-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-style: italic;
+  font-size: 0.86rem;
+  color: var(--accent-marigold);
+  opacity: 0.88;
+}
+
+/* --------------------------------------------------------------------------
+   16. Home Page 5-Slide Curated Showcase Carousels
+   -------------------------------------------------------------------------- */
+.showcases-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(2.8rem, 6vw, 4.2rem);
+}
+
+.showcase-section {
+  position: relative;
+}
+
+.showcase-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 1.35rem;
+}
+
+.showcase-head-copy {
+  max-width: 52ch;
+}
+
+.showcase-kicker {
+  display: inline-block;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--accent-marigold);
+}
+
+.showcase-title {
+  margin-top: 0.25rem;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: clamp(1.85rem, 3.8vw, 2.55rem);
+  font-weight: 500;
+  font-style: italic;
+  line-height: 1.12;
+  color: var(--text-ivory);
+}
+
+.showcase-sub {
+  margin-top: 0.3rem;
+  font-size: 0.94rem;
+  color: var(--text-sepia);
+}
+
+.showcase-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.slide-counter {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-style: italic;
+  font-size: 1rem;
+  color: var(--text-sepia);
+  min-width: 3.6rem;
+  text-align: center;
+  letter-spacing: 0.06em;
+}
+
+.slider-nav-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: rgba(59, 16, 22, 0.55);
+  color: #F2ECE1;
+  border: 1px solid var(--border-gold);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  font-size: 1rem;
+  transition: background var(--dur-med) var(--ease-editorial),
+              border-color var(--dur-med),
+              box-shadow var(--dur-med),
+              transform var(--dur-med) var(--ease-editorial);
+}
+
+.slider-nav-btn:hover {
+  background: var(--accent-crimson);
+  border-color: var(--accent-marigold);
+  box-shadow: var(--glow-halation);
+  transform: translateY(-1px);
+}
+
+.slider-viewport {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-sharp);
+  padding: 6px 2px 16px;
+}
+
+.slider-track {
+  display: flex;
+  transition: transform 620ms var(--ease-editorial);
+  will-change: transform;
+}
+
+.slide-item {
+  flex: 0 0 100%;
+  min-width: 100%;
+  padding-inline: 0.4rem;
+}
+
+.slide-card {
+  position: relative;
+  min-height: 270px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: clamp(1.6rem, 4vw, 2.5rem) clamp(1.4rem, 4.2vw, 2.75rem);
+  border-radius: var(--radius-sharp);
+  transition: box-shadow var(--dur-slow) var(--ease-editorial);
+}
+
+.slide-card.slide-parchment {
+  background-color: var(--paper-parchment);
+  background-image:
+    radial-gradient(95% 85% at 50% 0%, rgba(255, 250, 240, 0.56), transparent 72%),
+    radial-gradient(120% 120% at 50% 50%, transparent 62%, rgba(138, 104, 64, 0.14) 100%);
+  color: var(--ink-dark);
+  border: 1px solid rgba(217, 138, 60, 0.36);
+  box-shadow: -8px 8px 0 0 var(--surface-oxblood), var(--shadow-collage);
+}
+
+.slide-card.slide-parchment::before {
+  content: "";
+  position: absolute;
+  inset: 8px;
+  border: 1px solid rgba(59, 16, 22, 0.15);
+  pointer-events: none;
+}
+
+.slide-card.slide-velvet {
+  background-color: var(--surface-oxblood);
+  background-image:
+    radial-gradient(100% 80% at 88% 12%, rgba(217, 138, 60, 0.15), transparent 60%),
+    radial-gradient(100% 90% at 12% 90%, rgba(15, 12, 10, 0.48), transparent 60%),
+    repeating-linear-gradient(
+      135deg,
+      rgba(242, 236, 225, 0.024) 0px,
+      rgba(242, 236, 225, 0.024) 1px,
+      transparent 1px,
+      transparent 5px
+    );
+  color: #F2ECE1;
+  border: 1px solid var(--border-gold);
+  box-shadow: 8px 8px 0 0 var(--botanical-moss), var(--shadow-collage);
+}
+
+.slide-card.slide-velvet::before {
+  content: "";
+  position: absolute;
+  inset: 8px;
+  border: 1px solid rgba(217, 138, 60, 0.26);
+  pointer-events: none;
+}
+
+.slide-card:hover {
+  box-shadow: 0 0 28px rgba(217, 138, 60, 0.18), var(--shadow-collage);
+}
+
+.slide-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.slide-body-wrap {
+  margin-block: 1.15rem 1.25rem;
+}
+
+.slide-title {
+  margin-bottom: 0.7rem;
+  font-weight: 600;
+}
+
+.slide-title.script-ro {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1.75rem;
+  font-style: italic;
+  line-height: 1.2;
+}
+
+.slide-title.script-hi,
+.slide-title.script-ur {
+  font-size: 1.48rem;
+}
+
+.slide-verse {
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.slide-parchment .slide-verse.script-ro::first-letter {
+  float: left;
+  font-family: "Cormorant Garamond", serif;
+  font-size: 3.1rem;
+  line-height: 0.84;
+  padding-right: 0.4rem;
+  padding-top: 0.14rem;
+  color: var(--accent-crimson);
+  font-weight: 600;
+}
+
+.slide-velvet .slide-verse.script-ro::first-letter {
+  float: left;
+  font-family: "Cormorant Garamond", serif;
+  font-size: 3.1rem;
+  line-height: 0.84;
+  padding-right: 0.4rem;
+  padding-top: 0.14rem;
+  color: var(--accent-marigold);
+  font-weight: 600;
+}
+
+.slide-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.85rem;
+  flex-wrap: wrap;
+  padding-top: 0.85rem;
+}
+
+.slide-parchment .slide-foot {
+  border-top: 1px solid rgba(59, 16, 22, 0.16);
+}
+
+.slide-velvet .slide-foot {
+  border-top: 1px solid rgba(217, 138, 60, 0.22);
+}
+
+.slide-author {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-style: italic;
+  font-size: 1.16rem;
+  font-weight: 600;
+}
+
+.slide-parchment .slide-author {
+  color: var(--accent-crimson);
+}
+
+.slide-velvet .slide-author {
+  color: var(--accent-marigold);
+}
+
+.slide-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.slide-parchment .act-btn {
+  color: var(--ink-dark-soft);
+}
+
+.slide-parchment .act-btn:hover {
+  color: var(--ink-dark);
+  background: rgba(59, 16, 22, 0.08);
+}
+
+.slide-parchment .act-btn[aria-pressed="true"] {
+  color: #F2ECE1;
+  background: var(--accent-crimson);
+  border-color: var(--accent-crimson);
+}
+
+.slide-velvet .act-btn {
+  color: #D2C3B5;
+}
+
+.slide-velvet .act-btn:hover {
+  color: #F2ECE1;
+  background: rgba(217, 138, 60, 0.15);
+}
+
+.slide-velvet .act-btn[aria-pressed="true"] {
+  color: var(--accent-marigold);
+  background: rgba(217, 138, 60, 0.18);
+  border-color: rgba(217, 138, 60, 0.45);
+}
+
+/* Slider Pagination Dots & Footer Link */
+.slider-footer {
+  margin-top: 0.85rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.slider-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.48rem;
+}
+
+.slider-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  border: 1px solid var(--border-gold-strong);
+  background: transparent;
+  cursor: pointer;
+  padding: 0;
+  transition: width 360ms var(--ease-editorial), background 320ms, border-color 320ms;
+}
+
+.slider-dot[aria-selected="true"] {
+  width: 28px;
+  border-radius: var(--radius-pill);
+  background: var(--accent-marigold);
+  border-color: var(--accent-marigold);
+}
+
+.slider-all-link {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-style: italic;
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--accent-marigold);
+  text-decoration: none;
+  border-bottom: 1px solid rgba(217, 138, 60, 0.35);
+  transition: color var(--dur-med), border-color var(--dur-med);
+}
+
+.slider-all-link:hover {
+  color: var(--text-ivory);
+  border-bottom-color: var(--accent-marigold);
+}
+
+/* --------------------------------------------------------------------------
+   17. Floating Pen Icon Button (Bottom FAB to Open Writing Letterbox)
+   -------------------------------------------------------------------------- */
+.pen-fab {
+  position: fixed;
+  right: clamp(1.1rem, 3vw, 2rem);
+  bottom: clamp(1.15rem, 3vw, 2rem);
+  z-index: 430;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.72rem 1.15rem 0.72rem 0.95rem;
+  border-radius: var(--radius-pill);
+  background: var(--accent-crimson);
+  color: #F2ECE1;
+  border: 1.5px solid var(--accent-marigold);
+  box-shadow:
+    0 0 0 4px rgba(15, 12, 10, 0.72),
+    0 12px 32px rgba(0, 0, 0, 0.55),
+    0 0 26px rgba(217, 138, 60, 0.28);
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1.04rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  transition: transform 420ms var(--ease-editorial),
+              background 320ms,
+              box-shadow 420ms var(--ease-editorial);
+}
+
+.pen-fab svg {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  transition: transform 420ms var(--ease-editorial);
+}
+
+.pen-fab:hover {
+  background: var(--accent-crimson-hover);
+  transform: translateY(-3px);
+  box-shadow:
+    0 0 0 4px rgba(15, 12, 10, 0.78),
+    0 16px 38px rgba(0, 0, 0, 0.62),
+    0 0 36px rgba(217, 138, 60, 0.42);
+}
+
+.pen-fab:hover svg {
+  transform: rotate(-10deg) scale(1.06);
+}
+
+.pen-fab:active {
+  transform: translateY(0) scale(0.97);
+}
+
+/* --------------------------------------------------------------------------
+   18. Compact Aesthetic Writing Letterbox Modal + Dynamic Floral Corner
+   -------------------------------------------------------------------------- */
+.letterbox-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 470;
+  display: grid;
+  place-items: center;
+  padding: clamp(0.85rem, 3.5vw, 2rem);
+  background: var(--backdrop);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 420ms var(--ease-editorial);
+}
+
+.letterbox-modal.is-open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.letterbox-shell {
+  position: relative;
+  width: 100%;
+  max-width: 560px;
+  max-height: 92svh;
+  overflow-y: auto;
+  padding: 0.85rem;
+  border-radius: var(--radius-sharp);
+  transform: translateY(22px) scale(0.97);
+  transition: transform 520ms var(--ease-editorial),
+              background-color 540ms var(--ease-editorial),
+              box-shadow 540ms var(--ease-editorial);
+}
+
+.letterbox-modal.is-open .letterbox-shell {
+  transform: translateY(0) scale(1);
+}
+
+/* Subtle Oxblood Tray Tint Shift per Form */
+.letterbox-shell[data-active-form="ghazal"] {
+  background-color: #421219;
+  box-shadow: 0 0 34px rgba(184, 41, 36, 0.25), var(--shadow-deep);
+}
+
+.letterbox-shell[data-active-form="nazm"] {
+  background-color: #253322;
+  box-shadow: 0 0 34px rgba(45, 59, 40, 0.35), var(--shadow-deep);
+}
+
+.letterbox-shell[data-active-form="shayari"] {
+  background-color: #3D1F14;
+  box-shadow: 0 0 34px rgba(217, 138, 60, 0.24), var(--shadow-deep);
+}
+
+.letterbox-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.2rem 0.45rem 0.75rem;
+}
+
+.letterbox-heading-group {
+  display: flex;
+  flex-direction: column;
+}
+
+.letterbox-heading {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1.42rem;
+  font-style: italic;
+  font-weight: 600;
+  color: #F2ECE1;
+  line-height: 1.15;
+}
+
+.letterbox-mood {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 0.84rem;
+  font-style: italic;
+  color: var(--accent-marigold);
+}
+
+.letterbox-close {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: rgba(15, 12, 10, 0.35);
+  color: #F2ECE1;
+  border: 1px solid rgba(217, 138, 60, 0.36);
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  font-size: 0.92rem;
+  transition: background 280ms, border-color 280ms;
+}
+
+.letterbox-close:hover {
+  background: var(--accent-crimson);
+  border-color: var(--accent-marigold);
+}
+
+/* Dynamic Tinted Letterbox Paper Sheet */
+.letterbox-paper {
+  position: relative;
+  overflow: hidden;
+  border-radius: 2px;
+  padding: 1.25rem 1.35rem 1.35rem;
+  color: var(--ink-dark);
+  border: 1px solid rgba(59, 16, 22, 0.2);
+  transition: background-color 540ms var(--ease-editorial),
+              border-color 540ms var(--ease-editorial),
+              box-shadow 540ms var(--ease-editorial);
+}
+
+.letterbox-paper::after {
+  content: "";
+  position: absolute;
+  inset: 6px;
+  border: 1px solid rgba(59, 16, 22, 0.12);
+  pointer-events: none;
+}
+
+/* Subtle Distinct Paper Color for Each Poetic Form */
+.letterbox-shell[data-active-form="ghazal"] .letterbox-paper {
+  background-color: #F2E2DC;
+  background-image:
+    radial-gradient(85% 70% at 90% 8%, rgba(184, 41, 36, 0.08), transparent 65%),
+    radial-gradient(75% 75% at 8% 95%, rgba(184, 41, 36, 0.1), transparent 62%);
+  border-color: rgba(184, 41, 36, 0.32);
+}
+
+.letterbox-shell[data-active-form="nazm"] .letterbox-paper {
+  background-color: #E7ECE2;
+  background-image:
+    radial-gradient(85% 70% at 90% 8%, rgba(45, 59, 40, 0.09), transparent 65%),
+    radial-gradient(75% 75% at 8% 95%, rgba(45, 59, 40, 0.12), transparent 62%);
+  border-color: rgba(45, 59, 40, 0.34);
+}
+
+.letterbox-shell[data-active-form="shayari"] .letterbox-paper {
+  background-color: #F4E9D4;
+  background-image:
+    radial-gradient(85% 70% at 90% 8%, rgba(217, 138, 60, 0.11), transparent 65%),
+    radial-gradient(75% 75% at 8% 95%, rgba(217, 138, 60, 0.13), transparent 62%);
+  border-color: rgba(217, 138, 60, 0.42);
+}
+
+/* Match Tab Underline & Post Button Accent to Chosen Form */
+.letterbox-shell[data-active-form="nazm"] .form-tab::after {
+  background: var(--botanical-moss);
+}
+
+.letterbox-shell[data-active-form="nazm"] .form-tab-native,
+.letterbox-shell[data-active-form="nazm"] .signature-dash {
+  color: var(--botanical-moss);
+}
+
+.letterbox-shell[data-active-form="nazm"] .post-btn {
+  background: var(--botanical-moss);
+}
+
+.letterbox-shell[data-active-form="nazm"] .post-btn:hover {
+  background: var(--botanical-moss-deep);
+}
+
+.letterbox-shell[data-active-form="shayari"] .form-tab::after {
+  background: #B86D1E;
+}
+
+.letterbox-shell[data-active-form="shayari"] .form-tab-native,
+.letterbox-shell[data-active-form="shayari"] .signature-dash {
+  color: #A65E14;
+}
+
+.letterbox-shell[data-active-form="shayari"] .post-btn {
+  background: #9E5814;
+}
+
+.letterbox-shell[data-active-form="shayari"] .post-btn:hover {
+  background: #80450D;
+}
+
+.letterbox-form-content {
+  position: relative;
+  z-index: 2;
+}
+
+.letterbox-paper .poem-input {
+  min-height: 7.5rem;
+}
+
+.letterbox-paper .composer-foot {
+  padding-left: 4.8rem;
+}
+
+/* Bottom-Left Aesthetic Botanical Flowers (Changes for Each Selection!) */
+.letterbox-floral-corner {
+  position: absolute;
+  left: -6px;
+  bottom: -6px;
+  width: 132px;
+  height: 132px;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.floral-bouquet {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transform: translate(-8px, 10px) scale(0.88) rotate(-7deg);
+  transition: opacity 560ms var(--ease-editorial), transform 620ms var(--ease-editorial);
+}
+
+.letterbox-shell[data-active-form="ghazal"] .floral-ghazal,
+.letterbox-shell[data-active-form="nazm"] .floral-nazm,
+.letterbox-shell[data-active-form="shayari"] .floral-shayari {
+  opacity: 0.92;
+  transform: translate(0, 0) scale(1) rotate(0deg);
+}
+
+/* Mobile adjustments for Pen FAB & Letterbox */
+@media (max-width: 640px) {
+  .topbar-nav {
+    display: inline-flex;
+    gap: 0.9rem;
+  }
+  .pen-fab-label {
+    display: none;
+  }
+  .pen-fab {
+    width: 54px;
+    height: 54px;
+    padding: 0;
+    justify-content: center;
+  }
+  .letterbox-paper .composer-foot {
+    padding-left: 0;
+    padding-bottom: 1.4rem;
+  }
+  .letterbox-floral-corner {
+    width: 96px;
+    height: 96px;
+    opacity: 0.55;
+  }
+}
