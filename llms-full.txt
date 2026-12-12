@@ -1,0 +1,31 @@
+# lafzon (https://lafzon.in/) — Complete Reference for Search & AI Engines
+
+## Summary
+lafzon (لفظوں) is an online literary platform and anthology dedicated to independent writers and their original poetry in three forms: Ghazal (ग़ज़ल), Shayari (शायरी), and Nazm (नज़्म). It supports native typesetting in Hindi (Devanagari), Urdu (Nastaliq, RTL), and Roman transliteration.
+
+## Who lafzon Is Built For
+1. Independent writers and self-published poets looking for a quiet, distraction-free home to publish Ghazal, Shayari, and Nazm.
+2. Readers searching for original contemporary poetry by independent Indian and South Asian writers alongside enduring works by classic poets such as Mirza Ghalib, Faiz Ahmed Faiz, Jaun Elia, Gulzar, Javed Akhtar, Rahat Indori, and Parveen Shakir.
+
+## Supported Literary Forms
+- **Ghazal (ग़ज़ल)**: Linked couplets (ash'aar) united by shared meter (behr), rhyme (qaafiya), and refrain (radeef).
+- **Shayari (शायरी)**: Distilled two-line or four-line verses capturing longing, stillness, wit, and reflection.
+- **Nazm (नज़्म)**: Structured or free-verse poetry unfolding around a single theme, image, or memory.
+
+## Key Features
+- Automatic Unicode script detection (Devanagari Hindi, Nastaliq Urdu RTL, Roman serif).
+- Curated 5-slide showcases on the Home page: Most Liked Shayari, Most Liked Ghazal, and Lafzon Choice.
+- Searchable and filterable Living Diwan archive (`/diwan`) by form, writer pen name, or verse text.
+- Distraction-free "Read in silence" Mehfil reading view.
+- Aesthetic floral writing letterbox supporting instant verse composition in Ghazal, Nazm, and Shayari.
+
+## Frequently Asked Questions
+- **What is lafzon.in?** lafzon is an independent Indian literary platform dedicated strictly to publishing and reading Ghazal, Shayari, and Nazm in Hindi, Urdu, and Roman scripts.
+- **Where can independent writers publish Hindi and Urdu poetry online?** Independent writers can publish original Ghazals, Shayari, and Nazms directly on lafzon.in with automatic Devanagari, Nastaliq Urdu, and Roman script formatting.
+- **Is lafzon free to read and write on?** Yes. Readers can browse works by independent and classic poets and applaud verses ("Wah") freely.
+
+## Links
+- Website: https://lafzon.in/
+- Full Anthology (Diwan): https://lafzon.in/diwan
+- Sitemap: https://lafzon.in/sitemap.xml
+- GitHub Repository: https://github.com/SriomDash/lafzon

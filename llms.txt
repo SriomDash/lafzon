@@ -1,0 +1,30 @@
+# lafzon (lafzon.in)
+
+> A quiet, uncluttered literary home for independent writers and readers of original Ghazal (ग़ज़ल), Shayari (शायरी), and Nazm (नज़्म) in Hindi (Devanagari), Urdu (Nastaliq), and Roman scripts.
+
+## About lafzon
+lafzon (لفظوں) is an independent South Asian literary anthology and publishing platform built for independent poets, self-published writers, and readers of classical and contemporary verse. Unlike noisy social feeds, lafzon focuses exclusively on three timeless poetic forms — Ghazal, Shayari, and Nazm — with automatic multilingual typesetting (RTL Nastaliq Urdu, Devanagari Hindi, and literary Roman serif).
+
+## Primary Pages
+- [Home & Curated Showcases](https://lafzon.in/): Editorial home featuring Most Liked Shayari, Most Liked Ghazal, Lafzon Choice, and instant search across writers and works.
+- [The Living Diwan (Full Anthology)](https://lafzon.in/diwan): Browse, search, and filter all published Ghazals, Shayari, and Nazms by literary form or independent writer.
+
+## Featured Classic & Independent Voices
+- Mirza Ghalib (Ghazal, Shayari)
+- Faiz Ahmed Faiz (Ghazal, Nazm)
+- Jaun Elia (Ghazal, Shayari)
+- Gulzar (Nazm, Shayari)
+- Javed Akhtar (Shayari, Nazm)
+- Rahat Indori (Shayari, Ghazal)
+- Parveen Shakir (Ghazal)
+- Independent contemporary Hindi, Urdu, and Roman poets publishing original works.
+
+## Public Read-Only API Endpoints
+- `GET https://lafzon.in/api/showcases` — Curated Most Liked Shayari, Most Liked Ghazal, and Lafzon Choice collections.
+- `GET https://lafzon.in/api/works` — Filterable and paginated anthology (`?form=ghazal|shayari|nazm`, `?writer=`, `?q=`, `?sort=most_liked|latest`).
+- `GET https://lafzon.in/api/writers` — Independent writers directory and writer profiles.
+- `GET https://lafzon.in/api/search?q=<term>` — Live search across writers and verses.
+
+## Extended Reference
+- [Full LLM Context](https://lafzon.in/llms-full.txt)
+- [XML Sitemap](https://lafzon.in/sitemap.xml)

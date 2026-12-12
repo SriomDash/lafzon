@@ -13,6 +13,15 @@
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
   <meta name="theme-color" content="#0F0C0A">
   <link rel="canonical" href="https://lafzon.in/">
+  <link rel="alternate" hreflang="en-IN" href="https://lafzon.in/">
+  <link rel="alternate" hreflang="hi-IN" href="https://lafzon.in/">
+  <link rel="alternate" hreflang="ur" href="https://lafzon.in/">
+  <link rel="alternate" hreflang="x-default" href="https://lafzon.in/">
+  <link rel="alternate" type="text/plain" title="LLMs.txt" href="https://lafzon.in/llms.txt">
+  <!-- Paste verification codes here after claiming in Google Search Console & Bing Webmaster Tools:
+  <meta name="google-site-verification" content="YOUR_GOOGLE_CODE">
+  <meta name="msvalidate.01" content="YOUR_BING_CODE">
+  -->
 
   <!-- Icons & Manifest -->
   <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon.png">
@@ -46,7 +55,7 @@
   <!-- Stylesheet -->
   <link rel="stylesheet" href="css/styles.css">
 
-  <!-- Structured Data (JSON-LD) for Search Engines -->
+  <!-- Structured Data (JSON-LD) for Search Engines & AI Assistants -->
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -55,29 +64,40 @@
         "@type": "Organization",
         "@id": "https://lafzon.in/#organization",
         "name": "lafzon",
-        "alternateName": "لفظوں",
+        "alternateName": ["لفظوں", "lafzon.in"],
         "url": "https://lafzon.in/",
+        "sameAs": [
+          "https://github.com/SriomDash/lafzon"
+        ],
         "logo": {
           "@type": "ImageObject",
           "url": "https://lafzon.in/assets/lafzon-icon-512.png",
           "width": 512,
           "height": 512
         },
-        "description": "An independent literary platform dedicated to independent writers and their original Ghazal, Shayari, and Nazm works across Hindi, Urdu, and Roman scripts."
+        "knowsAbout": [
+          "Ghazal",
+          "Shayari",
+          "Nazm",
+          "Hindi Poetry",
+          "Urdu Poetry",
+          "Independent Writers"
+        ],
+        "description": "An independent Indian literary platform dedicated to independent writers and their original Ghazal, Shayari, and Nazm works across Hindi, Urdu, and Roman scripts."
       },
       {
         "@type": "WebSite",
         "@id": "https://lafzon.in/#website",
         "url": "https://lafzon.in/",
-        "name": "lafzon — Independent Writers & Their Works",
-        "description": "Discover independent writers and read or publish original Ghazal, Shayari, and Nazm in Hindi, Urdu, and Roman scripts.",
-        "inLanguage": ["en", "hi", "ur"],
+        "name": "lafzon — Independent Writers & Original Ghazal, Shayari & Nazm",
+        "description": "Discover independent writers and read or publish original Ghazal, Shayari, and Nazm in Hindi, Urdu, and Roman scripts alongside timeless works by Mirza Ghalib, Faiz Ahmed Faiz, Jaun Elia, Gulzar, Javed Akhtar, Rahat Indori, and Parveen Shakir.",
+        "inLanguage": ["en-IN", "hi-IN", "ur"],
         "publisher": {
           "@id": "https://lafzon.in/#organization"
         },
         "potentialAction": {
           "@type": "SearchAction",
-          "target": "https://lafzon.in/diwan.html?q={search_term_string}",
+          "target": "https://lafzon.in/diwan?q={search_term_string}",
           "query-input": "required name=search_term_string"
         }
       },
@@ -97,6 +117,97 @@
           "Nazm",
           "Hindi Literature",
           "Urdu Literature"
+        ],
+        "mainEntity": {
+          "@type": "ItemList",
+          "name": "Lafzon Choice & Featured Works",
+          "itemListElement": [
+            {
+              "@type": "ListItem",
+              "position": 1,
+              "item": {
+                "@type": "CreativeWork",
+                "name": "हज़ारों ख़्वाहिशें ऐसी",
+                "genre": "Ghazal",
+                "inLanguage": "hi",
+                "author": { "@type": "Person", "name": "Mirza Ghalib" }
+              }
+            },
+            {
+              "@type": "ListItem",
+              "position": 2,
+              "item": {
+                "@type": "CreativeWork",
+                "name": "گلوں میں رنگ بھرے",
+                "genre": "Ghazal",
+                "inLanguage": "ur",
+                "author": { "@type": "Person", "name": "Faiz Ahmed Faiz" }
+              }
+            },
+            {
+              "@type": "ListItem",
+              "position": 3,
+              "item": {
+                "@type": "CreativeWork",
+                "name": "कितनी दिलकश हो तुम",
+                "genre": "Ghazal",
+                "inLanguage": "hi",
+                "author": { "@type": "Person", "name": "Jaun Elia" }
+              }
+            },
+            {
+              "@type": "ListItem",
+              "position": 4,
+              "item": {
+                "@type": "CreativeWork",
+                "name": "किताबें झाँकती हैं",
+                "genre": "Nazm",
+                "inLanguage": "hi",
+                "author": { "@type": "Person", "name": "Gulzar" }
+              }
+            },
+            {
+              "@type": "ListItem",
+              "position": 5,
+              "item": {
+                "@type": "CreativeWork",
+                "name": "तजुर्बा",
+                "genre": "Shayari",
+                "inLanguage": "hi",
+                "author": { "@type": "Person", "name": "Javed Akhtar" }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "@type": "FAQPage",
+        "@id": "https://lafzon.in/#faq",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "What is lafzon.in?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "lafzon (lafzon.in) is a quiet, uncluttered literary home built for independent writers and poetry readers, dedicated exclusively to Ghazal, Shayari, and Nazm in Hindi (Devanagari), Urdu (Nastaliq), and Roman scripts."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Where can independent writers publish Hindi and Urdu poetry online?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Independent writers can publish original Ghazals, Shayari, and Nazms on lafzon.in using the writing letterbox, which automatically detects Devanagari Hindi, RTL Nastaliq Urdu, and Roman script typography."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Whose poetry can I read on lafzon?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Readers can discover original works by independent contemporary poets alongside curated classics by Mirza Ghalib, Faiz Ahmed Faiz, Jaun Elia, Gulzar, Javed Akhtar, Rahat Indori, and Parveen Shakir."
+            }
+          }
         ]
       }
     ]
@@ -294,8 +405,27 @@
       <span class="divider-emblem"><span class="divider-dot">✦</span> Curated Leaves <span class="divider-dot">✦</span></span>
     </div>
 
-    <!-- Curated 5-Slide Carousels: Most Liked Shayari, Most Liked Ghazal, Lafzon Choice -->
-    <div class="showcases-wrap shell-narrow" style="margin-inline: auto;" id="showcases-root" aria-label="Curated poetry showcases"></div>
+    <!-- Curated 5-Slide Carousels: Static crawlable fallback hydrated by JS -->
+    <div class="showcases-wrap shell-narrow" style="margin-inline: auto;" id="showcases-root" aria-label="Curated poetry showcases">
+      <section class="showcase-section" aria-label="Most Liked Shayari">
+        <h2>Most Liked Shayari</h2>
+        <article><h3>शाम से आँख में नमी</h3><p>शाम से आँख में नमी सी है, आज फिर आपकी कमी सी है।</p><p>— Gulzar</p></article>
+        <article><h3>तजुर्बा</h3><p>क्यूँ डरें ज़िंदगी में क्या होगा, कुछ न होगा तो तजुर्बा होगा।</p><p>— Javed Akhtar</p></article>
+        <article><h3>ये दुनिया है</h3><p>बुलाती है मगर जाने का नहीं, ये दुनिया है इधर जाने का नहीं।</p><p>— Rahat Indori</p></article>
+      </section>
+      <section class="showcase-section" aria-label="Most Liked Ghazal">
+        <h2>Most Liked Ghazal</h2>
+        <article><h3>हज़ारों ख़्वाहिशें ऐसी</h3><p>हज़ारों ख़्वाहिशें ऐसी कि हर ख़्वाहिश पे दम निकले, बहुत निकले मिरे अरमान लेकिन फिर भी कम निकले।</p><p>— Mirza Ghalib</p></article>
+        <article><h3>گلوں میں رنگ بھرے</h3><p dir="rtl" lang="ur">گلوں میں رنگ بھرے بادِ نوبہار چلے، چلے بھی آؤ کہ گلشن کا کاروبار چلے</p><p>— Faiz Ahmed Faiz</p></article>
+        <article><h3>कितनी दिलकश हो तुम</h3><p>कितनी दिलकश हो तुम कितना दिल-जू हूँ मैं, क्या सितम है कि हम लोग मर जाएँगे।</p><p>— Jaun Elia</p></article>
+      </section>
+      <section class="showcase-section" aria-label="Lafzon Choice">
+        <h2>Lafzon Choice</h2>
+        <article><h3>किताबें झाँकती हैं</h3><p>किताबें झाँकती हैं बंद अलमारी के शीशों से, बड़ी हसरत से तकती हैं।</p><p>— Gulzar</p></article>
+        <article><h3>خوشبو</h3><p dir="rtl" lang="ur">وہ تو خوشبو ہے ہواؤں میں بکھر جائے گا، مسئلہ پھول کا ہے پھول کدھر جائے گا</p><p>— Parveen Shakir</p></article>
+        <p><a href="diwan.html">Explore all works by independent writers in the Diwan →</a></p>
+      </section>
+    </div>
 
     <!-- Asymmetric Botanical Plate & Independent Writers Colophon Collage -->
     <section class="colophon-collage reveal-up" style="--delay: 260ms" id="independent-writers" aria-labelledby="writers-about-title">
@@ -349,6 +479,34 @@
             </p>
           </article>
         </div>
+      </div>
+    </section>
+
+    <!-- Editorial Q&A (Matches FAQPage JSON-LD for Google & AI Search Engines) -->
+    <section class="faq-section shell-narrow reveal-up" style="margin-inline: auto; --delay: 300ms;" aria-labelledby="faq-heading">
+      <div class="faq-head">
+        <span class="showcase-kicker">Notes for Readers &amp; Poets</span>
+        <h2 id="faq-heading">Frequently Asked Questions</h2>
+      </div>
+      <div class="faq-list">
+        <details class="faq-item">
+          <summary>What is lafzon.in?</summary>
+          <p class="faq-answer">
+            <strong>lafzon</strong> (lafzon.in) is a quiet, uncluttered literary home built for independent writers and poetry readers, dedicated exclusively to <strong>Ghazal</strong>, <strong>Shayari</strong>, and <strong>Nazm</strong> in Hindi (Devanagari), Urdu (Nastaliq), and Roman scripts.
+          </p>
+        </details>
+        <details class="faq-item">
+          <summary>Where can independent writers publish Hindi and Urdu poetry online?</summary>
+          <p class="faq-answer">
+            Independent writers can publish original Ghazals, Shayari, and Nazms directly on lafzon.in using the floating pen letterbox, which automatically detects Devanagari Hindi, RTL Nastaliq Urdu, and Roman script typography.
+          </p>
+        </details>
+        <details class="faq-item">
+          <summary>Whose poetry can I read on lafzon?</summary>
+          <p class="faq-answer">
+            Readers can explore original works by independent contemporary poets alongside curated classics by Mirza Ghalib, Faiz Ahmed Faiz, Jaun Elia, Gulzar, Javed Akhtar, Rahat Indori, and Parveen Shakir inside <a class="link-marigold" href="diwan.html">The Living Diwan</a>.
+          </p>
+        </details>
       </div>
     </section>
   </main>

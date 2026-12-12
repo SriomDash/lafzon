@@ -12,7 +12,12 @@
   <meta name="author" content="lafzon">
   <meta name="robots" content="index, follow, max-image-preview:large">
   <meta name="theme-color" content="#0F0C0A">
-  <link rel="canonical" href="https://lafzon.in/diwan.html">
+  <link rel="canonical" href="https://lafzon.in/diwan">
+  <link rel="alternate" hreflang="en-IN" href="https://lafzon.in/diwan">
+  <link rel="alternate" hreflang="hi-IN" href="https://lafzon.in/diwan">
+  <link rel="alternate" hreflang="ur" href="https://lafzon.in/diwan">
+  <link rel="alternate" hreflang="x-default" href="https://lafzon.in/diwan">
+  <link rel="alternate" type="text/plain" title="LLMs.txt" href="https://lafzon.in/llms.txt">
 
   <!-- Icons & Manifest -->
   <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon.png">
@@ -22,10 +27,41 @@
   <!-- Open Graph / Social Sharing -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="lafzon">
-  <meta property="og:url" content="https://lafzon.in/diwan.html">
+  <meta property="og:url" content="https://lafzon.in/diwan">
   <meta property="og:title" content="The Diwan — Full Anthology of Independent Writers | lafzon">
-  <meta property="og:description" content="Search and read original Ghazal, Shayari, and Nazm inscribed by independent writers across Hindi, Urdu, and Roman scripts.">
+  <meta property="og:description" content="Search and read original Ghazal, Shayari, and Nazm inscribed by independent writers and classic poets across Hindi, Urdu, and Roman scripts.">
   <meta property="og:image" content="https://lafzon.in/assets/og-image.png">
+
+  <!-- Twitter / X Card -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:url" content="https://lafzon.in/diwan">
+  <meta name="twitter:title" content="The Diwan — Browse Independent Writers' Ghazal, Shayari &amp; Nazm | lafzon">
+  <meta name="twitter:description" content="Search independent writers, Ghazals, Shayari, and Nazms in Hindi, Urdu, and Roman scripts on lafzon.in.">
+  <meta name="twitter:image" content="https://lafzon.in/assets/og-image.png">
+
+  <!-- Structured Data (JSON-LD) -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://lafzon.in/" },
+          { "@type": "ListItem", "position": 2, "name": "The Living Diwan", "item": "https://lafzon.in/diwan" }
+        ]
+      },
+      {
+        "@type": "CollectionPage",
+        "@id": "https://lafzon.in/diwan#collection",
+        "url": "https://lafzon.in/diwan",
+        "name": "The Living Diwan — Anthology of Independent Writers & Classic Poets",
+        "description": "Searchable anthology of Ghazal, Shayari, and Nazm by independent writers and renowned Urdu/Hindi poets including Mirza Ghalib, Faiz Ahmed Faiz, Jaun Elia, Gulzar, Javed Akhtar, Rahat Indori, and Parveen Shakir.",
+        "inLanguage": ["en-IN", "hi-IN", "ur"]
+      }
+    ]
+  }
+  </script>
 
   <!-- Editorial & Multilingual Typography -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -240,7 +276,13 @@
         </div>
       </div>
 
-      <div class="posts" id="posts-feed" aria-live="polite"></div>
+      <div class="posts" id="posts-feed" aria-live="polite">
+        <article class="post folio-parchment is-visible"><h3>हज़ारों ख़्वाहिशें ऐसी</h3><p>हज़ारों ख़्वाहिशें ऐसी कि हर ख़्वाहिश पे दम निकले, बहुत निकले मिरे अरमान लेकिन फिर भी कम निकले।</p><p>— Mirza Ghalib</p></article>
+        <article class="post folio-velvet is-visible"><h3>گلوں میں رنگ بھرے</h3><p dir="rtl" lang="ur">گلوں میں رنگ بھرے بادِ نوبہار چلے، چلے بھی آؤ کہ گلشن کا کاروبار چلے</p><p>— Faiz Ahmed Faiz</p></article>
+        <article class="post folio-parchment is-visible"><h3>कितनी दिलकश हो तुम</h3><p>कितनी दिलकश हो तुम कितना दिल-जू हूँ मैं, क्या सितम है कि हम लोग मर जाएँगे।</p><p>— Jaun Elia</p></article>
+        <article class="post folio-velvet is-visible"><h3>किताबें झाँकती हैं</h3><p>किताबें झाँकती हैं बंद अलमारी के शीशों से, बड़ी हसरत से तकती हैं।</p><p>— Gulzar</p></article>
+        <article class="post folio-parchment is-visible"><h3>तजुर्बा</h3><p>क्यूँ डरें ज़िंदगी में क्या होगा, कुछ न होगा तो तजुर्बा होगा।</p><p>— Javed Akhtar</p></article>
+      </div>
     </section>
   </main>
 

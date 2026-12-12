@@ -769,6 +769,7 @@
   }
 
   function initHomeShowcases(container, shelves) {
+    container.innerHTML = '';
     shelves.forEach(function (shelf, shelfIdx) {
       var section = document.createElement('section');
       section.className = 'showcase-section reveal-up';

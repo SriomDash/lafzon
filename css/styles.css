@@ -3646,3 +3646,82 @@ html, body {
     font-size: 1.08rem;
   }
 }
+
+
+/* --------------------------------------------------------------------------
+   22. Editorial FAQ Section (GEO / AI Search & Google Rich Results)
+   -------------------------------------------------------------------------- */
+.faq-section {
+  margin-top: 3.25rem;
+}
+
+.faq-head {
+  text-align: center;
+  margin-bottom: 1.5rem;
+}
+
+.faq-head h2 {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: clamp(1.65rem, 3.6vw, 2.2rem);
+  font-style: italic;
+  font-weight: 500;
+  color: var(--text-ivory);
+}
+
+.faq-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.faq-item {
+  border: 1px solid var(--border-gold);
+  border-radius: var(--radius-sharp);
+  background: rgba(59, 16, 22, 0.34);
+  transition: border-color var(--dur-med), box-shadow var(--dur-med);
+}
+
+:root[data-theme="parchment"] .faq-item {
+  background: rgba(245, 239, 226, 0.82);
+}
+
+.faq-item[open] {
+  border-color: var(--accent-marigold);
+  box-shadow: var(--glow-halation);
+}
+
+.faq-item summary {
+  list-style: none;
+  cursor: pointer;
+  padding: 1rem 1.3rem;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1.2rem;
+  font-weight: 600;
+  color: var(--text-ivory);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.faq-item summary::-webkit-details-marker {
+  display: none;
+}
+
+.faq-item summary::after {
+  content: "+";
+  font-size: 1.25rem;
+  color: var(--accent-marigold);
+  transition: transform 300ms var(--ease-editorial);
+}
+
+.faq-item[open] summary::after {
+  transform: rotate(45deg);
+}
+
+.faq-answer {
+  padding: 0 1.3rem 1.15rem;
+  font-size: 0.94rem;
+  line-height: 1.76;
+  color: var(--text-sepia);
+}
