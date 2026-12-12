@@ -1,7 +1,8 @@
 /**
  * lafzon — Static Data & Curated Showcases
- * Structured so curated shelves and full anthology posts can later be
- * hydrated directly from GET /api/posts without changing the UI layer.
+ * Populated with classic works by Mirza Ghalib, Faiz Ahmed Faiz, Jaun Elia,
+ * Gulzar, Javed Akhtar, Rahat Indori, and Parveen Shakir.
+ * Ready to hydrate dynamically from /api/showcases and /api/works.
  */
 (function (global) {
   'use strict';
@@ -37,77 +38,77 @@
 
   var OPENING_COUPLETS = [
     {
-      text: 'कुछ बातें लफ़्ज़ों में नहीं समातीं,\nफिर भी लफ़्ज़ ही उन्हें घर देते हैं।',
-      credit: '— Sher-e-Aghaaz · lafzon',
+      text: 'हज़ारों ख़्वाहिशें ऐसी कि हर ख़्वाहिश पे दम निकले,\nबहुत निकले मिरे अरमान लेकिन फिर भी कम निकले।',
+      credit: '— Mirza Ghalib',
       script: 'hi'
     },
     {
-      text: 'خاموشی جب قلم اٹھا لیتی ہے\nتو کاغذ پر بھی روشنی اتر آتی ہے',
-      credit: '— Mehfil-e-lafzon · لفظوں',
+      text: 'گلوں میں رنگ بھرے بادِ نوبہار چلے\nچلے بھی آؤ کہ گلشن کا کاروبار چلے',
+      credit: '— Faiz Ahmed Faiz',
       script: 'ur'
     },
     {
-      text: 'Some silences ask for nothing more\nthan a quiet page and an unhurried pen.',
-      credit: '— An Anthology for Independent Writers',
+      text: 'Bahut nazdeek aati ja rahi ho,\nBichhadne ka iraada kar liya kya?',
+      credit: '— Jaun Elia',
       script: 'ro'
     }
   ];
 
   var STORAGE_KEYS = {
-    posts: 'lafzon:posts:v2',
-    wah: 'lafzon:wah:v2',
+    posts: 'lafzon:posts:v3',
+    wah: 'lafzon:wah:v3',
     author: 'lafzon:author:v2',
     theme: 'lafzon:theme'
   };
 
-  // Curated 5-slide Home Showcases (placeholder data until GET /api/posts)
+  // Curated 5-slide Home Showcases (mirrors GET /api/showcases)
   var SHOWCASES = [
     {
       id: 'most-liked-shayari',
       kicker: 'Readers’ Applause',
       title: 'Most Liked Shayari',
-      subtitle: 'Five intimate couplets carried furthest by silent readers.',
+      subtitle: 'Five timeless shers carried across generations.',
       formFilter: 'shayari',
       slides: [
         {
-          id: 'mls-1',
+          id: 'cls-s1',
           form: 'shayari',
-          title: '',
-          body: 'कुछ बातें लफ़्ज़ों में नहीं समातीं,\nफिर भी लफ़्ज़ ही उन्हें घर देते हैं।',
-          author: 'Aarav Mishra',
-          wah: 184
+          title: 'درد کا حد سے گزرنا',
+          body: 'عشرتِ قطرہ ہے دریا میں فنا ہو جانا\nدرد کا حد سے گزرنا ہے دوا ہو جانا',
+          author: 'Mirza Ghalib',
+          wah: 342
         },
         {
-          id: 'mls-2',
+          id: 'cls-s2',
           form: 'shayari',
-          title: '',
-          body: 'اس نے بس اتنا کہا تھا، "پھر ملیں گے"\nاور ہم عمر بھر دروازہ کھولے بیٹھے ہیں',
-          author: 'Zoya Farooqui',
-          wah: 162
+          title: 'शाम से आँख में नमी',
+          body: 'शाम से आँख में नमी सी है,\nआज फिर आपकी कमी सी है।',
+          author: 'Gulzar',
+          wah: 318
         },
         {
-          id: 'mls-3',
+          id: 'cls-s3',
           form: 'shayari',
-          title: 'Dhoop aur Deewar',
-          body: 'Shaam dhalte hi teri yaad ka rang gehra hota hai,\nJaise purani deewar par dhoop ka aakhiri pehra hota hai.',
-          author: 'Kabir Sen',
-          wah: 149
+          title: 'Bichhadne Ka Iraada',
+          body: 'Bahut nazdeek aati ja rahi ho,\nBichhadne ka iraada kar liya kya?',
+          author: 'Jaun Elia',
+          wah: 295
         },
         {
-          id: 'mls-4',
+          id: 'cls-s4',
           form: 'shayari',
-          title: '',
-          body: 'हमने ख़ामोशी को भी तहज़ीब से ओढ़ा है,\nहर किसी के सामने ज़ख़्म खोले नहीं जाते।',
-          author: 'Meera Joshi',
-          wah: 138
+          title: 'तजुर्बा',
+          body: 'क्यूँ डरें ज़िंदगी में क्या होगा,\nकुछ न होगा तो तजुर्बा होगा।',
+          author: 'Javed Akhtar',
+          wah: 274
         },
         {
-          id: 'mls-5',
+          id: 'cls-s5',
           form: 'shayari',
-          title: 'Khat ke Kinare',
-          body: 'Jo khat kabhi bheje nahin gaye,\nUnhi mein sabse sacche pate likhe the.',
-          author: 'Rehan Qureshi',
-          wah: 127
+          title: 'ये दुनिया है',
+          body: 'बुलाती है मगर जाने का नहीं,\nये दुनिया है इधर जाने का नहीं।',
+          author: 'Rahat Indori',
+          wah: 261
         }
       ]
     },
@@ -119,44 +120,44 @@
       formFilter: 'ghazal',
       slides: [
         {
-          id: 'mlg-1',
+          id: 'cls-g1',
           form: 'ghazal',
-          title: 'हवाओं का पता',
-          body: 'तेरा नाम हवाओं पर लिखा था मैंने,\nअब हर झोंका तेरा पता देता है।\n\nख़ामोशी भी एक ज़बान है इस शहर में,\nशोर हर बात को अधूरी बना देता है।',
-          author: 'Raghavendra Tiwari',
-          wah: 215
+          title: 'हज़ारों ख़्वाहिशें ऐसी',
+          body: 'हज़ारों ख़्वाहिशें ऐसी कि हर ख़्वाहिश पे दम निकले,\nबहुत निकले मिरे अरमान लेकिन फिर भी कम निकले।\n\nनिकलना ख़ुल्द से आदम का सुनते आए हैं लेकिन,\nबहुत बे-आबरू हो कर तिरे कूचे से हम निकले।',
+          author: 'Mirza Ghalib',
+          wah: 412
         },
         {
-          id: 'mlg-2',
+          id: 'cls-g2',
           form: 'ghazal',
-          title: 'Shehar ki Khidkiyan',
-          body: 'Shehar bahut bada hai, par koi apna nahin,\nHar khidki mein roshni hai, kisi mein sapna nahin.\n\nJo reh gaya tha hothon par, wohi sabse gehra tha,\nHar dard ko lafzon mein kehna bhi zaroori nahin.',
-          author: 'Sana Rizvi',
-          wah: 194
+          title: 'گلوں میں رنگ بھرے',
+          body: 'گلوں میں رنگ بھرے بادِ نوبہار چلے\nچلے بھی آؤ کہ گلشن کا کاروبار چلے\n\nقفس اداس ہے یارو صبا سے کچھ تو کہو\nکہیں تو بہرِ خدا آج ذکرِ یار چلے',
+          author: 'Faiz Ahmed Faiz',
+          wah: 389
         },
         {
-          id: 'mlg-3',
+          id: 'cls-g3',
           form: 'ghazal',
-          title: 'چراغ اور شام',
-          body: 'شام کے سائے میں جب نام تمہارا آیا\nبجھتے ہوئے دیے میں بھی اک شعلہ سا جاگ آیا\n\nہم نے رکھا تھا چھپا کر جسے مدت سے کہیں\nآج وہ درد غزل بن کے لبوں تک آیا',
-          author: 'Danish Alvi',
-          wah: 176
+          title: 'कितनी दिलकश हो तुम',
+          body: 'कितनी दिलकश हो तुम कितना दिल-जू हूँ मैं,\nक्या सितम है कि हम लोग मर जाएँगे।\n\nअब मिरी कोई ज़िंदगी ही नहीं,\nअब भी तुम मेरी ज़िंदगी हो क्या।',
+          author: 'Jaun Elia',
+          wah: 356
         },
         {
-          id: 'mlg-4',
+          id: 'cls-g4',
           form: 'ghazal',
-          title: 'बारिश के बाद',
-          body: 'भीगी हुई मिट्टी में कोई ख़्वाब दबा है,\nहर बूँद किसी भूले हुए ख़त का पता है।\n\nहम ढूँढते फिरते हैं जिसे शोर की हद में,\nवो शख़्स तो अपने ही सुकूँ में छुपा है।',
-          author: 'Nandini Verma',
-          wah: 161
+          title: 'خوشبو',
+          body: 'وہ تو خوشبو ہے ہواؤں میں بکھر جائے گا\nمسئلہ پھول کا ہے پھول کدھر جائے گا\n\nہم تو سمجھے تھے کہ اک زخم ہے بھر جائے گا\nکیا خبر تھی کہ رگِ جاں میں اتر جائے گا',
+          author: 'Parveen Shakir',
+          wah: 331
         },
         {
-          id: 'mlg-5',
+          id: 'cls-g5',
           form: 'ghazal',
-          title: 'Purani Kitaab',
-          body: 'Sukhe hue gulaab abhi tak mehekte hain,\nKuch log jaane ke baad bhi ghar mein rehte hain.\n\nAankhon ne seekh liya hai chup rehne ka hunar,\nAb saare gile sirf kaagaz se kehte hain.',
-          author: 'Arjun Dev',
-          wah: 153
+          title: 'Safar Jaari Rakho',
+          body: 'Aankhon mein paani rakho, hothon pe chingari rakho,\nZinda rehna hai toh tarkeebein bahut saari rakho.\n\nRaah ke patthar se badh kar kuch nahin hain manzilein,\nRaaste aawaz dete hain, safar jaari rakho.',
+          author: 'Rahat Indori',
+          wah: 309
         }
       ]
     },
@@ -164,113 +165,213 @@
       id: 'lafzon-choice',
       kicker: 'Editors’ Anthology',
       title: 'Lafzon Choice',
-      subtitle: 'Five handpicked works from independent voices across Ghazal, Nazm, and Shayari.',
+      subtitle: 'Five enduring pieces handpicked across Ghazal, Nazm, and Shayari.',
       formFilter: 'all',
       slides: [
         {
-          id: 'lc-1',
-          form: 'nazm',
-          title: 'चाय की भाप',
-          body: 'कुछ यादें चाय की भाप जैसी होती हैं—\nउठती हैं,\nकमरे में चुपचाप महकती हैं,\nऔर देखते-देखते बिखर जाती हैं।\n\nपीछे रह जाती है बस एक गुनगुनी ख़ामोशी।',
-          author: 'Kavya Nair',
-          wah: 204
-        },
-        {
-          id: 'lc-2',
-          form: 'nazm',
-          title: 'Ankahi Baatein',
-          body: 'Sabse gehri baatein aksar bina bole kahi jaati hain—\nchupchaap paas aa baithna,\nek purane khat ka barson daraaz mein salamat rehna.\n\nShayad isi liye shayari apni lagti hai.',
-          author: 'Devika Roy',
-          wah: 188
-        },
-        {
-          id: 'lc-3',
+          id: 'cls-c1',
           form: 'ghazal',
-          title: 'सफ़र की धूल',
-          body: 'रास्तों ने कभी मंज़िल का गुमाँ न रखा,\nहमने भी पाँव में थकने का निशाँ न रखा।\n\nजिनसे मिलना था वो ख़्वाबों में उतर आए हैं,\nअब किसी मोड़ पर रुकने का बयाँ न रखा।',
-          author: 'Imran Siddiqui',
-          wah: 171
+          title: 'हज़ारों ख़्वाहिशें ऐसी',
+          body: 'हज़ारों ख़्वाहिशें ऐसी कि हर ख़्वाहिश पे दम निकले,\nबहुत निकले मिरे अरमान लेकिन फिर भी कम निकले।\n\nनिकलना ख़ुल्द से आदम का सुनते आए हैं लेकिन,\nबहुत बे-आबरू हो कर तिरे कूचे से हम निकले।',
+          author: 'Mirza Ghalib',
+          wah: 412
         },
         {
-          id: 'lc-4',
-          form: 'shayari',
-          title: 'اکتوبر کی دھوپ',
-          body: 'اکتوبر کی نرم دھوپ سی تھی وہ ملاقات\nنہ گرمی تھی، نہ سردی — بس ٹھہرا ہوا سکون تھا',
-          author: 'Hina Kazmi',
-          wah: 165
+          id: 'cls-c2',
+          form: 'ghazal',
+          title: 'گلوں میں رنگ بھرے',
+          body: 'گلوں میں رنگ بھرے بادِ نوبہار چلے\nچلے بھی آؤ کہ گلشن کا کاروبار چلے\n\nقفس اداس ہے یارو صبا سے کچھ تو کہو\nکہیں تو بہرِ خدا آج ذکرِ یار چلے',
+          author: 'Faiz Ahmed Faiz',
+          wah: 389
         },
         {
-          id: 'lc-5',
+          id: 'cls-c3',
+          form: 'ghazal',
+          title: 'कितनी दिलकश हो तुम',
+          body: 'कितनी दिलकश हो तुम कितना दिल-जू हूँ मैं,\nक्या सितम है कि हम लोग मर जाएँगे।\n\nअब मिरी कोई ज़िंदगी ही नहीं,\nअब भी तुम मेरी ज़िंदगी हो क्या।',
+          author: 'Jaun Elia',
+          wah: 356
+        },
+        {
+          id: 'cls-c4',
           form: 'nazm',
-          title: 'The Unsent Postcard',
-          body: 'Between two monsoons I kept your name\npressed beneath a marigold petal—\nnot to hold you back,\nonly to remember how softly light once fell.',
-          author: 'Pranav Kulkarni',
-          wah: 158
+          title: 'किताबें झाँकती हैं',
+          body: 'किताबें झाँकती हैं बंद अलमारी के शीशों से,\nबड़ी हसरत से तकती हैं।\n\nमहीनों अब मुलाक़ातें नहीं होतीं,\nजो शामें उनकी सोहबत में कटा करती थीं।',
+          author: 'Gulzar',
+          wah: 344
+        },
+        {
+          id: 'cls-c5',
+          form: 'ghazal',
+          title: 'خوشبو',
+          body: 'وہ تو خوشبو ہے ہواؤں میں بکھر جائے گا\nمسئلہ پھول کا ہے پھول کدھر جائے گا\n\nہم تو سمجھے تھے کہ اک زخم ہے بھر جائے گا\nکیا خبر تھی کہ رگِ جاں میں اتر جائے گا',
+          author: 'Parveen Shakir',
+          wah: 331
         }
       ]
     }
   ];
 
-  // Full Anthology Seed Works (for Page 2: diwan.html & local posting)
+  // Full Anthology Dataset (16 classic works across 7 poets)
   var SEED_POSTS = [
     {
-      id: 'seed-1',
-      form: 'shayari',
-      title: '',
-      body: 'कुछ बातें लफ़्ज़ों में नहीं समातीं,\nफिर भी लफ़्ज़ ही उन्हें घर देते हैं।',
-      author: 'Aarav Mishra',
-      createdAt: Date.now() - 1000 * 60 * 45,
-      wah: 184,
+      id: 'w-ghalib-1',
+      form: 'ghazal',
+      title: 'हज़ारों ख़्वाहिशें ऐसी',
+      body: 'हज़ारों ख़्वाहिशें ऐसी कि हर ख़्वाहिश पे दम निकले,\nबहुत निकले मिरे अरमान लेकिन फिर भी कम निकले।\n\nनिकलना ख़ुल्द से आदम का सुनते आए हैं लेकिन,\nबहुत बे-आबरू हो कर तिरे कूचे से हम निकले।',
+      author: 'Mirza Ghalib',
+      createdAt: Date.now() - 1000 * 60 * 60 * 4,
+      wah: 412,
       owned: false
     },
     {
-      id: 'seed-2',
+      id: 'w-faiz-1',
       form: 'ghazal',
-      title: 'हवाओं का पता',
-      body: 'तेरा नाम हवाओं पर लिखा था मैंने,\nअब हर झोंका तेरा पता देता है।\n\nख़ामोशी भी एक ज़बान है इस शहर में,\nशोर हर बात को अधूरी बना देता है।\n\nगिरना बुरा नहीं, उठना सलीक़े से सीख,\nरास्ता चलने वालों को मंज़िल बता देता है।',
-      author: 'Raghavendra Tiwari',
-      createdAt: Date.now() - 1000 * 60 * 60 * 3,
+      title: 'گلوں میں رنگ بھرے',
+      body: 'گلوں میں رنگ بھرے بادِ نوبہار چلے\nچلے بھی آؤ کہ گلشن کا کاروبار چلے\n\nقفس اداس ہے یارو صبا سے کچھ تو کہو\nکہیں تو بہرِ خدا آج ذکرِ یار چلے',
+      author: 'Faiz Ahmed Faiz',
+      createdAt: Date.now() - 1000 * 60 * 60 * 9,
+      wah: 389,
+      owned: false
+    },
+    {
+      id: 'w-jaun-1',
+      form: 'ghazal',
+      title: 'कितनी दिलकश हो तुम',
+      body: 'कितनी दिलकश हो तुम कितना दिल-जू हूँ मैं,\nक्या सितम है कि हम लोग मर जाएँगे।\n\nअब मिरी कोई ज़िंदगी ही नहीं,\nअब भी तुम मेरी ज़िंदगी हो क्या।',
+      author: 'Jaun Elia',
+      createdAt: Date.now() - 1000 * 60 * 60 * 14,
+      wah: 356,
+      owned: false
+    },
+    {
+      id: 'w-gulzar-1',
+      form: 'nazm',
+      title: 'किताबें झाँकती हैं',
+      body: 'किताबें झाँकती हैं बंद अलमारी के शीशों से,\nबड़ी हसरत से तकती हैं।\n\nमहीनों अब मुलाक़ातें नहीं होतीं,\nजो शामें उनकी सोहबत में कटा करती थीं।',
+      author: 'Gulzar',
+      createdAt: Date.now() - 1000 * 60 * 60 * 19,
+      wah: 344,
+      owned: false
+    },
+    {
+      id: 'w-ghalib-2',
+      form: 'shayari',
+      title: 'درد کا حد سے گزرنا',
+      body: 'عشرتِ قطرہ ہے دریا میں فنا ہو جانا\nدرد کا حد سے گزرنا ہے دوا ہو جانا',
+      author: 'Mirza Ghalib',
+      createdAt: Date.now() - 1000 * 60 * 60 * 25,
+      wah: 342,
+      owned: false
+    },
+    {
+      id: 'w-parveen-1',
+      form: 'ghazal',
+      title: 'خوشبو',
+      body: 'وہ تو خوشبو ہے ہواؤں میں بکھر جائے گا\nمسئلہ پھول کا ہے پھول کدھر جائے گا\n\nہم تو سمجھے تھے کہ اک زخم ہے بھر جائے گا\nکیا خبر تھی کہ رگِ جاں میں اتر جائے گا',
+      author: 'Parveen Shakir',
+      createdAt: Date.now() - 1000 * 60 * 60 * 32,
+      wah: 331,
+      owned: false
+    },
+    {
+      id: 'w-gulzar-2',
+      form: 'shayari',
+      title: 'शाम से आँख में नमी',
+      body: 'शाम से आँख में नमी सी है,\nआज फिर आपकी कमी सी है।',
+      author: 'Gulzar',
+      createdAt: Date.now() - 1000 * 60 * 60 * 38,
+      wah: 318,
+      owned: false
+    },
+    {
+      id: 'w-rahat-2',
+      form: 'ghazal',
+      title: 'Safar Jaari Rakho',
+      body: 'Aankhon mein paani rakho, hothon pe chingari rakho,\nZinda rehna hai toh tarkeebein bahut saari rakho.\n\nRaah ke patthar se badh kar kuch nahin hain manzilein,\nRaaste aawaz dete hain, safar jaari rakho.',
+      author: 'Rahat Indori',
+      createdAt: Date.now() - 1000 * 60 * 60 * 44,
+      wah: 309,
+      owned: false
+    },
+    {
+      id: 'w-jaun-3',
+      form: 'shayari',
+      title: 'Bichhadne Ka Iraada',
+      body: 'Bahut nazdeek aati ja rahi ho,\nBichhadne ka iraada kar liya kya?',
+      author: 'Jaun Elia',
+      createdAt: Date.now() - 1000 * 60 * 60 * 52,
+      wah: 295,
+      owned: false
+    },
+    {
+      id: 'w-faiz-2',
+      form: 'nazm',
+      title: 'मुझ से पहली सी मोहब्बत',
+      body: 'मुझ से पहली सी मोहब्बत मिरे महबूब न माँग,\nमैंने समझा था कि तू है तो दरख़्शाँ है हयात।\n\nऔर भी दुख हैं ज़माने में मोहब्बत के सिवा,\nराहतें और भी हैं वस्ल की राहत के सिवा।',
+      author: 'Faiz Ahmed Faiz',
+      createdAt: Date.now() - 1000 * 60 * 60 * 60,
+      wah: 288,
+      owned: false
+    },
+    {
+      id: 'w-javed-1',
+      form: 'shayari',
+      title: 'तजुर्बा',
+      body: 'क्यूँ डरें ज़िंदगी में क्या होगा,\nकुछ न होगा तो तजुर्बा होगा।',
+      author: 'Javed Akhtar',
+      createdAt: Date.now() - 1000 * 60 * 60 * 68,
+      wah: 274,
+      owned: false
+    },
+    {
+      id: 'w-rahat-1',
+      form: 'shayari',
+      title: 'ये दुनिया है',
+      body: 'बुलाती है मगर जाने का नहीं,\nये दुनिया है इधर जाने का नहीं।',
+      author: 'Rahat Indori',
+      createdAt: Date.now() - 1000 * 60 * 60 * 75,
+      wah: 261,
+      owned: false
+    },
+    {
+      id: 'w-ghalib-3',
+      form: 'ghazal',
+      title: 'Dil-e-Naadaan',
+      body: 'Dil-e-naadaan tujhe hua kya hai,\nAakhir is dard ki dawa kya hai.\n\nHum ko un se wafa ki hai ummeed,\nJo nahin jaante wafa kya hai.',
+      author: 'Mirza Ghalib',
+      createdAt: Date.now() - 1000 * 60 * 60 * 84,
+      wah: 249,
+      owned: false
+    },
+    {
+      id: 'w-javed-2',
+      form: 'nazm',
+      title: 'नए रास्तों की तलाश',
+      body: 'हम को तो बस तलाश नए रास्तों की है,\nहम हैं मुसाफ़िर ऐसे जो मंज़िल से आए हैं।',
+      author: 'Javed Akhtar',
+      createdAt: Date.now() - 1000 * 60 * 60 * 92,
+      wah: 236,
+      owned: false
+    },
+    {
+      id: 'w-faiz-3',
+      form: 'nazm',
+      title: 'बोल कि लब आज़ाद हैं तेरे',
+      body: 'बोल कि लब आज़ाद हैं तेरे,\nबोल ज़बाँ अब तक तेरी है।\n\nतेरा सुतवाँ जिस्म है तेरा,\nबोल कि जाँ अब तक तेरी है।',
+      author: 'Faiz Ahmed Faiz',
+      createdAt: Date.now() - 1000 * 60 * 60 * 102,
+      wah: 224,
+      owned: false
+    },
+    {
+      id: 'w-jaun-2',
+      form: 'shayari',
+      title: 'نیا ایک ربط',
+      body: 'نیا اک ربط پیدا کیوں کریں ہم\nبچھڑنا ہے تو جھگڑا کیوں کریں ہم',
+      author: 'Jaun Elia',
+      createdAt: Date.now() - 1000 * 60 * 60 * 110,
       wah: 215,
-      owned: false
-    },
-    {
-      id: 'seed-3',
-      form: 'nazm',
-      title: 'चाय की भाप',
-      body: 'कुछ यादें चाय की भाप जैसी होती हैं—\nउठती हैं,\nकमरे में चुपचाप महकती हैं,\nऔर देखते-देखते बिखर जाती हैं।\n\nपीछे रह जाती है बस एक गुनगुनी ख़ामोशी,\nऔर प्याली के किनारे ठहरा हुआ शाम का रंग।',
-      author: 'Kavya Nair',
-      createdAt: Date.now() - 1000 * 60 * 60 * 8,
-      wah: 204,
-      owned: false
-    },
-    {
-      id: 'seed-4',
-      form: 'shayari',
-      title: '',
-      body: 'اس نے بس اتنا کہا تھا، "پھر ملیں گے"\nاور ہم عمر بھر دروازہ کھولے بیٹھے ہیں',
-      author: 'Zoya Farooqui',
-      createdAt: Date.now() - 1000 * 60 * 60 * 16,
-      wah: 162,
-      owned: false
-    },
-    {
-      id: 'seed-5',
-      form: 'ghazal',
-      title: 'Shehar ki Khidkiyan',
-      body: 'Shehar bahut bada hai, par koi apna nahin,\nHar khidki mein roshni hai, kisi mein sapna nahin.\n\nJo reh gaya tha hothon par, wohi sabse gehra tha,\nHar dard ko lafzon mein kehna bhi zaroori nahin.',
-      author: 'Sana Rizvi',
-      createdAt: Date.now() - 1000 * 60 * 60 * 28,
-      wah: 194,
-      owned: false
-    },
-    {
-      id: 'seed-6',
-      form: 'nazm',
-      title: 'Ankahi Baatein',
-      body: 'Sabse gehri baatein aksar bina bole kahi jaati hain—\nchupchaap paas aa baithna,\nek purane khat ka barson daraaz mein salamat rehna.\n\nShayad isi liye shayari apni lagti hai;\nwoh ankahi baaton ko saans lene ki jagah deti hai.',
-      author: 'Devika Roy',
-      createdAt: Date.now() - 1000 * 60 * 60 * 40,
-      wah: 188,
       owned: false
     }
   ];

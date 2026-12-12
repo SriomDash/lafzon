@@ -1,0 +1,9 @@
+{
+  "name": "lafzon-site",
+  "version": "1.0.0",
+  "private": true,
+  "description": "lafzon — Independent writers platform (Ghazal, Shayari, Nazm) with modular Supabase GET APIs",
+  "dependencies": {
+    "@supabase/supabase-js": "^2.49.1"
+  }
+}
