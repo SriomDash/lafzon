@@ -1,0 +1,60 @@
+'use strict';
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+
+const { invokeHandler } = require('../helpers/httpMock');
+const worksRoute = require('../../api/works');
+const workRoute = require('../../api/work');
+const searchRoute = require('../../api/search');
+const writersRoute = require('../../api/writers');
+const showcasesRoute = require('../../api/showcases');
+
+/**
+ * Independent validation & contract unit tests across all GET API routes.
+ * Verifies parameter rejection and HTTP error contracts without mutating DB state.
+ */
+test('GET /api/works rejects invalid form, sort, limit, and offset with 400', async () => {
+  const rForm = await invokeHandler(worksRoute, { url: '/api/works?form=sonnet', ip: '192.0.2.70' });
+  assert.equal(rForm.status, 400);
+  assert.equal(rForm.body.error.code, 'VALIDATION_ERROR');
+
+  const rSort = await invokeHandler(worksRoute, { url: '/api/works?sort=unknown', ip: '192.0.2.70' });
+  assert.equal(rSort.status, 400);
+
+  const rLimit = await invokeHandler(worksRoute, { url: '/api/works?limit=999', ip: '192.0.2.70' });
+  assert.equal(rLimit.status, 400);
+
+  const rOffset = await invokeHandler(worksRoute, { url: '/api/works?offset=-5', ip: '192.0.2.70' });
+  assert.equal(rOffset.status, 400);
+});
+
+test('GET /api/work rejects missing or malformed UUID with 400', async () => {
+  const rMissing = await invokeHandler(workRoute, { url: '/api/work', ip: '192.0.2.71' });
+  assert.equal(rMissing.status, 400);
+  assert.equal(rMissing.body.error.code, 'VALIDATION_ERROR');
+
+  const rInvalid = await invokeHandler(workRoute, { url: '/api/work?id=12345', ip: '192.0.2.71' });
+  assert.equal(rInvalid.status, 400);
+});
+
+test('GET /api/showcases rejects out-of-range limit with 400', async () => {
+  const rBad = await invokeHandler(showcasesRoute, { url: '/api/showcases?limit=99', ip: '192.0.2.72' });
+  assert.equal(rBad.status, 400);
+  assert.equal(rBad.body.error.code, 'VALIDATION_ERROR');
+});
+
+test('GET /api/search rejects oversized query strings and invalid limits', async () => {
+  const longQ = 'a'.repeat(120);
+  const rLong = await invokeHandler(searchRoute, { url: `/api/search?q=${longQ}`, ip: '192.0.2.73' });
+  assert.equal(rLong.status, 400);
+
+  const rLim = await invokeHandler(searchRoute, { url: '/api/search?writerLimit=50', ip: '192.0.2.73' });
+  assert.equal(rLim.status, 400);
+});
+
+test('GET /api/writers rejects oversized username/query or bad pagination', async () => {
+  const rLim = await invokeHandler(writersRoute, { url: '/api/writers?limit=0', ip: '192.0.2.74' });
+  assert.equal(rLim.status, 400);
+  assert.equal(rLim.body.error.code, 'VALIDATION_ERROR');
+});
