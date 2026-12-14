@@ -3,8 +3,20 @@
   "trailingSlash": false,
   "rewrites": [
     {
-      "source": "/:poet/:type(ghazal|nazm|sher|shayari)/:title",
-      "destination": "/diwan.html"
+      "source": "/:poet/ghazal/:title",
+      "destination": "/diwan"
+    },
+    {
+      "source": "/:poet/nazm/:title",
+      "destination": "/diwan"
+    },
+    {
+      "source": "/:poet/sher/:title",
+      "destination": "/diwan"
+    },
+    {
+      "source": "/:poet/shayari/:title",
+      "destination": "/diwan"
     }
   ],
   "headers": [
