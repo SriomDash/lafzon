@@ -376,12 +376,66 @@
     }
   ];
 
+  // Poet Profiles (mirrors Supabase `profiles` table for offline/static fallback)
+  var POET_PROFILES = [
+    {
+      username: 'mirza_ghalib',
+      pen_name: 'Mirza Ghalib',
+      avatar_url: null,
+      bio: 'Preeminent Urdu and Persian poet of Delhi whose ghazals turned longing and philosophy into timeless verse.',
+      is_verified: true
+    },
+    {
+      username: 'faiz_ahmed_faiz',
+      pen_name: 'Faiz Ahmed Faiz',
+      avatar_url: null,
+      bio: 'Revolutionary lyricist and progressive Urdu poet weaving tenderness with quiet defiance.',
+      is_verified: true
+    },
+    {
+      username: 'jaun_elia',
+      pen_name: 'Jaun Elia',
+      avatar_url: null,
+      bio: 'Philosopher-poet of Amroha and Karachi celebrated for raw, razor-sharp intimacy and melancholic wit.',
+      is_verified: true
+    },
+    {
+      username: 'gulzar',
+      pen_name: 'Gulzar',
+      avatar_url: null,
+      bio: 'Poet, lyricist, and storyteller whose trivenis and nazms hold everyday silences in warm light.',
+      is_verified: true
+    },
+    {
+      username: 'javed_akhtar',
+      pen_name: 'Javed Akhtar',
+      avatar_url: null,
+      bio: 'Celebrated Urdu and Hindi poet-lyricist known for lucid craft, reflection, and modern classic couplets.',
+      is_verified: true
+    },
+    {
+      username: 'rahat_indori',
+      pen_name: 'Rahat Indori',
+      avatar_url: null,
+      bio: 'Master of the mushaira stage whose couplets carry fire, courage, and unmistakable rhythm.',
+      is_verified: true
+    },
+    {
+      username: 'parveen_shakir',
+      pen_name: 'Parveen Shakir',
+      avatar_url: null,
+      bio: 'Pioneering voice in modern Urdu poetry, remembered for Khushboo and lyrical emotional candor.',
+      is_verified: true
+    }
+  ];
+
   global.LAFZON_DATA = {
     ALLOWED_FORMS: ALLOWED_FORMS,
     FORM_META: FORM_META,
     OPENING_COUPLETS: OPENING_COUPLETS,
     SHOWCASES: SHOWCASES,
     STORAGE_KEYS: STORAGE_KEYS,
+    POET_PROFILES: POET_PROFILES,
     SEED_POSTS: SEED_POSTS
   };
 })(window);

@@ -18,7 +18,11 @@
   var COUPLETS = DATA.OPENING_COUPLETS || [];
   var SHOWCASES = DATA.SHOWCASES || [];
   var STORAGE = DATA.STORAGE_KEYS;
+  var POET_PROFILES = DATA.POET_PROFILES || [];
   var SEED_POSTS = DATA.SEED_POSTS;
+
+  var UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+  var CAN_USE_API = window.location.protocol === 'http:' || window.location.protocol === 'https:';
 
   var VALID_THEMES = ['velvet', 'parchment'];
   var THEME_HEX = { velvet: '#0F0C0A', parchment: '#EAE0CC' };
@@ -231,6 +235,397 @@
   ensureCatalogPosts();
 
   // ------------------------------------------------------------------------
+  // 5a. Poet Dossier & Work Detail Helpers (Live /api/poets + /api/work with Offline Fallback)
+  // ------------------------------------------------------------------------
+  function getPoetInitials(name) {
+    var parts = String(name || 'L').trim().split(/\s+/).filter(Boolean);
+    if (!parts.length) return 'L';
+    if (parts.length === 1) return parts[0].charAt(0).toUpperCase();
+    return (parts[0].charAt(0) + parts[parts.length - 1].charAt(0)).toUpperCase();
+  }
+
+  function slugifyPenName(name) {
+    return String(name || '')
+      .trim()
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '_')
+      .replace(/^_+|_+$/g, '');
+  }
+
+  function createPoetPortraitEl(poet, sizeClass) {
+    var frame = document.createElement('div');
+    frame.className = 'poet-portrait ' + (sizeClass || 'poet-portrait-lg');
+
+    function mountMonogram() {
+      frame.innerHTML = '';
+      var mono = document.createElement('span');
+      mono.className = 'poet-monogram';
+      mono.setAttribute('aria-hidden', 'true');
+      mono.textContent = getPoetInitials(poet.pen_name || poet.username);
+      frame.appendChild(mono);
+    }
+
+    if (poet && poet.avatar_url) {
+      var img = document.createElement('img');
+      img.className = 'poet-portrait-img';
+      img.src = poet.avatar_url;
+      img.alt = 'Portrait of ' + (poet.pen_name || poet.username || 'poet');
+      img.loading = 'lazy';
+      img.decoding = 'async';
+      img.addEventListener('error', mountMonogram);
+      frame.appendChild(img);
+    } else {
+      mountMonogram();
+    }
+
+    return frame;
+  }
+
+  function buildLocalPoetsIndex(options) {
+    var q = String((options && options.q) || '').trim().toLowerCase();
+    var username = String((options && options.username) || '').trim().toLowerCase();
+    var form = options && options.form && options.form !== 'all' ? options.form : null;
+
+    var profileByKey = {};
+    POET_PROFILES.forEach(function (prof) {
+      var key = prof.pen_name.toLowerCase();
+      profileByKey[key] = {
+        id: prof.username,
+        username: prof.username,
+        pen_name: prof.pen_name,
+        avatar_url: prof.avatar_url || null,
+        bio: prof.bio || '',
+        is_verified: Boolean(prof.is_verified),
+        writings: []
+      };
+    });
+
+    posts.forEach(function (p) {
+      if (form && p.form !== form) return;
+      var authorName = (p.author || 'Anonymous').trim();
+      var key = authorName.toLowerCase();
+      if (!profileByKey[key]) {
+        profileByKey[key] = {
+          id: slugifyPenName(authorName) || 'writer',
+          username: slugifyPenName(authorName) || 'writer',
+          pen_name: authorName,
+          avatar_url: null,
+          bio: 'Independent writer sharing original verse on lafzon.',
+          is_verified: false,
+          writings: []
+        };
+      }
+      var firstLine = (p.body || '').split('\n')[0];
+      profileByKey[key].writings.push({
+        id: p.id,
+        title: p.title || firstLine || 'Untitled Verse',
+        form_code: p.form,
+        form_label: (FORM_META[p.form] && FORM_META[p.form].label) || p.form,
+        script_code: detectScript(p.body),
+        wah_count: typeof p.wah === 'number' ? p.wah : 0,
+        views_count: 0,
+        created_at: new Date(p.createdAt || Date.now()).toISOString()
+      });
+    });
+
+    var allPoets = Object.keys(profileByKey).map(function (k) {
+      var entry = profileByKey[k];
+      entry.writings.sort(function (a, b) {
+        return (b.wah_count || 0) - (a.wah_count || 0);
+      });
+      entry.writings_count = entry.writings.length;
+      return entry;
+    });
+
+    if (username) {
+      var exact = allPoets.filter(function (poet) {
+        return poet.username.toLowerCase() === username || poet.pen_name.toLowerCase() === username;
+      });
+      return exact;
+    }
+
+    var filtered = allPoets.filter(function (poet) {
+      if (!poet.writings.length) return false;
+      if (!q) return true;
+      return poet.pen_name.toLowerCase().indexOf(q) !== -1 ||
+        poet.username.toLowerCase().indexOf(q) !== -1;
+    });
+
+    filtered.sort(function (a, b) {
+      if (a.is_verified !== b.is_verified) return a.is_verified ? -1 : 1;
+      return a.pen_name.localeCompare(b.pen_name);
+    });
+
+    return filtered;
+  }
+
+  function fetchPoetsDossiers(options) {
+    var opts = options || {};
+    var params = new URLSearchParams();
+    if (opts.username) params.set('username', opts.username);
+    else if (opts.q) params.set('q', opts.q);
+    if (opts.form && opts.form !== 'all') params.set('form', opts.form);
+    if (opts.limit) params.set('limit', String(opts.limit));
+
+    if (!CAN_USE_API || typeof window.fetch !== 'function') {
+      return Promise.resolve({
+        poets: buildLocalPoetsIndex(opts),
+        source: 'local'
+      });
+    }
+
+    var url = '/api/poets' + (params.toString() ? '?' + params.toString() : '');
+    return window.fetch(url, { headers: { Accept: 'application/json' } })
+      .then(function (resp) {
+        if (resp.status === 404) {
+          return { ok: true, data: { poets: [] } };
+        }
+        if (!resp.ok) throw new Error('API unavailable');
+        return resp.json();
+      })
+      .then(function (payload) {
+        if (!payload || !payload.ok || !payload.data) throw new Error('Invalid API shape');
+        var list = payload.data.poet
+          ? [payload.data.poet]
+          : (Array.isArray(payload.data.poets) ? payload.data.poets : []);
+        return { poets: list, source: 'api' };
+      })
+      .catch(function () {
+        return {
+          poets: buildLocalPoetsIndex(opts),
+          source: 'local'
+        };
+      });
+  }
+
+  function normalizeLocalPostToDetail(p) {
+    return {
+      id: p.id,
+      form: p.form,
+      title: p.title || '',
+      body: p.body || '',
+      author: p.author || 'Anonymous',
+      authorUsername: slugifyPenName(p.author),
+      scriptCode: detectScript(p.body),
+      wah: typeof p.wah === 'number' ? p.wah : 0,
+      views: 0,
+      createdAt: p.createdAt || Date.now(),
+      dailyAnalytics: []
+    };
+  }
+
+  var CANONICAL_ORIGIN = 'https://lafzon.in';
+  var FORM_TO_URL_TYPE = { ghazal: 'ghazal', nazm: 'nazm', shayari: 'sher', sher: 'sher' };
+  var URL_TYPE_TO_FORM = { ghazal: 'ghazal', nazm: 'nazm', sher: 'shayari', shayari: 'shayari' };
+
+  function slugifySegment(raw, maxLen) {
+    var limit = maxLen || 96;
+    if (raw === undefined || raw === null) return '';
+    var text = String(raw).trim().toLowerCase();
+    if (typeof text.normalize === 'function') text = text.normalize('NFC');
+    text = text
+      .replace(/['’`]/g, '')
+      .replace(/[^\p{L}\p{M}\p{N}]+/gu, '-')
+      .replace(/-+/g, '-')
+      .replace(/^-+|-+$/g, '');
+    if (text.length <= limit) return text;
+    return text.slice(0, limit).replace(/-+$/g, '');
+  }
+
+  function toPoetSlug(name) {
+    return slugifySegment(name, 64) || 'poet';
+  }
+
+  function toFormUrlType(formCode) {
+    var key = String(formCode || '').trim().toLowerCase();
+    return FORM_TO_URL_TYPE[key] || 'sher';
+  }
+
+  function toTitleSlug(title, fallbackBody) {
+    var fromTitle = slugifySegment(title, 96);
+    if (fromTitle) return fromTitle;
+    var firstLine = String(fallbackBody || '').split(/\r?\n/)[0] || '';
+    var words = firstLine.trim().split(/\s+/).slice(0, 6).join(' ');
+    return slugifySegment(words, 96) || 'untitled';
+  }
+
+  function buildWorkSharePath(work) {
+    if (work && work.share_path) return work.share_path;
+    var poetRef = (work && (work.authorUsername || work.author_username || work.author || work.author_name)) || 'poet';
+    var formRef = (work && (work.form || work.form_code)) || 'shayari';
+    var titleRef = (work && work.title) || '';
+    var bodyRef = (work && work.body) || '';
+    return '/' + toPoetSlug(poetRef) + '/' + toFormUrlType(formRef) + '/' + toTitleSlug(titleRef, bodyRef);
+  }
+
+  function buildWorkShareUrl(work) {
+    if (work && work.share_url) return work.share_url;
+    return CANONICAL_ORIGIN + buildWorkSharePath(work);
+  }
+
+  function parseWorkSharePath(pathname) {
+    var cleaned = String(pathname || '').split('?')[0].split('#')[0].replace(/^\/+|\/+$/g, '');
+    if (!cleaned) return null;
+    var parts = cleaned.split('/');
+    if (parts.length !== 3) return null;
+    var decodeSeg = function (seg) {
+      try { return decodeURIComponent(seg); } catch (e) { return seg; }
+    };
+    var rawPoet = decodeSeg(parts[0]);
+    var rawType = decodeSeg(parts[1]).trim().toLowerCase();
+    var rawTitle = decodeSeg(parts[2]);
+    if (!Object.prototype.hasOwnProperty.call(URL_TYPE_TO_FORM, rawType)) return null;
+    var poetSlug = slugifySegment(rawPoet, 64);
+    var titleSlug = slugifySegment(rawTitle, 96);
+    if (!poetSlug || !titleSlug) return null;
+    return {
+      poetSlug: poetSlug,
+      urlType: FORM_TO_URL_TYPE[rawType],
+      formCode: URL_TYPE_TO_FORM[rawType],
+      titleSlug: titleSlug
+    };
+  }
+
+  function shareWorkItem(work, btn) {
+    var shareUrl = buildWorkShareUrl(work);
+    var shareTitle = (work.title || 'Verse') + ' — ' + (work.author || 'lafzon');
+    var firstLine = String(work.body || '').split('\n')[0] || '';
+    var shareText = firstLine
+      ? firstLine + ' — ' + (work.author || 'lafzon')
+      : shareTitle;
+
+    function copyShareLink() {
+      var origLabel = btn ? btn.textContent : '';
+      function done() {
+        if (btn) {
+          btn.textContent = 'Link copied';
+          setTimeout(function () { btn.textContent = origLabel; }, 1600);
+        }
+        showToast('Share link copied · ' + shareUrl);
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(shareUrl).then(done, fallbackCopy);
+      } else {
+        fallbackCopy();
+      }
+      function fallbackCopy() {
+        var ta = document.createElement('textarea');
+        ta.value = shareUrl;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); done(); } catch (e) {}
+        document.body.removeChild(ta);
+      }
+    }
+
+    if (navigator.share) {
+      navigator.share({ title: shareTitle, text: shareText, url: shareUrl })
+        .catch(function (err) {
+          if (err && err.name === 'AbortError') return;
+          copyShareLink();
+        });
+      return;
+    }
+
+    copyShareLink();
+  }
+
+  function mapApiWorkPayload(payload) {
+    var w = payload.data.work;
+    return {
+      id: w.id,
+      form: w.form_code || 'shayari',
+      title: w.title || '',
+      body: w.body || '',
+      author: w.author_name || 'Anonymous',
+      authorUsername: w.author_username || '',
+      scriptCode: w.script_code || detectScript(w.body),
+      wah: typeof w.wah_count === 'number' ? w.wah_count : 0,
+      views: typeof w.views_count === 'number' ? w.views_count : 0,
+      createdAt: w.created_at ? new Date(w.created_at).getTime() : Date.now(),
+      share_path: w.share_path || buildWorkSharePath(w),
+      share_url: w.share_url || buildWorkShareUrl(w),
+      dailyAnalytics: Array.isArray(payload.data.dailyAnalytics) ? payload.data.dailyAnalytics : []
+    };
+  }
+
+  function fetchWorkByPermalink(parsed) {
+    var localMatch = posts.find(function (p) {
+      if (p.form !== parsed.formCode) return false;
+      var matchesPoet = toPoetSlug(p.author) === parsed.poetSlug;
+      if (!matchesPoet) return false;
+      return toTitleSlug(p.title, p.body) === parsed.titleSlug;
+    });
+
+    if (!CAN_USE_API || typeof window.fetch !== 'function') {
+      if (localMatch) {
+        return Promise.resolve({ work: normalizeLocalPostToDetail(localMatch), source: 'local' });
+      }
+      return Promise.reject(new Error('Writing not found for this URL.'));
+    }
+
+    var qs = new URLSearchParams({
+      poet: parsed.poetSlug,
+      type: parsed.urlType,
+      title: parsed.titleSlug
+    }).toString();
+
+    return window.fetch('/api/work?' + qs, { headers: { Accept: 'application/json' } })
+      .then(function (resp) {
+        if (!resp.ok) throw new Error('Work permalink lookup failed');
+        return resp.json();
+      })
+      .then(function (payload) {
+        if (!payload || !payload.ok || !payload.data || !payload.data.work) {
+          throw new Error('Invalid work payload');
+        }
+        return { work: mapApiWorkPayload(payload), source: 'api' };
+      })
+      .catch(function (err) {
+        if (localMatch) {
+          return { work: normalizeLocalPostToDetail(localMatch), source: 'local' };
+        }
+        throw err;
+      });
+  }
+
+  function fetchWorkDetail(writingId) {
+    var localMatch = posts.find(function (p) { return p.id === writingId; });
+
+    if (!CAN_USE_API || typeof window.fetch !== 'function' || !UUID_PATTERN.test(String(writingId || ''))) {
+      if (localMatch) {
+        return Promise.resolve({ work: normalizeLocalPostToDetail(localMatch), source: 'local' });
+      }
+      return Promise.reject(new Error('Writing not found.'));
+    }
+
+    return window.fetch('/api/work?id=' + encodeURIComponent(writingId), {
+      headers: { Accept: 'application/json' }
+    })
+      .then(function (resp) {
+        if (!resp.ok) throw new Error('Work fetch failed');
+        return resp.json();
+      })
+      .then(function (payload) {
+        if (!payload || !payload.ok || !payload.data || !payload.data.work) {
+          throw new Error('Invalid work detail payload');
+        }
+        return {
+          work: mapApiWorkPayload(payload),
+          source: 'api'
+        };
+      })
+      .catch(function (err) {
+        if (localMatch) {
+          return { work: normalizeLocalPostToDetail(localMatch), source: 'local' };
+        }
+        throw err;
+      });
+  }
+
+  // ------------------------------------------------------------------------
   // 5b. Hidden Top-Left Personal Profile Drawer
   // ------------------------------------------------------------------------
   var profileOpenBtn = document.getElementById('open-profile-drawer');
@@ -307,6 +702,8 @@
 
   function initGlobalSearch() {
     var activeIdx = -1;
+    var apiDebounce = null;
+    var searchSeq = 0;
 
     function closeDropdown() {
       globalSearchDropdown.classList.remove('is-open');
@@ -319,78 +716,61 @@
       globalSearchInput.setAttribute('aria-expanded', 'true');
     }
 
-    function getUniqueWriters() {
-      var map = {};
-      var list = [];
-      posts.forEach(function (p) {
-        var name = (p.author || 'Anonymous').trim();
-        var key = name.toLowerCase();
-        if (!map[key]) {
-          map[key] = { name: name, count: 0 };
-          list.push(map[key]);
-        }
-        map[key].count++;
-      });
-      return list;
-    }
-
-    function renderDropdown(rawTerm) {
+    function paintDropdown(rawTerm, matchedPoets, matchedWorks) {
       var term = (rawTerm || '').trim().toLowerCase();
       globalSearchDropdown.innerHTML = '';
       activeIdx = -1;
 
-      var writers = getUniqueWriters();
-      var matchedWriters = term
-        ? writers.filter(function (w) { return w.name.toLowerCase().indexOf(term) !== -1; }).slice(0, 4)
-        : writers.slice(0, 3);
-
-      var matchedWorks = term
-        ? posts.filter(function (p) {
-            var hay = ((p.title || '') + ' ' + p.body + ' ' + p.author + ' ' + p.form).toLowerCase();
-            return hay.indexOf(term) !== -1;
-          }).slice(0, 6)
-        : posts.slice(0, 4);
-
-      if (!matchedWriters.length && !matchedWorks.length) {
+      if (!matchedPoets.length && !matchedWorks.length) {
         var empty = document.createElement('div');
         empty.className = 'search-empty-msg';
-        empty.textContent = 'No writers or verses found for “' + rawTerm.trim() + '”.';
+        empty.textContent = 'No poets or verses found for “' + rawTerm.trim() + '”.';
         globalSearchDropdown.appendChild(empty);
         openDropdown();
         return;
       }
 
-      if (matchedWriters.length) {
+      if (matchedPoets.length) {
         var wLabel = document.createElement('div');
         wLabel.className = 'search-group-label';
-        wLabel.textContent = term ? 'Independent Writers' : 'Featured Writers';
+        wLabel.textContent = term ? 'Poets & Independent Writers' : 'Featured Poets';
         globalSearchDropdown.appendChild(wLabel);
 
-        matchedWriters.forEach(function (w) {
+        matchedPoets.forEach(function (poet) {
           var a = document.createElement('a');
-          a.className = 'search-result-item';
+          a.className = 'search-result-item search-result-poet';
           a.setAttribute('role', 'option');
-          a.href = 'diwan.html?writer=' + encodeURIComponent(w.name);
+          a.href = 'diwan.html?writer=' + encodeURIComponent(poet.username || poet.pen_name);
+
+          var left = document.createElement('span');
+          left.className = 'search-result-poet-left';
+          left.appendChild(createPoetPortraitEl(poet, 'poet-portrait-xs'));
 
           var main = document.createElement('span');
           main.className = 'search-result-main';
 
           var title = document.createElement('span');
           title.className = 'search-result-title';
-          title.textContent = w.name;
+          title.textContent = poet.pen_name;
 
           var sub = document.createElement('span');
           sub.className = 'search-result-sub';
-          sub.textContent = w.count + (w.count === 1 ? ' inscribed work' : ' inscribed works');
+          var count = typeof poet.writings_count === 'number'
+            ? poet.writings_count
+            : (poet.writings ? poet.writings.length : 0);
+          sub.textContent = poet.bio
+            ? poet.bio
+            : (count + (count === 1 ? ' inscribed writing' : ' inscribed writings'));
 
           main.appendChild(title);
           main.appendChild(sub);
+          left.appendChild(main);
 
           var pill = document.createElement('span');
           pill.className = 'search-result-pill pill-writer';
-          pill.textContent = 'Writer';
+          pill.textContent = count + (count === 1 ? ' writing' : ' writings');
 
-          a.appendChild(main);
+          a.appendChild(left);
           a.appendChild(pill);
           globalSearchDropdown.appendChild(a);
         });
@@ -418,14 +798,14 @@
 
           var sub = document.createElement('span');
           sub.className = 'search-result-sub';
-          sub.textContent = 'by ' + p.author + (p.title ? ' · ' + firstLine : '');
+          sub.textContent = 'by ' + p.author;
 
           main.appendChild(title);
           main.appendChild(sub);
 
           var pill = document.createElement('span');
           pill.className = 'search-result-pill';
-          pill.textContent = FORM_META[p.form].label;
+          pill.textContent = FORM_META[p.form] ? FORM_META[p.form].label : p.form;
 
           a.appendChild(main);
           a.appendChild(pill);
@@ -434,6 +814,35 @@
       }
 
       openDropdown();
+    }
+
+    function renderDropdown(rawTerm) {
+      var term = (rawTerm || '').trim().toLowerCase();
+      var localPoets = buildLocalPoetsIndex({ q: term }).slice(0, term ? 5 : 4);
+      var matchedWorks = term
+        ? posts.filter(function (p) {
+            var hay = ((p.title || '') + ' ' + p.body + ' ' + p.form).toLowerCase();
+            return hay.indexOf(term) !== -1;
+          }).slice(0, 5)
+        : posts.slice(0, 4);
+
+      paintDropdown(rawTerm, localPoets, matchedWorks);
+
+      if (CAN_USE_API) {
+        clearTimeout(apiDebounce);
+        var mySeq = ++searchSeq;
+        apiDebounce = setTimeout(function () {
+          fetchPoetsDossiers({ q: term, limit: term ? 5 : 4 }).then(function (res) {
+            if (mySeq !== searchSeq) return;
+            if (document.activeElement !== globalSearchInput && !globalSearchDropdown.classList.contains('is-open')) {
+              return;
+            }
+            if (res.source === 'api' && res.poets.length) {
+              paintDropdown(rawTerm, res.poets, matchedWorks);
+            }
+          });
+        }, 180);
+      }
     }
 
     globalSearchInput.addEventListener('focus', function () {
@@ -501,6 +910,7 @@
   var modalBodyEl = document.getElementById('mehfil-body');
   var modalSigEl = document.getElementById('mehfil-signature');
   var modalPrevBtn = document.getElementById('mehfil-prev');
+  var modalShareBtn = document.getElementById('mehfil-share');
   var modalNextBtn = document.getElementById('mehfil-next');
   var mehfilList = [];
   var mehfilIndex = -1;
@@ -555,6 +965,13 @@
   if (modalPrevBtn) {
     modalPrevBtn.addEventListener('click', function () {
       if (mehfilIndex > 0) renderMehfilPage(mehfilIndex - 1);
+    });
+  }
+  if (modalShareBtn) {
+    modalShareBtn.addEventListener('click', function () {
+      if (mehfilIndex >= 0 && mehfilList[mehfilIndex]) {
+        shareWorkItem(mehfilList[mehfilIndex], modalShareBtn);
+      }
     });
   }
   if (modalNextBtn) {
@@ -932,13 +1349,22 @@
         copyBtn.textContent = 'Copy';
         copyBtn.addEventListener('click', function () {
           var formatted = (slide.title ? slide.title + '\n\n' : '') +
-            slide.body + '\n— ' + slide.author + ' (lafzon.in)';
+            slide.body + '\n— ' + slide.author + '\n' + buildWorkShareUrl(slide);
           copyText(formatted, copyBtn);
+        });
+
+        var shareBtn = document.createElement('button');
+        shareBtn.type = 'button';
+        shareBtn.className = 'act-btn';
+        shareBtn.textContent = 'Share';
+        shareBtn.addEventListener('click', function () {
+          shareWorkItem(slide, shareBtn);
         });
 
         actions.appendChild(wahBtn);
         actions.appendChild(readBtn);
         actions.appendChild(copyBtn);
+        actions.appendChild(shareBtn);
 
         foot.appendChild(author);
         foot.appendChild(actions);
@@ -1053,12 +1479,19 @@
     var confirmingDeleteId = null;
     var currentVisible = [];
 
+    var activePoetDossiers = [];
+    var selectedDetail = null;
+    var poetRequestSeq = 0;
+    var detailRequestSeq = 0;
+    var searchDebounceTimer = null;
+
     var feedHeaderEl = document.getElementById('feed-header');
     var floralBadgeEl = document.getElementById('search-floral-badge');
     var searchEl = document.getElementById('feed-search');
     var writerBarEl = document.getElementById('active-writer-bar');
     var writerNameEl = document.getElementById('active-writer-name');
     var clearWriterBtn = document.getElementById('clear-writer-filter');
+    var poetStageEl = document.getElementById('poet-dossier-stage');
 
     var FLORAL_MOODS = {
       all: '✦ Pressed Botanical Archive · All Independent Voices',
@@ -1091,6 +1524,545 @@
       }
     }
 
+    function updateFilterCounts() {
+      var counts = { all: posts.length, ghazal: 0, shayari: 0, nazm: 0 };
+      posts.forEach(function (p) {
+        if (counts[p.form] !== undefined) counts[p.form]++;
+      });
+
+      document.getElementById('count-all').textContent = counts.all;
+      document.getElementById('count-ghazal').textContent = counts.ghazal;
+      document.getElementById('count-shayari').textContent = counts.shayari;
+      document.getElementById('count-nazm').textContent = counts.nazm;
+    }
+
+    function hidePoetStage() {
+      activePoetDossiers = [];
+      selectedDetail = null;
+      if (poetStageEl) {
+        poetStageEl.hidden = true;
+        poetStageEl.innerHTML = '';
+      }
+      feedContainer.hidden = false;
+    }
+
+    function openWritingDetail(poet, writingIndex) {
+      if (!poet || !poet.writings || !poet.writings[writingIndex]) return;
+      var writingMeta = poet.writings[writingIndex];
+      var myDetailSeq = ++detailRequestSeq;
+
+      selectedDetail = {
+        poet: poet,
+        writingIndex: writingIndex,
+        writingMeta: writingMeta,
+        workDetail: null,
+        loading: true,
+        error: null
+      };
+      renderPoetStage();
+
+      fetchWorkDetail(writingMeta.id)
+        .then(function (res) {
+          if (myDetailSeq !== detailRequestSeq || !selectedDetail) return;
+          selectedDetail.workDetail = res.work;
+          selectedDetail.loading = false;
+          syncWorkPageMetadata(res.work, true);
+          renderPoetStage();
+          if (poetStageEl) {
+            poetStageEl.scrollIntoView({ behavior: REDUCED_MOTION ? 'auto' : 'smooth', block: 'start' });
+          }
+        })
+        .catch(function () {
+          if (myDetailSeq !== detailRequestSeq || !selectedDetail) return;
+          selectedDetail.loading = false;
+          selectedDetail.error = 'Could not load this writing right now. Please try again.';
+          renderPoetStage();
+        });
+    }
+
+    function syncWorkPageMetadata(work, pushUrl) {
+      if (!work) return;
+      var sharePath = buildWorkSharePath(work);
+      var shareUrl = buildWorkShareUrl(work);
+      var formLabel = FORM_META[work.form] ? FORM_META[work.form].label : work.form;
+      document.title = (work.title || 'Verse') + ' — ' + work.author + ' (' + formLabel + ') | lafzon';
+      var canonicalEl = document.querySelector('link[rel="canonical"]');
+      if (canonicalEl) canonicalEl.setAttribute('href', shareUrl);
+      if (pushUrl && CAN_USE_API && window.history && typeof window.history.pushState === 'function') {
+        try {
+          window.history.pushState({ lafzonWork: work.id }, '', encodeURI(sharePath));
+        } catch (e) {}
+      }
+    }
+
+    function resetDiwanUrl(writerRef) {
+      document.title = 'The Diwan — Browse Independent Writers\' Ghazal, Shayari & Nazm | lafzon';
+      var canonicalEl = document.querySelector('link[rel="canonical"]');
+      if (canonicalEl) canonicalEl.setAttribute('href', CANONICAL_ORIGIN + '/diwan');
+      if (CAN_USE_API && window.history && typeof window.history.pushState === 'function') {
+        try {
+          var nextUrl = writerRef ? '/diwan?writer=' + encodeURIComponent(writerRef) : '/diwan';
+          window.history.pushState({}, '', nextUrl);
+        } catch (e) {}
+      }
+    }
+
+    function createPoetDossierCard(poet) {
+      var card = document.createElement('section');
+      card.className = 'poet-dossier-card surface-velvet ornate-frame';
+      card.setAttribute('aria-label', 'Poet dossier for ' + poet.pen_name);
+
+      ['tl', 'tr', 'bl', 'br'].forEach(function (pos) {
+        var svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        svg.setAttribute('class', 'motif-corner motif-' + pos);
+        svg.setAttribute('aria-hidden', 'true');
+        var use = document.createElementNS('http://www.w3.org/2000/svg', 'use');
+        use.setAttribute('href', '#mughal-corner');
+        svg.appendChild(use);
+        card.appendChild(svg);
+      });
+
+      // Poet Identity Header: Image + Name + Description
+      var header = document.createElement('div');
+      header.className = 'poet-dossier-head';
+
+      header.appendChild(createPoetPortraitEl(poet, 'poet-portrait-lg'));
+
+      var meta = document.createElement('div');
+      meta.className = 'poet-dossier-meta';
+
+      var nameRow = document.createElement('div');
+      nameRow.className = 'poet-dossier-name-row';
+
+      var nameEl = document.createElement('h2');
+      nameEl.className = 'poet-dossier-name';
+      nameEl.textContent = poet.pen_name;
+      nameRow.appendChild(nameEl);
+
+      if (poet.is_verified) {
+        var badge = document.createElement('span');
+        badge.className = 'poet-verified-badge';
+        badge.textContent = '✦ Renowned Voice';
+        nameRow.appendChild(badge);
+      }
+
+      meta.appendChild(nameRow);
+
+      if (poet.username) {
+        var handle = document.createElement('p');
+        handle.className = 'poet-dossier-handle';
+        handle.textContent = '@' + poet.username;
+        meta.appendChild(handle);
+      }
+
+      var bioEl = document.createElement('p');
+      bioEl.className = 'poet-dossier-bio';
+      bioEl.textContent = poet.bio || 'Independent poet sharing original Ghazal, Shayari, and Nazm on lafzon.';
+      meta.appendChild(bioEl);
+
+      header.appendChild(meta);
+      card.appendChild(header);
+
+      // Writings Index Section (STRICTLY Titles & Metadata — NO Writing Bodies)
+      var indexWrap = document.createElement('div');
+      indexWrap.className = 'poet-writings-section';
+
+      var indexHead = document.createElement('div');
+      indexHead.className = 'poet-writings-head';
+
+      var indexTitle = document.createElement('h3');
+      indexTitle.className = 'poet-writings-heading';
+      var count = poet.writings ? poet.writings.length : 0;
+      indexTitle.textContent = 'Index of Writings (' + count + ')';
+
+      var indexHint = document.createElement('span');
+      indexHint.className = 'poet-writings-hint';
+      indexHint.textContent = 'Select any title to read in full detail';
+
+      indexHead.appendChild(indexTitle);
+      indexHead.appendChild(indexHint);
+      indexWrap.appendChild(indexHead);
+
+      if (!poet.writings || poet.writings.length === 0) {
+        var emptyIdx = document.createElement('p');
+        emptyIdx.className = 'poet-writings-empty';
+        emptyIdx.textContent = activeFilter !== 'all'
+          ? 'No ' + FORM_META[activeFilter].label + ' writings found for ' + poet.pen_name + '. Try “All” to see every work.'
+          : 'No published writings found for ' + poet.pen_name + ' yet.';
+        indexWrap.appendChild(emptyIdx);
+      } else {
+        var list = document.createElement('ol');
+        list.className = 'poet-writings-list';
+
+        poet.writings.forEach(function (writing, idx) {
+          var li = document.createElement('li');
+          li.className = 'poet-writing-item';
+
+          var rowBtn = document.createElement('button');
+          rowBtn.type = 'button';
+          rowBtn.className = 'poet-writing-row';
+          rowBtn.setAttribute('aria-label', 'Read ' + (writing.title || 'Untitled Verse') + ' in detail');
+
+          var left = document.createElement('span');
+          left.className = 'poet-writing-row-left';
+
+          var num = document.createElement('span');
+          num.className = 'poet-writing-num';
+          num.textContent = padTwo(idx + 1);
+
+          var titleSpan = document.createElement('span');
+          titleSpan.className = 'poet-writing-title';
+          applyScriptClass(titleSpan, writing.title || '');
+          titleSpan.textContent = writing.title || 'Untitled Verse';
+
+          left.appendChild(num);
+          left.appendChild(titleSpan);
+
+          var right = document.createElement('span');
+          right.className = 'poet-writing-row-right';
+
+          var formKey = ALLOWED_FORMS.indexOf(writing.form_code) !== -1 ? writing.form_code : 'shayari';
+          var formPill = document.createElement('span');
+          formPill.className = 'form-stamp form-stamp-' + formKey;
+          formPill.textContent = FORM_META[formKey].label;
+
+          var wahSpan = document.createElement('span');
+          wahSpan.className = 'poet-writing-wah';
+          wahSpan.textContent = '✦ ' + (writing.wah_count || 0);
+
+          var cue = document.createElement('span');
+          cue.className = 'poet-writing-cta';
+          cue.textContent = 'Read →';
+
+          right.appendChild(formPill);
+          right.appendChild(wahSpan);
+          right.appendChild(cue);
+
+          rowBtn.appendChild(left);
+          rowBtn.appendChild(right);
+          rowBtn.addEventListener('click', function () {
+            openWritingDetail(poet, idx);
+          });
+
+          li.appendChild(rowBtn);
+          list.appendChild(li);
+        });
+
+        indexWrap.appendChild(list);
+      }
+
+      card.appendChild(indexWrap);
+      return card;
+    }
+
+    function renderWritingDetailView() {
+      var detail = selectedDetail;
+      var poet = detail.poet;
+      var total = poet.writings.length;
+      var idx = detail.writingIndex;
+
+      var wrap = document.createElement('div');
+      wrap.className = 'poet-detail-view';
+
+      // Top Navigation Bar
+      var navBar = document.createElement('div');
+      navBar.className = 'poet-detail-nav';
+
+      var backBtn = document.createElement('button');
+      backBtn.type = 'button';
+      backBtn.className = 'poet-back-btn';
+      backBtn.textContent = '← Back to ' + poet.pen_name + '’s writings';
+      backBtn.addEventListener('click', function () {
+        selectedDetail = null;
+        resetDiwanUrl(poet.username || poet.pen_name);
+        renderPoetStage();
+      });
+
+      var pager = document.createElement('div');
+      pager.className = 'poet-detail-pager';
+
+      var prevBtn = document.createElement('button');
+      prevBtn.type = 'button';
+      prevBtn.className = 'act-btn';
+      prevBtn.textContent = '← Prev';
+      prevBtn.disabled = idx <= 0;
+      prevBtn.addEventListener('click', function () {
+        if (idx > 0) openWritingDetail(poet, idx - 1);
+      });
+
+      var countEl = document.createElement('span');
+      countEl.className = 'poet-detail-counter';
+      countEl.textContent = padTwo(idx + 1) + ' / ' + padTwo(total);
+
+      var nextBtn = document.createElement('button');
+      nextBtn.type = 'button';
+      nextBtn.className = 'act-btn';
+      nextBtn.textContent = 'Next →';
+      nextBtn.disabled = idx >= total - 1;
+      nextBtn.addEventListener('click', function () {
+        if (idx < total - 1) openWritingDetail(poet, idx + 1);
+      });
+
+      pager.appendChild(prevBtn);
+      pager.appendChild(countEl);
+      pager.appendChild(nextBtn);
+
+      navBar.appendChild(backBtn);
+      navBar.appendChild(pager);
+      wrap.appendChild(navBar);
+
+      // Compact Poet Strip
+      var poetStrip = document.createElement('div');
+      poetStrip.className = 'poet-detail-strip';
+      poetStrip.appendChild(createPoetPortraitEl(poet, 'poet-portrait-sm'));
+
+      var stripInfo = document.createElement('div');
+      stripInfo.className = 'poet-detail-strip-info';
+      var stripName = document.createElement('strong');
+      stripName.textContent = poet.pen_name;
+      var stripBio = document.createElement('span');
+      stripBio.textContent = poet.bio || 'Independent Voice on lafzon';
+      stripInfo.appendChild(stripName);
+      stripInfo.appendChild(stripBio);
+      poetStrip.appendChild(stripInfo);
+      wrap.appendChild(poetStrip);
+
+      // Loading or Error state
+      if (detail.loading) {
+        var loadingBox = document.createElement('div');
+        loadingBox.className = 'poet-detail-folio surface-parchment ornate-frame poet-detail-loading';
+        loadingBox.textContent = 'Opening folio…';
+        wrap.appendChild(loadingBox);
+        return wrap;
+      }
+
+      if (detail.error || !detail.workDetail) {
+        var errBox = document.createElement('div');
+        errBox.className = 'empty-state';
+        var errP = document.createElement('p');
+        errP.textContent = detail.error || 'This writing could not be opened.';
+        errBox.appendChild(errP);
+        wrap.appendChild(errBox);
+        return wrap;
+      }
+
+      var work = detail.workDetail;
+      var formKey = ALLOWED_FORMS.indexOf(work.form) !== -1 ? work.form : 'shayari';
+
+      // Full Editorial Reading Folio
+      var folio = document.createElement('article');
+      folio.className = 'post folio-parchment is-visible poet-detail-folio';
+
+      var meta = document.createElement('div');
+      meta.className = 'post-meta';
+
+      var metaLeft = document.createElement('div');
+      metaLeft.className = 'post-meta-left';
+
+      var stamp = document.createElement('span');
+      stamp.className = 'form-stamp form-stamp-' + formKey;
+      stamp.textContent = FORM_META[formKey].label + ' · ' + FORM_META[formKey].native;
+      metaLeft.appendChild(stamp);
+
+      if (work.views > 0) {
+        var viewsEl = document.createElement('span');
+        viewsEl.className = 'folio-num';
+        viewsEl.textContent = work.views + ' reads';
+        metaLeft.appendChild(viewsEl);
+      }
+
+      var time = document.createElement('time');
+      time.className = 'post-time';
+      time.dateTime = new Date(work.createdAt).toISOString();
+      time.textContent = timeAgo(work.createdAt);
+
+      meta.appendChild(metaLeft);
+      meta.appendChild(time);
+      folio.appendChild(meta);
+
+      if (work.title) {
+        var h2 = document.createElement('h2');
+        h2.className = 'post-title poet-detail-title';
+        applyScriptClass(h2, work.title);
+        h2.textContent = work.title;
+        folio.appendChild(h2);
+      }
+
+      var body = document.createElement('p');
+      body.className = 'post-body poet-detail-body';
+      applyScriptClass(body, work.body);
+      body.textContent = work.body;
+      folio.appendChild(body);
+
+      var sigRow = document.createElement('div');
+      sigRow.className = 'post-signature-row';
+      var sigText = document.createElement('span');
+      sigText.className = 'poet-detail-signature';
+      sigText.textContent = '— ' + work.author;
+      sigRow.appendChild(sigText);
+      folio.appendChild(sigRow);
+
+      var actions = document.createElement('div');
+      actions.className = 'post-actions';
+
+      var actionsLeft = document.createElement('div');
+      actionsLeft.className = 'post-actions-left';
+
+      var wahBtn = document.createElement('button');
+      wahBtn.type = 'button';
+      wahBtn.className = 'act-btn';
+
+      function syncDetailWahBtn() {
+        var isLiked = wahIds.indexOf(work.id) !== -1;
+        wahBtn.setAttribute('aria-pressed', isLiked ? 'true' : 'false');
+        wahBtn.textContent = (isLiked ? '✦ Wah · ' : '✧ Wah · ') + (work.wah || 0);
+      }
+      syncDetailWahBtn();
+
+      wahBtn.addEventListener('click', function () {
+        var pos = wahIds.indexOf(work.id);
+        if (pos === -1) {
+          wahIds.push(work.id);
+          work.wah = (work.wah || 0) + 1;
+          spawnWahFloat(wahBtn);
+        } else {
+          wahIds.splice(pos, 1);
+          work.wah = Math.max(0, (work.wah || 0) - 1);
+        }
+        detail.writingMeta.wah_count = work.wah;
+        var localPost = posts.find(function (p) { return p.id === work.id; });
+        if (localPost) {
+          localPost.wah = work.wah;
+          savePosts();
+        }
+        saveWah();
+        syncDetailWahBtn();
+      });
+
+      var silenceBtn = document.createElement('button');
+      silenceBtn.type = 'button';
+      silenceBtn.className = 'act-btn';
+      silenceBtn.textContent = 'Read in silence';
+      silenceBtn.addEventListener('click', function () {
+        openMehfilWithList([work], 0);
+      });
+
+      var copyBtn = document.createElement('button');
+      copyBtn.type = 'button';
+      copyBtn.className = 'act-btn';
+      copyBtn.textContent = 'Copy';
+      copyBtn.addEventListener('click', function () {
+        var formatted = (work.title ? work.title + '\n\n' : '') +
+          work.body + '\n— ' + work.author + '\n' + buildWorkShareUrl(work);
+        copyText(formatted, copyBtn);
+      });
+
+      var shareBtn = document.createElement('button');
+      shareBtn.type = 'button';
+      shareBtn.className = 'act-btn act-share-btn';
+      shareBtn.textContent = 'Share';
+      shareBtn.addEventListener('click', function () {
+        shareWorkItem(work, shareBtn);
+      });
+
+      actionsLeft.appendChild(wahBtn);
+      actionsLeft.appendChild(silenceBtn);
+      actionsLeft.appendChild(copyBtn);
+      actionsLeft.appendChild(shareBtn);
+      actions.appendChild(actionsLeft);
+      folio.appendChild(actions);
+
+      var permalinkBar = document.createElement('div');
+      permalinkBar.className = 'poet-permalink-bar';
+      var permalinkLabel = document.createElement('span');
+      permalinkLabel.className = 'poet-permalink-label';
+      permalinkLabel.textContent = 'Unique URL';
+      var permalinkCode = document.createElement('code');
+      permalinkCode.className = 'poet-permalink-url';
+      permalinkCode.textContent = buildWorkShareUrl(work);
+      permalinkBar.appendChild(permalinkLabel);
+      permalinkBar.appendChild(permalinkCode);
+      folio.appendChild(permalinkBar);
+
+      wrap.appendChild(folio);
+      return wrap;
+    }
+
+    function renderPoetStage() {
+      if (!poetStageEl) return;
+      poetStageEl.innerHTML = '';
+      poetStageEl.hidden = false;
+      feedContainer.hidden = true;
+
+      if (selectedDetail) {
+        poetStageEl.appendChild(renderWritingDetailView());
+        updateProgress();
+        return;
+      }
+
+      if (!activePoetDossiers.length) {
+        var empty = document.createElement('div');
+        empty.className = 'empty-state';
+        var msg = document.createElement('p');
+        msg.textContent = 'No poet dossier found for “' + (activeWriter || searchQuery) + '”.';
+        empty.appendChild(msg);
+        poetStageEl.appendChild(empty);
+        return;
+      }
+
+      var frag = document.createDocumentFragment();
+      activePoetDossiers.forEach(function (poet) {
+        frag.appendChild(createPoetDossierCard(poet));
+      });
+      poetStageEl.appendChild(frag);
+      updateProgress();
+    }
+
+    function activatePoetSearchView(modeOptions) {
+      var mySeq = ++poetRequestSeq;
+      var formOpt = activeFilter !== 'all' ? activeFilter : null;
+
+      fetchPoetsDossiers({
+        username: modeOptions.username || '',
+        q: modeOptions.q || '',
+        form: formOpt,
+        limit: 12
+      }).then(function (res) {
+        if (mySeq !== poetRequestSeq) return;
+
+        // Explicit ?writer= mode always renders the poet dossier stage
+        if (modeOptions.username) {
+          activePoetDossiers = res.poets || [];
+          selectedDetail = null;
+          if (writerBarEl && writerNameEl) {
+            writerNameEl.textContent = activePoetDossiers.length === 1
+              ? activePoetDossiers[0].pen_name
+              : modeOptions.username;
+            writerBarEl.hidden = false;
+          }
+          renderPoetStage();
+          return;
+        }
+
+        // General search (?q= / search box): if poets match by name, show poet dossiers (name + image + bio + list of writings ONLY)
+        if (res.poets && res.poets.length > 0) {
+          activePoetDossiers = res.poets;
+          selectedDetail = null;
+          if (writerBarEl && writerNameEl) {
+            writerNameEl.textContent = res.poets.length === 1
+              ? res.poets[0].pen_name
+              : res.poets.length + ' poets matching “' + modeOptions.q + '”';
+            writerBarEl.hidden = false;
+          }
+          renderPoetStage();
+        } else {
+          // No poet name matched — fall back cleanly to verse/text search in Diwan feed
+          hidePoetStage();
+          renderFeed();
+        }
+      });
+    }
+
     function setFilter(next) {
       activeFilter = next;
       confirmingDeleteId = null;
@@ -1098,7 +2070,14 @@
         btn.setAttribute('aria-pressed', btn.dataset.filter === next ? 'true' : 'false');
       });
       updateSearchFloralMood();
-      renderFeed();
+      if (activeWriter) {
+        activatePoetSearchView({ username: activeWriter });
+      } else if (searchQuery) {
+        activatePoetSearchView({ q: searchQuery });
+      } else {
+        hidePoetStage();
+        renderFeed();
+      }
     }
 
     document.querySelectorAll('.filter-btn').forEach(function (btn) {
@@ -1136,14 +2115,31 @@
     if (searchEl) {
       searchEl.addEventListener('input', function () {
         searchQuery = searchEl.value.trim().toLowerCase();
+        activeWriter = null;
+        selectedDetail = null;
         updateSearchFloralMood();
-        renderFeed();
+        clearTimeout(searchDebounceTimer);
+
+        if (!searchQuery) {
+          hidePoetStage();
+          renderFeed();
+          return;
+        }
+
+        searchDebounceTimer = setTimeout(function () {
+          activatePoetSearchView({ q: searchQuery });
+        }, 160);
       });
     }
 
     if (clearWriterBtn) {
       clearWriterBtn.addEventListener('click', function () {
         activeWriter = null;
+        searchQuery = '';
+        if (searchEl) searchEl.value = '';
+        hidePoetStage();
+        resetDiwanUrl(null);
+        updateSearchFloralMood();
         renderFeed();
       });
     }
@@ -1224,7 +2220,7 @@
       authorBtn.type = 'button';
       authorBtn.className = 'post-author-btn';
       authorBtn.dataset.writer = post.author;
-      authorBtn.title = 'Read all works by ' + post.author;
+      authorBtn.title = 'View poet profile and writings by ' + post.author;
 
       var authorSpan = document.createElement('span');
       authorSpan.setAttribute('itemprop', 'author');
@@ -1267,9 +2263,16 @@
       copyBtn.dataset.id = post.id;
       copyBtn.textContent = 'Copy';
 
+      var shareBtn = document.createElement('button');
+      shareBtn.type = 'button';
+      shareBtn.className = 'act-btn act-share';
+      shareBtn.dataset.id = post.id;
+      shareBtn.textContent = 'Share';
+
       actionsLeft.appendChild(wahBtn);
       actionsLeft.appendChild(silenceBtn);
       actionsLeft.appendChild(copyBtn);
+      actionsLeft.appendChild(shareBtn);
       actions.appendChild(actionsLeft);
 
       if (post.owned) {
@@ -1306,15 +2309,7 @@
     }
 
     function renderFeed() {
-      var counts = { all: posts.length, ghazal: 0, shayari: 0, nazm: 0 };
-      posts.forEach(function (p) {
-        if (counts[p.form] !== undefined) counts[p.form]++;
-      });
-
-      document.getElementById('count-all').textContent = counts.all;
-      document.getElementById('count-ghazal').textContent = counts.ghazal;
-      document.getElementById('count-shayari').textContent = counts.shayari;
-      document.getElementById('count-nazm').textContent = counts.nazm;
+      updateFilterCounts();
 
       if (writerBarEl && writerNameEl) {
         if (activeWriter) {
@@ -1365,7 +2360,7 @@
       var writerBtn = e.target.closest('.post-author-btn');
       if (writerBtn) {
         activeWriter = writerBtn.dataset.writer;
-        renderFeed();
+        activatePoetSearchView({ username: activeWriter });
         return;
       }
 
@@ -1401,8 +2396,15 @@
         var target = posts.find(function (p) { return p.id === id; });
         if (!target) return;
         var formatted = (target.title ? target.title + '\n\n' : '') +
-          target.body + '\n— ' + target.author + ' (lafzon.in)';
+          target.body + '\n— ' + target.author + '\n' + buildWorkShareUrl(target);
         copyText(formatted, btn);
+        return;
+      }
+
+      if (btn.classList.contains('act-share')) {
+        var shareTarget = posts.find(function (p) { return p.id === id; });
+        if (!shareTarget) return;
+        shareWorkItem(shareTarget, btn);
         return;
       }
 
@@ -1433,6 +2435,7 @@
         searchEl.value = '';
         searchQuery = '';
       }
+      hidePoetStage();
       if (activeFilter !== 'all' && activeFilter !== newPost.form) {
         setFilter(newPost.form);
       } else {
@@ -1441,8 +2444,107 @@
       }
     };
 
+    function openPermalinkRoute(parsedLink) {
+      var mySeq = ++detailRequestSeq;
+      var placeholderPoet = {
+        id: parsedLink.poetSlug,
+        username: parsedLink.poetSlug,
+        pen_name: parsedLink.poetSlug.replace(/-/g, ' '),
+        avatar_url: null,
+        bio: '',
+        is_verified: false,
+        writings: []
+      };
+
+      selectedDetail = {
+        poet: placeholderPoet,
+        writingIndex: 0,
+        writingMeta: { id: '', title: parsedLink.titleSlug, form_code: parsedLink.formCode, wah_count: 0 },
+        workDetail: null,
+        loading: true,
+        error: null
+      };
+      renderPoetStage();
+
+      fetchWorkByPermalink(parsedLink)
+        .then(function (res) {
+          if (mySeq !== detailRequestSeq) return;
+          var work = res.work;
+          syncWorkPageMetadata(work, false);
+          if (writerBarEl && writerNameEl) {
+            writerNameEl.textContent = work.author;
+            writerBarEl.hidden = false;
+          }
+
+          return fetchPoetsDossiers({ username: work.authorUsername || work.author, limit: 1 })
+            .then(function (poetRes) {
+              if (mySeq !== detailRequestSeq) return;
+              var poet = (poetRes.poets && poetRes.poets[0]) || {
+                id: work.authorUsername || toPoetSlug(work.author),
+                username: work.authorUsername || toPoetSlug(work.author),
+                pen_name: work.author,
+                avatar_url: null,
+                bio: 'Independent voice on lafzon.',
+                is_verified: false,
+                writings: [{
+                  id: work.id,
+                  title: work.title,
+                  form_code: work.form,
+                  wah_count: work.wah
+                }]
+              };
+              activePoetDossiers = [poet];
+              activeWriter = poet.username || poet.pen_name;
+
+              var matchedIdx = poet.writings.findIndex(function (w) { return w.id === work.id; });
+              if (matchedIdx === -1) matchedIdx = 0;
+
+              selectedDetail = {
+                poet: poet,
+                writingIndex: matchedIdx,
+                writingMeta: poet.writings[matchedIdx] || { id: work.id, title: work.title, form_code: work.form, wah_count: work.wah },
+                workDetail: work,
+                loading: false,
+                error: null
+              };
+              renderPoetStage();
+            });
+        })
+        .catch(function () {
+          if (mySeq !== detailRequestSeq) return;
+          selectedDetail.loading = false;
+          selectedDetail.error = 'We could not find a writing at this URL. Return to all voices to browse the Diwan.';
+          renderPoetStage();
+        });
+    }
+
     updateSearchFloralMood();
-    renderFeed();
+    updateFilterCounts();
+
+    var initialPermalink = parseWorkSharePath(window.location.pathname);
+    if (initialPermalink) {
+      openPermalinkRoute(initialPermalink);
+    } else if (activeWriter) {
+      activatePoetSearchView({ username: activeWriter });
+    } else if (searchQuery) {
+      activatePoetSearchView({ q: searchQuery });
+    } else {
+      hidePoetStage();
+      renderFeed();
+    }
+
+    window.addEventListener('popstate', function () {
+      var nextLink = parseWorkSharePath(window.location.pathname);
+      if (nextLink) {
+        openPermalinkRoute(nextLink);
+      } else if (activePoetDossiers.length) {
+        selectedDetail = null;
+        renderPoetStage();
+      } else {
+        hidePoetStage();
+        renderFeed();
+      }
+    });
 
     // If transferred from the top glassmorphic search bar to a specific creation
     if (targetPostId) {

@@ -3725,3 +3725,506 @@ html, body {
   line-height: 1.76;
   color: var(--text-sepia);
 }
+
+
+/* --------------------------------------------------------------------------
+   23. Poet Search Dossier, Portrait Medallion & Click-to-Read Detail View
+   -------------------------------------------------------------------------- */
+.poet-dossier-stage {
+  margin-top: 2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 2.2rem;
+}
+
+.poet-dossier-stage[hidden],
+.posts[hidden] {
+  display: none;
+}
+
+/* Search Dropdown Poet Portrait Row */
+.search-result-poet-left {
+  display: flex;
+  align-items: center;
+  gap: 0.72rem;
+  min-width: 0;
+  flex: 1;
+}
+
+/* Vintage Framed Poet Portraits (Real Image or Calligraphic Monogram Fallback) */
+.poet-portrait {
+  position: relative;
+  border-radius: 50%;
+  flex-shrink: 0;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  background:
+    radial-gradient(circle at 32% 28%, rgba(217, 138, 60, 0.28), transparent 62%),
+    linear-gradient(145deg, #4B151D 0%, #1C0D0E 100%);
+  border: 1.5px solid rgba(217, 138, 60, 0.52);
+  box-shadow:
+    inset 0 0 0 3px rgba(15, 12, 10, 0.55),
+    0 6px 20px rgba(0, 0, 0, 0.42);
+}
+
+.poet-portrait-xs {
+  width: 38px;
+  height: 38px;
+  box-shadow: inset 0 0 0 2px rgba(15, 12, 10, 0.45);
+}
+
+.poet-portrait-sm {
+  width: 48px;
+  height: 48px;
+}
+
+.poet-portrait-lg {
+  width: 96px;
+  height: 96px;
+  box-shadow:
+    0 0 0 4px var(--surface-oxblood),
+    0 0 0 5px rgba(217, 138, 60, 0.42),
+    0 14px 32px rgba(0, 0, 0, 0.52),
+    var(--glow-halation);
+}
+
+.poet-portrait-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: sepia(0.18) contrast(1.04) brightness(0.95);
+  display: block;
+}
+
+.poet-monogram {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-style: italic;
+  font-weight: 600;
+  color: #EFE6D5;
+  letter-spacing: 0.04em;
+  text-shadow: 0 2px 10px rgba(217, 138, 60, 0.35);
+}
+
+.poet-portrait-xs .poet-monogram { font-size: 0.96rem; }
+.poet-portrait-sm .poet-monogram { font-size: 1.2rem; }
+.poet-portrait-lg .poet-monogram { font-size: 2.1rem; }
+
+/* Ornate Poet Dossier Card */
+.poet-dossier-card {
+  position: relative;
+  padding: clamp(1.6rem, 4vw, 2.5rem) clamp(1.35rem, 4vw, 2.5rem);
+  border-radius: var(--radius-sharp);
+  border: 1px solid var(--border-gold);
+  box-shadow: -8px 8px 0 0 var(--botanical-moss), var(--shadow-collage);
+  animation: fadeSlideUp 480ms var(--ease-editorial) both;
+}
+
+:root[data-theme="parchment"] .poet-dossier-card {
+  background-color: var(--paper-parchment);
+  color: var(--ink-dark);
+  box-shadow: -8px 8px 0 0 var(--surface-oxblood), var(--shadow-collage);
+}
+
+.poet-dossier-head {
+  display: flex;
+  align-items: center;
+  gap: 1.55rem;
+  padding-bottom: 1.5rem;
+  border-bottom: 1px solid rgba(217, 138, 60, 0.24);
+}
+
+.poet-dossier-meta {
+  min-width: 0;
+  flex: 1;
+}
+
+.poet-dossier-name-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+}
+
+.poet-dossier-name {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: clamp(1.75rem, 3.8vw, 2.45rem);
+  font-weight: 600;
+  font-style: italic;
+  line-height: 1.12;
+  color: #F2ECE1;
+}
+
+:root[data-theme="parchment"] .poet-dossier-name {
+  color: var(--ink-dark);
+}
+
+.poet-verified-badge {
+  font-family: "Cormorant Garamond", serif;
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  padding: 0.16rem 0.6rem;
+  border-radius: 2px;
+  background: var(--botanical-moss);
+  color: #EFE6D5;
+  border: 1px solid rgba(217, 138, 60, 0.36);
+}
+
+.poet-dossier-handle {
+  margin-top: 0.22rem;
+  font-family: "Lora", serif;
+  font-size: 0.84rem;
+  letter-spacing: 0.04em;
+  color: var(--accent-marigold);
+}
+
+.poet-dossier-bio {
+  margin-top: 0.68rem;
+  font-family: "Newsreader", "Lora", Georgia, serif;
+  font-size: 1rem;
+  line-height: 1.72;
+  color: #D7C8B8;
+  max-width: 62ch;
+}
+
+:root[data-theme="parchment"] .poet-dossier-bio {
+  color: var(--ink-dark-soft);
+}
+
+/* Writings Index (Table of Contents — Titles Only, NO Poem Body) */
+.poet-writings-section {
+  margin-top: 1.45rem;
+}
+
+.poet-writings-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  margin-bottom: 1rem;
+}
+
+.poet-writings-heading {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1.2rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--accent-marigold);
+}
+
+.poet-writings-hint {
+  font-family: "Lora", serif;
+  font-style: italic;
+  font-size: 0.86rem;
+  color: var(--text-sepia);
+}
+
+.poet-writings-empty {
+  padding: 1.25rem;
+  border: 1px dashed rgba(217, 138, 60, 0.3);
+  color: var(--text-sepia);
+  font-style: italic;
+  text-align: center;
+}
+
+.poet-writings-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.72rem;
+}
+
+.poet-writing-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.95rem 1.15rem;
+  border-radius: var(--radius-sharp);
+  border: 1px solid rgba(217, 138, 60, 0.24);
+  background: rgba(15, 12, 10, 0.36);
+  color: #F2ECE1;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    transform 360ms var(--ease-editorial),
+    background 320ms var(--ease-editorial),
+    border-color 320ms,
+    box-shadow 360ms;
+}
+
+:root[data-theme="parchment"] .poet-writing-row {
+  background: rgba(255, 250, 240, 0.74);
+  color: var(--ink-dark);
+  border-color: rgba(59, 16, 22, 0.2);
+}
+
+.poet-writing-row:hover,
+.poet-writing-row:focus-visible {
+  transform: translateX(4px);
+  background: rgba(217, 138, 60, 0.13);
+  border-color: var(--accent-marigold);
+  box-shadow: var(--glow-halation);
+  outline: none;
+}
+
+.poet-writing-row-left {
+  display: flex;
+  align-items: center;
+  gap: 0.95rem;
+  min-width: 0;
+  flex: 1;
+}
+
+.poet-writing-num {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-style: italic;
+  font-size: 1rem;
+  color: var(--accent-marigold);
+  flex-shrink: 0;
+}
+
+.poet-writing-title {
+  font-weight: 600;
+  color: inherit;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.poet-writing-title.script-ro {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1.32rem;
+  font-style: italic;
+}
+
+.poet-writing-title.script-hi {
+  font-size: 1.15rem;
+}
+
+.poet-writing-title.script-ur {
+  font-size: 1.2rem;
+  line-height: 2;
+}
+
+.poet-writing-row-right {
+  display: flex;
+  align-items: center;
+  gap: 0.72rem;
+  flex-shrink: 0;
+}
+
+.poet-writing-wah {
+  font-family: "Cormorant Garamond", serif;
+  font-size: 0.94rem;
+  color: var(--accent-marigold);
+  white-space: nowrap;
+}
+
+.poet-writing-cta {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 0.96rem;
+  font-style: italic;
+  font-weight: 600;
+  color: #F2ECE1;
+  white-space: nowrap;
+}
+
+:root[data-theme="parchment"] .poet-writing-cta {
+  color: var(--accent-crimson);
+}
+
+/* Click-to-Read Detail Reading View */
+.poet-detail-view {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  animation: fadeSlideUp 420ms var(--ease-editorial) both;
+}
+
+.poet-detail-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.poet-back-btn {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1.08rem;
+  font-weight: 600;
+  color: var(--accent-marigold);
+  background: rgba(59, 16, 22, 0.45);
+  border: 1px solid rgba(217, 138, 60, 0.36);
+  border-radius: var(--radius-sharp);
+  padding: 0.45rem 1rem;
+  cursor: pointer;
+  transition: background 280ms, border-color 280ms, transform 280ms;
+}
+
+:root[data-theme="parchment"] .poet-back-btn {
+  background: rgba(239, 230, 213, 0.9);
+  color: var(--accent-crimson);
+  border-color: rgba(184, 41, 36, 0.34);
+}
+
+.poet-back-btn:hover {
+  background: rgba(217, 138, 60, 0.16);
+  border-color: var(--accent-marigold);
+  transform: translateX(-2px);
+}
+
+.poet-detail-pager {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.poet-detail-pager .act-btn {
+  color: var(--text-ivory);
+  border-color: rgba(217, 138, 60, 0.28);
+}
+
+.poet-detail-pager .act-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.poet-detail-counter {
+  font-family: "Cormorant Garamond", serif;
+  font-style: italic;
+  font-size: 0.96rem;
+  color: var(--text-sepia);
+}
+
+.poet-detail-strip {
+  display: flex;
+  align-items: center;
+  gap: 0.95rem;
+  padding: 0.9rem 1.15rem;
+  border: 1px solid rgba(217, 138, 60, 0.24);
+  background: rgba(59, 16, 22, 0.38);
+}
+
+:root[data-theme="parchment"] .poet-detail-strip {
+  background: rgba(239, 230, 213, 0.72);
+}
+
+.poet-detail-strip-info {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.14rem;
+}
+
+.poet-detail-strip-info strong {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1.24rem;
+  font-style: italic;
+  color: var(--text-ivory);
+}
+
+.poet-detail-strip-info span {
+  font-size: 0.86rem;
+  color: var(--text-sepia);
+  line-height: 1.5;
+}
+
+.poet-detail-folio {
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+}
+
+.poet-detail-signature {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-style: italic;
+  font-size: 1.24rem;
+  font-weight: 600;
+  color: var(--accent-crimson);
+}
+
+.poet-detail-loading {
+  padding: 3rem 1.5rem;
+  text-align: center;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-style: italic;
+  font-size: 1.25rem;
+  color: var(--ink-dark-muted);
+}
+
+.poet-permalink-bar {
+  margin-top: 1rem;
+  padding: 0.62rem 0.85rem;
+  border-top: 1px dashed rgba(59, 16, 22, 0.22);
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem 0.75rem;
+  font-size: 0.82rem;
+}
+
+.poet-permalink-label {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-dark-muted);
+  flex-shrink: 0;
+}
+
+.poet-permalink-url {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.78rem;
+  color: var(--accent-crimson);
+  word-break: break-all;
+}
+
+@media (max-width: 640px) {
+  .poet-dossier-head {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1rem;
+  }
+
+  .poet-portrait-lg {
+    width: 78px;
+    height: 78px;
+  }
+
+  .poet-writing-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.65rem;
+    padding: 0.9rem 0.95rem;
+  }
+
+  .poet-writing-row-left {
+    width: 100%;
+  }
+
+  .poet-writing-title {
+    white-space: normal;
+  }
+
+  .poet-writing-row-right {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .poet-detail-nav {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .poet-detail-pager {
+    justify-content: space-between;
+  }
+}

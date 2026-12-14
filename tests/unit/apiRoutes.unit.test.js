@@ -9,6 +9,7 @@ const workRoute = require('../../api/work');
 const searchRoute = require('../../api/search');
 const writersRoute = require('../../api/writers');
 const showcasesRoute = require('../../api/showcases');
+const poetsRoute = require('../../api/poets');
 
 /**
  * Independent validation & contract unit tests across all GET API routes.
@@ -29,13 +30,22 @@ test('GET /api/works rejects invalid form, sort, limit, and offset with 400', as
   assert.equal(rOffset.status, 400);
 });
 
-test('GET /api/work rejects missing or malformed UUID with 400', async () => {
+test('GET /api/work rejects missing or malformed UUID and invalid permalink params with 400', async () => {
   const rMissing = await invokeHandler(workRoute, { url: '/api/work', ip: '192.0.2.71' });
   assert.equal(rMissing.status, 400);
   assert.equal(rMissing.body.error.code, 'VALIDATION_ERROR');
 
   const rInvalid = await invokeHandler(workRoute, { url: '/api/work?id=12345', ip: '192.0.2.71' });
   assert.equal(rInvalid.status, 400);
+
+  const rNoPoet = await invokeHandler(workRoute, { url: '/api/work?type=ghazal&title=dil', ip: '192.0.2.71' });
+  assert.equal(rNoPoet.status, 400);
+
+  const rNoTitle = await invokeHandler(workRoute, { url: '/api/work?poet=mirza-ghalib&type=ghazal', ip: '192.0.2.71' });
+  assert.equal(rNoTitle.status, 400);
+
+  const rBadType = await invokeHandler(workRoute, { url: '/api/work?poet=mirza-ghalib&type=sonnet&title=dil', ip: '192.0.2.71' });
+  assert.equal(rBadType.status, 400);
 });
 
 test('GET /api/showcases rejects out-of-range limit with 400', async () => {
@@ -57,4 +67,19 @@ test('GET /api/writers rejects oversized username/query or bad pagination', asyn
   const rLim = await invokeHandler(writersRoute, { url: '/api/writers?limit=0', ip: '192.0.2.74' });
   assert.equal(rLim.status, 400);
   assert.equal(rLim.body.error.code, 'VALIDATION_ERROR');
+});
+
+test('GET /api/poets rejects invalid form, oversized query, bad limit, and non-GET methods', async () => {
+  const rForm = await invokeHandler(poetsRoute, { url: '/api/poets?q=ghalib&form=haiku', ip: '192.0.2.75' });
+  assert.equal(rForm.status, 400);
+  assert.equal(rForm.body.error.code, 'VALIDATION_ERROR');
+
+  const rLong = await invokeHandler(poetsRoute, { url: `/api/poets?q=${'x'.repeat(110)}`, ip: '192.0.2.75' });
+  assert.equal(rLong.status, 400);
+
+  const rLimit = await invokeHandler(poetsRoute, { url: '/api/poets?limit=99', ip: '192.0.2.75' });
+  assert.equal(rLimit.status, 400);
+
+  const rMethod = await invokeHandler(poetsRoute, { method: 'POST', url: '/api/poets?q=ghalib', ip: '192.0.2.75' });
+  assert.equal(rMethod.status, 405);
 });

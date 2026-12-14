@@ -3,7 +3,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 
-const { DatabaseError, NotFoundError } = require('../../lib/errors');
+const { ValidationError, DatabaseError, NotFoundError } = require('../../lib/errors');
 
 /**
  * Creates a fluent mock Supabase query builder that resolves to a preset response.
@@ -148,5 +148,57 @@ test('worksService.searchWritersAndWorks and fetchWriters handle results and 404
     await assert.rejects(() => notFound.service.fetchWriters({ username: 'nobody' }), NotFoundError);
   } finally {
     notFound.restore();
+  }
+});
+
+test('worksService.fetchWorkByPermalink resolves ghazal/nazm/sher URLs and handles 404, 400, and DB errors', async () => {
+  const ok = loadServiceWithMockClient((table) => {
+    if (table === 'v_works_feed') {
+      return createChain({
+        data: [
+          {
+            id: 'w-ghalib',
+            author_username: 'mirza_ghalib',
+            author_name: 'Mirza Ghalib',
+            form_code: 'ghazal',
+            title: 'Dil-e-Naadaan',
+            body: 'Dil-e-naadaan tujhe hua kya hai'
+          }
+        ],
+        error: null
+      });
+    }
+    return createChain({ data: [{ metric_date: '2026-12-14', views_count: 12 }], error: null });
+  });
+  try {
+    const res = await ok.service.fetchWorkByPermalink({
+      poet: 'mirza-ghalib',
+      type: 'ghazal',
+      title: 'dil-e-naadaan'
+    });
+    assert.equal(res.work.id, 'w-ghalib');
+    assert.equal(res.work.share_url, 'https://lafzon.in/mirza-ghalib/ghazal/dil-e-naadaan');
+    assert.equal(res.dailyAnalytics.length, 1);
+
+    await assert.rejects(
+      () => ok.service.fetchWorkByPermalink({ poet: 'mirza-ghalib', type: 'ghazal', title: 'nonexistent-title' }),
+      NotFoundError
+    );
+    await assert.rejects(
+      () => ok.service.fetchWorkByPermalink({ poet: 'mirza-ghalib', type: 'haiku', title: 'dil-e-naadaan' }),
+      ValidationError
+    );
+  } finally {
+    ok.restore();
+  }
+
+  const failing = loadServiceWithMockClient(() => createChain({ data: null, error: { message: 'db error' } }));
+  try {
+    await assert.rejects(
+      () => failing.service.fetchWorkByPermalink({ poet: 'mirza-ghalib', type: 'sher', title: 'test' }),
+      DatabaseError
+    );
+  } finally {
+    failing.restore();
   }
 });

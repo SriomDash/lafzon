@@ -1,6 +1,12 @@
 {
   "cleanUrls": true,
   "trailingSlash": false,
+  "rewrites": [
+    {
+      "source": "/:poet/:type(ghazal|nazm|sher|shayari)/:title",
+      "destination": "/diwan.html"
+    }
+  ],
   "headers": [
     {
       "source": "/api/(.*)",

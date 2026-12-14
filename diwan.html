@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <script>if (location.protocol !== 'file:') { var b = document.createElement('base'); b.href = '/'; document.head.appendChild(b); }</script>
 
   <!-- Primary SEO Meta Tags -->
   <title>The Diwan — Browse Independent Writers' Ghazal, Shayari &amp; Nazm | lafzon</title>
@@ -271,10 +272,13 @@
         </div>
 
         <div class="active-writer-bar" id="active-writer-bar" hidden>
-          <span>Reading works by independent writer <strong id="active-writer-name"></strong></span>
+          <span>Viewing poet dossier for <strong id="active-writer-name"></strong></span>
           <button class="clear-writer-btn" id="clear-writer-filter" type="button">Return to all voices</button>
         </div>
       </div>
+
+      <!-- Poet Search Dossier & Click-to-Read Detail Stage -->
+      <div class="poet-dossier-stage" id="poet-dossier-stage" hidden aria-live="polite"></div>
 
       <div class="posts" id="posts-feed" aria-live="polite">
         <article class="post folio-parchment is-visible"><h3>हज़ारों ख़्वाहिशें ऐसी</h3><p>हज़ारों ख़्वाहिशें ऐसी कि हर ख़्वाहिश पे दम निकले, बहुत निकले मिरे अरमान लेकिन फिर भी कम निकले।</p><p>— Mirza Ghalib</p></article>
@@ -479,6 +483,7 @@
       <p class="mehfil-signature" id="mehfil-signature"></p>
       <div class="mehfil-nav">
         <button class="act-btn" id="mehfil-prev" type="button">← Previous page</button>
+        <button class="act-btn" id="mehfil-share" type="button">Share link</button>
         <button class="act-btn" id="mehfil-next" type="button">Next page →</button>
       </div>
     </div>

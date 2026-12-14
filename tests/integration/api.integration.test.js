@@ -12,6 +12,7 @@ const worksRoute = require('../../api/works');
 const workRoute = require('../../api/work');
 const searchRoute = require('../../api/search');
 const writersRoute = require('../../api/writers');
+const poetsRoute = require('../../api/poets');
 
 const MAX_LATENCY_MS = 8000;
 const latencyReport = [];
@@ -141,6 +142,117 @@ test('GET /api/writers returns directory, search, single profile, and 404 for un
   assert.equal(rNone.status, 404);
   assertCommonContract(rNone, 'GET /api/writers (404)');
   assert.equal(rNone.body.error.code, 'NOT_FOUND');
+});
+
+test('GET /api/poets returns poet name, image, bio & writing titles (no body) and links cleanly to /api/work detail', async () => {
+  // 1. Search poet by name
+  const rSearch = await invokeHandler(poetsRoute, { url: '/api/poets?q=ghalib', ip: '203.0.113.107' });
+  assert.equal(rSearch.status, 200);
+  assertCommonContract(rSearch, 'GET /api/poets?q=ghalib');
+  assert.equal(rSearch.body.data.poets.length, 1);
+
+  const ghalib = rSearch.body.data.poets[0];
+  assert.equal(ghalib.pen_name, 'Mirza Ghalib');
+  assert.equal(ghalib.username, 'mirza_ghalib');
+  assert.ok('avatar_url' in ghalib);
+  assert.ok(typeof ghalib.bio === 'string' && ghalib.bio.length > 10);
+  assert.ok(ghalib.writings.length >= 2);
+  assert.equal(ghalib.writings_count, ghalib.writings.length);
+
+  // Strictly ensure NO writing body is included in poet search results
+  for (const writing of ghalib.writings) {
+    assert.ok(writing.id && writing.title && writing.form_code);
+    assert.equal('body' in writing, false, 'Poet search writings list must NOT expose poem body');
+  }
+
+  // 2. Click any writing from the poet's list -> fetch full writing in detail via GET /api/work
+  const chosenId = ghalib.writings[0].id;
+  const rDetail = await invokeHandler(workRoute, { url: `/api/work?id=${chosenId}`, ip: '203.0.113.107' });
+  assert.equal(rDetail.status, 200);
+  assertCommonContract(rDetail, 'GET /api/work (from poet list)');
+  assert.equal(rDetail.body.data.work.id, chosenId);
+  assert.equal(rDetail.body.data.work.author_name, 'Mirza Ghalib');
+  assert.ok(typeof rDetail.body.data.work.body === 'string' && rDetail.body.data.work.body.length > 10);
+
+  // 3. Single poet lookup by pen name and form filter
+  const rOne = await invokeHandler(poetsRoute, { url: '/api/poets?username=gulzar', ip: '203.0.113.107' });
+  assert.equal(rOne.status, 200);
+  assertCommonContract(rOne, 'GET /api/poets?username=gulzar');
+  assert.equal(rOne.body.data.poet.pen_name, 'Gulzar');
+  assert.ok(rOne.body.data.poet.writings.every((w) => !('body' in w)));
+
+  // 4. Directory listing excludes reader-only profiles with 0 writings
+  const rAll = await invokeHandler(poetsRoute, { url: '/api/poets?limit=20', ip: '203.0.113.107' });
+  assert.equal(rAll.status, 200);
+  assertCommonContract(rAll, 'GET /api/poets (directory)');
+  assert.ok(rAll.body.data.poets.length >= 7);
+  assert.ok(rAll.body.data.poets.every((p) => p.writings_count > 0));
+
+  // 5. 404 on unknown poet
+  const rMissing = await invokeHandler(poetsRoute, { url: '/api/poets?username=nonexistent_poet_xyz', ip: '203.0.113.107' });
+  assert.equal(rMissing.status, 404);
+  assertCommonContract(rMissing, 'GET /api/poets (404)');
+  assert.equal(rMissing.body.error.code, 'NOT_FOUND');
+
+  // 6. Verify poet writings index carries canonical share_url while still omitting body
+  assert.ok(ghalib.writings.every((w) => /^https:\/\/lafzon\.in\/mirza-ghalib\/(ghazal|nazm|sher)\/.+$/.test(w.share_url)));
+});
+
+test('Canonical unique share URLs resolve cleanly via GET /api/work?poet&type&title across ghazal, nazm, and sher', async () => {
+  // 1. Verify every work in DB produces a 100% unique canonical share URL
+  const rAll = await invokeHandler(worksRoute, { url: '/api/works?limit=50', ip: '203.0.113.108' });
+  assert.equal(rAll.status, 200);
+  const allItems = rAll.body.data.items;
+  const shareUrls = allItems.map((w) => w.share_url);
+  assert.equal(new Set(shareUrls).size, allItems.length, 'Every work must have a unique canonical share URL');
+  for (const url of shareUrls) {
+    assert.match(url, /^https:\/\/lafzon\.in\/[^/]+\/(ghazal|nazm|sher)\/[^/]+$/);
+  }
+
+  // 2. Resolve Roman Ghazal permalink
+  const rGhazal = await invokeHandler(workRoute, {
+    url: '/api/work?poet=mirza-ghalib&type=ghazal&title=dil-e-naadaan',
+    ip: '203.0.113.108'
+  });
+  assert.equal(rGhazal.status, 200);
+  assertCommonContract(rGhazal, 'GET /api/work (ghazal URL)');
+  assert.equal(rGhazal.body.data.work.author_username, 'mirza_ghalib');
+  assert.equal(rGhazal.body.data.work.form_code, 'ghazal');
+  assert.equal(rGhazal.body.data.work.share_url, 'https://lafzon.in/mirza-ghalib/ghazal/dil-e-naadaan');
+  assert.ok(rGhazal.body.data.work.body.length > 20);
+
+  // 3. Resolve Hindi Nazm permalink
+  const hindiTitle = encodeURIComponent('किताबें-झाँकती-हैं');
+  const rNazm = await invokeHandler(workRoute, {
+    url: `/api/work?poet=gulzar&type=nazm&title=${hindiTitle}`,
+    ip: '203.0.113.108'
+  });
+  assert.equal(rNazm.status, 200);
+  assertCommonContract(rNazm, 'GET /api/work (nazm URL)');
+  assert.equal(rNazm.body.data.work.author_username, 'gulzar');
+  assert.equal(rNazm.body.data.work.form_code, 'nazm');
+  assert.equal(rNazm.body.data.work.share_url, 'https://lafzon.in/gulzar/nazm/किताबें-झाँकती-हैं');
+
+  // 4. Resolve Urdu Sher (shayari) permalink
+  const urduTitle = encodeURIComponent('درد-کا-حد-سے-گزرنا');
+  const rSher = await invokeHandler(workRoute, {
+    url: `/api/work?poet=mirza-ghalib&type=sher&title=${urduTitle}`,
+    ip: '203.0.113.108'
+  });
+  assert.equal(rSher.status, 200);
+  assertCommonContract(rSher, 'GET /api/work (sher URL)');
+  assert.equal(rSher.body.data.work.author_username, 'mirza_ghalib');
+  assert.equal(rSher.body.data.work.form_code, 'shayari');
+  assert.equal(rSher.body.data.work.share_path, '/mirza-ghalib/sher/درد-کا-حد-سے-گزرنا');
+
+  // 5. Wrong type for an existing title must return 404
+  const rWrongType = await invokeHandler(workRoute, {
+    url: '/api/work?poet=mirza-ghalib&type=nazm&title=dil-e-naadaan',
+    ip: '203.0.113.108'
+  });
+  assert.equal(rWrongType.status, 404);
+  assertCommonContract(rWrongType, 'GET /api/work (wrong type 404)');
+  assert.equal(rWrongType.body.error.code, 'NOT_FOUND');
 });
 
 test('Rate limiting triggers 429 RATE_LIMIT_EXCEEDED with Retry-After header', async () => {
