@@ -12,6 +12,7 @@
 
   var DATA = global.LAFZON_DATA;
   if (!DATA) return;
+  var API = global.LAFZON_API || null;
 
   var ALLOWED_FORMS = DATA.ALLOWED_FORMS;
   var FORM_META = DATA.FORM_META;
@@ -786,7 +787,9 @@
           var a = document.createElement('a');
           a.className = 'search-result-item';
           a.setAttribute('role', 'option');
-          a.href = 'diwan.html?post=' + encodeURIComponent(p.id);
+          a.href = (CAN_USE_API && p.share_path)
+            ? encodeURI(p.share_path)
+            : 'diwan.html?post=' + encodeURIComponent(p.id);
 
           var firstLine = (p.body || '').split('\n')[0];
           var main = document.createElement('span');
@@ -832,13 +835,28 @@
         clearTimeout(apiDebounce);
         var mySeq = ++searchSeq;
         apiDebounce = setTimeout(function () {
-          fetchPoetsDossiers({ q: term, limit: term ? 5 : 4 }).then(function (res) {
+          var poetsPromise = fetchPoetsDossiers({ q: term, limit: term ? 5 : 4 });
+          var searchPromise = API
+            ? API.loadLiveSearch({
+                canUseApi: CAN_USE_API,
+                q: term,
+                writerLimit: term ? 5 : 4,
+                workLimit: 5,
+                fallbackWorks: matchedWorks
+              })
+            : Promise.resolve({ works: matchedWorks, source: 'local' });
+
+          Promise.all([poetsPromise, searchPromise]).then(function (results) {
             if (mySeq !== searchSeq) return;
             if (document.activeElement !== globalSearchInput && !globalSearchDropdown.classList.contains('is-open')) {
               return;
             }
-            if (res.source === 'api' && res.poets.length) {
-              paintDropdown(rawTerm, res.poets, matchedWorks);
+            var poetsRes = results[0];
+            var searchRes = results[1];
+            var nextPoets = poetsRes.source === 'api' ? poetsRes.poets : localPoets;
+            var nextWorks = searchRes.source === 'api' ? searchRes.works : matchedWorks;
+            if (poetsRes.source === 'api' || searchRes.source === 'api') {
+              paintDropdown(rawTerm, nextPoets, nextWorks);
             }
           });
         }, 180);
@@ -1181,11 +1199,25 @@
   }
 
   var showcasesRoot = document.getElementById('showcases-root');
+  var showcaseTimers = [];
   if (showcasesRoot && SHOWCASES.length) {
     initHomeShowcases(showcasesRoot, SHOWCASES);
+    if (CAN_USE_API && API) {
+      API.loadLiveShowcases({
+        canUseApi: CAN_USE_API,
+        fallbackShowcases: SHOWCASES,
+        limit: 5
+      }).then(function (res) {
+        if (res && res.source === 'api' && Array.isArray(res.showcases) && res.showcases.length) {
+          initHomeShowcases(showcasesRoot, res.showcases);
+        }
+      });
+    }
   }
 
   function initHomeShowcases(container, shelves) {
+    showcaseTimers.forEach(function (t) { clearInterval(t); });
+    showcaseTimers = [];
     container.innerHTML = '';
     shelves.forEach(function (shelf, shelfIdx) {
       var section = document.createElement('section');
@@ -1460,6 +1492,7 @@
             goTo(current + 1);
           }
         }, 6200 + shelfIdx * 1100);
+        showcaseTimers.push(autoTimer);
       }
     });
   }
@@ -1484,6 +1517,9 @@
     var poetRequestSeq = 0;
     var detailRequestSeq = 0;
     var searchDebounceTimer = null;
+    var feedPagination = { total: posts.length, limit: 20, offset: 0, hasMore: false };
+    var remoteWorksLoaded = 0;
+    var isLoadingMoreWorks = false;
 
     var feedHeaderEl = document.getElementById('feed-header');
     var floralBadgeEl = document.getElementById('search-floral-badge');
@@ -1492,6 +1528,8 @@
     var writerNameEl = document.getElementById('active-writer-name');
     var clearWriterBtn = document.getElementById('clear-writer-filter');
     var poetStageEl = document.getElementById('poet-dossier-stage');
+    var loadMoreWrapEl = document.getElementById('feed-load-more-wrap');
+    var loadMoreBtnEl = document.getElementById('feed-load-more-btn');
 
     var FLORAL_MOODS = {
       all: '✦ Pressed Botanical Archive · All Independent Voices',
@@ -1993,6 +2031,7 @@
       poetStageEl.innerHTML = '';
       poetStageEl.hidden = false;
       feedContainer.hidden = true;
+      if (loadMoreWrapEl) loadMoreWrapEl.hidden = true;
 
       if (selectedDetail) {
         poetStageEl.appendChild(renderWritingDetailView());
@@ -2341,6 +2380,7 @@
           : 'These pages await their first verse. Tap the pen icon below to write.';
         empty.appendChild(msg);
         feedContainer.appendChild(empty);
+        syncLoadMoreButton();
         return;
       }
 
@@ -2353,7 +2393,88 @@
         }
       });
       feedContainer.appendChild(frag);
+      syncLoadMoreButton();
       updateProgress();
+    }
+
+    function syncLoadMoreButton() {
+      if (!loadMoreWrapEl || !loadMoreBtnEl) return;
+      var showingPoetStage = poetStageEl && !poetStageEl.hidden;
+      var shouldShow = !showingPoetStage && !activeWriter && !searchQuery && feedPagination.hasMore;
+      loadMoreWrapEl.hidden = !shouldShow;
+      if (shouldShow) {
+        var remaining = Math.max(0, feedPagination.total - remoteWorksLoaded);
+        loadMoreBtnEl.disabled = isLoadingMoreWorks;
+        loadMoreBtnEl.textContent = isLoadingMoreWorks
+          ? 'Loading folios…'
+          : (remaining > 0 ? 'Load more folios (' + remaining + ' remaining)' : 'Load more folios');
+      }
+    }
+
+    function spotlightTargetPost() {
+      if (!targetPostId) return;
+      var targetCard = feedContainer.querySelector('[data-id="' + targetPostId.replace(/"/g, '') + '"]');
+      if (targetCard) {
+        targetCard.classList.add('is-visible', 'is-highlighted');
+        setTimeout(function () {
+          targetCard.scrollIntoView({ behavior: REDUCED_MOTION ? 'auto' : 'smooth', block: 'center' });
+        }, 180);
+      }
+    }
+
+    function hydrateLiveDiwanWorks() {
+      if (!CAN_USE_API || !API) return;
+      var ownedLocal = posts.filter(function (p) { return p && p.owned; });
+      API.loadLiveWorks({
+        canUseApi: CAN_USE_API,
+        sort: 'most_liked',
+        limit: feedPagination.limit,
+        offset: 0,
+        localOwnedPosts: ownedLocal,
+        fallbackPosts: posts
+      }).then(function (res) {
+        if (!res || res.source !== 'api') return;
+        posts = res.items;
+        remoteWorksLoaded = typeof res.rawCount === 'number' ? res.rawCount : res.items.length;
+        feedPagination = res.pagination || feedPagination;
+        updateFilterCounts();
+        if (!poetStageEl || poetStageEl.hidden) {
+          renderFeed();
+          spotlightTargetPost();
+        }
+      });
+    }
+
+    if (loadMoreBtnEl) {
+      loadMoreBtnEl.addEventListener('click', function () {
+        if (!CAN_USE_API || !API || isLoadingMoreWorks || !feedPagination.hasMore) return;
+        isLoadingMoreWorks = true;
+        syncLoadMoreButton();
+        API.loadLiveWorks({
+          canUseApi: CAN_USE_API,
+          sort: 'most_liked',
+          limit: feedPagination.limit,
+          offset: remoteWorksLoaded,
+          fallbackPosts: []
+        }).then(function (res) {
+          isLoadingMoreWorks = false;
+          if (res && res.source === 'api' && res.items.length) {
+            var seen = {};
+            posts.forEach(function (p) { seen[p.id] = true; });
+            res.items.forEach(function (item) {
+              if (!seen[item.id]) {
+                seen[item.id] = true;
+                posts.push(item);
+              }
+            });
+            remoteWorksLoaded += typeof res.rawCount === 'number' ? res.rawCount : res.items.length;
+            feedPagination = res.pagination || feedPagination;
+          } else {
+            feedPagination.hasMore = false;
+          }
+          renderFeed();
+        });
+      });
     }
 
     feedContainer.addEventListener('click', function (e) {
@@ -2547,14 +2668,7 @@
     });
 
     // If transferred from the top glassmorphic search bar to a specific creation
-    if (targetPostId) {
-      var targetCard = feedContainer.querySelector('[data-id="' + targetPostId.replace(/"/g, '') + '"]');
-      if (targetCard) {
-        targetCard.classList.add('is-visible', 'is-highlighted');
-        setTimeout(function () {
-          targetCard.scrollIntoView({ behavior: REDUCED_MOTION ? 'auto' : 'smooth', block: 'center' });
-        }, 180);
-      }
-    }
+    spotlightTargetPost();
+    hydrateLiveDiwanWorks();
   }
 })(window);

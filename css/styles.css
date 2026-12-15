@@ -4187,6 +4187,49 @@ html, body {
   word-break: break-all;
 }
 
+.feed-load-more-wrap {
+  margin-top: 2.2rem;
+  display: flex;
+  justify-content: center;
+}
+
+.feed-load-more-wrap[hidden] {
+  display: none;
+}
+
+.load-more-btn {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1.08rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent-marigold);
+  background: rgba(59, 16, 22, 0.52);
+  border: 1px solid rgba(217, 138, 60, 0.45);
+  border-radius: var(--radius-sharp);
+  padding: 0.7rem 1.8rem;
+  cursor: pointer;
+  transition: background 300ms, border-color 300ms, box-shadow 300ms, transform 300ms;
+}
+
+:root[data-theme="parchment"] .load-more-btn {
+  background: rgba(239, 230, 213, 0.92);
+  color: var(--accent-crimson);
+  border-color: rgba(184, 41, 36, 0.36);
+}
+
+.load-more-btn:hover:not(:disabled) {
+  background: rgba(217, 138, 60, 0.16);
+  border-color: var(--accent-marigold);
+  box-shadow: var(--glow-halation);
+  transform: translateY(-2px);
+}
+
+.load-more-btn:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+
 @media (max-width: 640px) {
   .poet-dossier-head {
     flex-direction: column;
