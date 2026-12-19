@@ -16,7 +16,13 @@
       moodLabel: 'Hibiscus Blush Parchment',
       flowerName: 'Pressed Hibiscus & Rose',
       placeholder: 'Compose your ghazal — couplets bound by qaafiya and radeef…',
-      titlePlaceholder: 'Title or matla (optional)'
+      titlePlaceholder: 'Title or matla (required)',
+      titleRequired: true,
+      minTitleLen: 2,
+      maxTitleLen: 120,
+      minLines: 4,
+      maxBodyLen: 2500,
+      ruleHint: 'Title required · Min 4 lines (2 couplets) · Max 2,500 chars'
     },
     nazm: {
       label: 'Nazm',
@@ -24,7 +30,13 @@
       moodLabel: 'Lotus Moss Vellum',
       flowerName: 'Jasmine & Lotus Leaf',
       placeholder: 'Unfold your nazm around a single quiet memory or thought…',
-      titlePlaceholder: 'Title of the nazm (optional)'
+      titlePlaceholder: 'Title of the nazm (required)',
+      titleRequired: true,
+      minTitleLen: 2,
+      maxTitleLen: 120,
+      minLines: 4,
+      maxBodyLen: 4000,
+      ruleHint: 'Title required · Min 4 lines · Max 4,000 chars'
     },
     shayari: {
       label: 'Shayari',
@@ -32,7 +44,13 @@
       moodLabel: 'Marigold Cream Paper',
       flowerName: 'Golden Marigold Sprig',
       placeholder: 'Let your shayari rest on the page — in Hindi, Urdu, or Roman…',
-      titlePlaceholder: 'Title or unwaan (optional)'
+      titlePlaceholder: 'Title or unwaan (optional)',
+      titleRequired: false,
+      minTitleLen: 0,
+      maxTitleLen: 120,
+      minLines: 1,
+      maxBodyLen: 600,
+      ruleHint: 'Title optional · Max 600 chars'
     }
   };
 

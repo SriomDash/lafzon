@@ -8,6 +8,7 @@ const {
   validateUsername,
   validatePenName,
   validateBio,
+  countNonEmptyLines,
   detectScriptCode,
   validateNewWorkPayload,
   matchesImageMagicBytes,
@@ -67,32 +68,52 @@ test('parseAndValidateAvatarDataUrl verifies MIME, base64 structure, and real ma
   assert.throws(() => parseAndValidateAvatarDataUrl(''), ValidationError);
 });
 
-test('detectScriptCode and validateNewWorkPayload normalize forms, scripts, and lengths', () => {
+test('detectScriptCode, countNonEmptyLines, and validateNewWorkPayload enforce per-form limits and mandatory titles', () => {
   assert.equal(detectScriptCode('कुछ तो है जिसकी पर्दादारी है'), 'hi');
   assert.equal(detectScriptCode('دلِ ناداں تجھے ہوا کیا ہے'), 'ur');
   assert.equal(detectScriptCode('Dil-e-naadaan tujhe hua kya hai'), 'ro');
+  assert.equal(countNonEmptyLines('Line 1\n\nLine 2\r\n   \nLine 3\nLine 4'), 4);
 
-  const work = validateNewWorkPayload({
+  // Shayari: title optional, min 1 line, max 600 chars
+  const shayari = validateNewWorkPayload({
     form: 'sher',
-    title: '  Raat ki Baat  ',
     body: 'Chand khamosh tha\r\nMain jaagta raha  '
   });
-  assert.deepEqual(work, {
+  assert.deepEqual(shayari, {
     form_code: 'shayari',
     script_code: 'ro',
-    title: 'Raat ki Baat',
+    title: null,
     body: 'Chand khamosh tha\nMain jaagta raha'
   });
+  assert.throws(() => validateNewWorkPayload({ form_code: 'shayari', body: 's'.repeat(601) }), ValidationError);
 
-  const hiWork = validateNewWorkPayload({
-    form_code: 'nazm',
-    body: 'ख़ामोश रात की बात'
+  // Ghazal: title mandatory (>= 2 chars), min 4 non-empty lines, max 2500 chars
+  const ghazalBody = 'Line one\nLine two\n\nLine three\nLine four';
+  const ghazal = validateNewWorkPayload({
+    form_code: 'ghazal',
+    title: '  Dil-e-Naadaan  ',
+    body: ghazalBody
   });
-  assert.equal(hiWork.script_code, 'hi');
-  assert.equal(hiWork.title, null);
+  assert.equal(ghazal.title, 'Dil-e-Naadaan');
+  assert.equal(ghazal.form_code, 'ghazal');
+  assert.throws(() => validateNewWorkPayload({ form_code: 'ghazal', body: ghazalBody }), ValidationError);
+  assert.throws(() => validateNewWorkPayload({ form_code: 'ghazal', title: 'A', body: ghazalBody }), ValidationError);
+  assert.throws(() => validateNewWorkPayload({ form_code: 'ghazal', title: 'Valid Title', body: 'Line 1\nLine 2' }), ValidationError);
+  assert.throws(() => validateNewWorkPayload({ form_code: 'ghazal', title: 'Valid Title', body: 'a\nb\nc\n' + 'd'.repeat(2500) }), ValidationError);
 
-  assert.throws(() => validateNewWorkPayload({ form_code: 'novel', body: 'hi' }), ValidationError);
-  assert.throws(() => validateNewWorkPayload({ form_code: 'ghazal', body: '   ' }), ValidationError);
-  assert.throws(() => validateNewWorkPayload({ form_code: 'ghazal', title: 't'.repeat(161), body: 'line' }), ValidationError);
-  assert.throws(() => validateNewWorkPayload({ form_code: 'ghazal', body: 'b'.repeat(12001) }), ValidationError);
+  // Nazm: title mandatory (>= 2 chars), min 4 non-empty lines, max 4000 chars
+  const hiNazm = validateNewWorkPayload({
+    form_code: 'nazm',
+    title: 'ख़ामोश रात',
+    body: 'पंक्ति एक\nपंक्ति दो\nपंक्ति तीन\nपंक्ति चार'
+  });
+  assert.equal(hiNazm.script_code, 'hi');
+  assert.equal(hiNazm.title, 'ख़ामोश रात');
+  assert.throws(() => validateNewWorkPayload({ form_code: 'nazm', body: 'पंक्ति एक\nपंक्ति दो\nपंक्ति तीन\nपंक्ति चार' }), ValidationError);
+  assert.throws(() => validateNewWorkPayload({ form_code: 'nazm', title: 'Valid Nazm', body: 'One\nTwo\nThree' }), ValidationError);
+  assert.throws(() => validateNewWorkPayload({ form_code: 'nazm', title: 'Valid Nazm', body: 'a\nb\nc\n' + 'd'.repeat(4000) }), ValidationError);
+
+  assert.throws(() => validateNewWorkPayload({ form_code: 'novel', title: 'T', body: 'hi' }), ValidationError);
+  assert.throws(() => validateNewWorkPayload({ form_code: 'shayari', body: '   ' }), ValidationError);
+  assert.throws(() => validateNewWorkPayload({ form_code: 'ghazal', title: 't'.repeat(121), body: ghazalBody }), ValidationError);
 });

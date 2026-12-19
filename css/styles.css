@@ -2671,6 +2671,66 @@ body::after {
   padding-left: 4.8rem;
 }
 
+.title-field-row {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.title-field-row .title-input {
+  flex: 1;
+  min-width: 0;
+}
+
+.title-req-badge {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 0.14rem 0.45rem;
+  border-radius: 2px;
+  border: 1px solid rgba(59, 16, 22, 0.24);
+  color: rgba(59, 16, 22, 0.68);
+  background: rgba(255, 250, 240, 0.55);
+  flex-shrink: 0;
+}
+
+.title-req-badge.is-required {
+  color: #8C1B17;
+  border-color: rgba(184, 41, 36, 0.45);
+  background: rgba(184, 41, 36, 0.1);
+}
+
+.composer-meta-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 0.35rem;
+  font-size: 0.78rem;
+  color: rgba(59, 16, 22, 0.72);
+  font-style: italic;
+}
+
+.composer-counter {
+  font-style: normal;
+  font-family: "Lora", Georgia, serif;
+  font-size: 0.74rem;
+  color: rgba(59, 16, 22, 0.78);
+}
+
+.composer-counter.is-near-limit {
+  color: #9E5814;
+  font-weight: 600;
+}
+
+.composer-counter.is-over-limit {
+  color: var(--accent-crimson);
+  font-weight: 700;
+}
+
 /* Bottom-Left Aesthetic Botanical Flowers (Changes for Each Selection!) */
 .letterbox-floral-corner {
   position: absolute;

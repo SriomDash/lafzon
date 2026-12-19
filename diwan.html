@@ -459,25 +459,33 @@
           </div>
 
           <div class="composer-fields">
-            <label class="sr-only" for="poem-title">Title (optional)</label>
-            <input
-              class="title-input"
-              id="poem-title"
-              type="text"
-              maxlength="120"
-              placeholder="Title or unwaan (optional)"
-              autocomplete="off"
-            >
+            <div class="title-field-row">
+              <label class="sr-only" for="poem-title">Title</label>
+              <input
+                class="title-input"
+                id="poem-title"
+                type="text"
+                maxlength="120"
+                placeholder="Title or unwaan (optional)"
+                autocomplete="off"
+              >
+              <span class="title-req-badge" id="title-req-badge">Optional</span>
+            </div>
 
             <label class="sr-only" for="poem-body">Write your verse</label>
             <textarea
               class="poem-input script-ro"
               id="poem-body"
               rows="4"
-              maxlength="4000"
+              maxlength="600"
               placeholder="Let your shayari rest on the page — in Hindi, Urdu, or Roman…"
               required
             ></textarea>
+
+            <div class="composer-meta-bar" id="composer-meta-bar">
+              <span class="composer-rule-hint" id="composer-rule-hint">Title optional · Max 600 chars</span>
+              <span class="composer-counter" id="composer-counter" aria-live="polite">0 / 600 chars · 0 lines</span>
+            </div>
           </div>
 
           <p class="composer-error" id="composer-error" role="alert"></p>

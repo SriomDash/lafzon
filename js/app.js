@@ -1228,7 +1228,10 @@
   var closeLetterboxBtn = document.getElementById('close-letterbox');
   var formEl = document.getElementById('post-form');
   var titleEl = document.getElementById('poem-title');
+  var titleReqBadge = document.getElementById('title-req-badge');
   var bodyEl = document.getElementById('poem-body');
+  var composerRuleHint = document.getElementById('composer-rule-hint');
+  var composerCounter = document.getElementById('composer-counter');
   var authorEl = document.getElementById('poem-author');
   var submitBtn = document.getElementById('submit-post');
   var errorEl = document.getElementById('composer-error');
@@ -1239,6 +1242,26 @@
     var savedAuthor = localStorage.getItem(STORAGE.author);
     if (savedAuthor && authorEl) authorEl.value = savedAuthor;
   } catch (e) {}
+
+  function countNonEmptyLines(text) {
+    return String(text || '')
+      .replace(/\r\n/g, '\n')
+      .split('\n')
+      .filter(function (line) { return line.trim().length > 0; })
+      .length;
+  }
+
+  function syncComposerMeta() {
+    if (!composerCounter) return;
+    var meta = FORM_META[selectedForm];
+    var maxLen = (meta && meta.maxBodyLen) || 600;
+    var raw = bodyEl ? bodyEl.value : '';
+    var charCount = raw.length;
+    var lineCount = countNonEmptyLines(raw);
+    composerCounter.textContent = charCount + ' / ' + maxLen + ' chars · ' + lineCount + (lineCount === 1 ? ' line' : ' lines');
+    composerCounter.classList.toggle('is-over-limit', charCount > maxLen);
+    composerCounter.classList.toggle('is-near-limit', charCount <= maxLen && charCount >= Math.floor(maxLen * 0.9));
+  }
 
   function setLetterboxForm(form) {
     if (ALLOWED_FORMS.indexOf(form) === -1) return;
@@ -1253,10 +1276,26 @@
     document.querySelectorAll('.form-tab').forEach(function (btn) {
       btn.setAttribute('aria-pressed', btn.dataset.form === form ? 'true' : 'false');
     });
-    if (titleEl) titleEl.placeholder = meta.titlePlaceholder;
-    if (bodyEl) bodyEl.placeholder = meta.placeholder;
+    if (titleEl) {
+      titleEl.placeholder = meta.titlePlaceholder;
+      titleEl.required = Boolean(meta.titleRequired);
+      titleEl.setAttribute('aria-required', meta.titleRequired ? 'true' : 'false');
+      titleEl.maxLength = meta.maxTitleLen || 120;
+    }
+    if (titleReqBadge) {
+      titleReqBadge.textContent = meta.titleRequired ? 'Required' : 'Optional';
+      titleReqBadge.classList.toggle('is-required', Boolean(meta.titleRequired));
+    }
+    if (bodyEl) {
+      bodyEl.placeholder = meta.placeholder;
+      bodyEl.maxLength = meta.maxBodyLen || 600;
+    }
+    if (composerRuleHint) {
+      composerRuleHint.textContent = meta.ruleHint || '';
+    }
     if (submitBtn) submitBtn.textContent = 'Post ' + meta.label;
     if (errorEl) errorEl.textContent = '';
+    syncComposerMeta();
   }
 
   function openLetterbox(initialForm) {
@@ -1310,6 +1349,7 @@
     bodyEl.addEventListener('input', function () {
       if (errorEl) errorEl.textContent = '';
       syncComposerScripts();
+      syncComposerMeta();
     });
     bodyEl.addEventListener('keydown', function (e) {
       if ((e.metaKey || e.ctrlKey) && e.key === 'Enter' && formEl) {
@@ -1321,6 +1361,7 @@
 
   if (titleEl) {
     titleEl.addEventListener('input', function () {
+      if (errorEl) errorEl.textContent = '';
       applyScriptClass(titleEl, titleEl.value);
     });
   }
@@ -1330,6 +1371,22 @@
       e.preventDefault();
       if (ALLOWED_FORMS.indexOf(selectedForm) === -1) return;
 
+      var meta = FORM_META[selectedForm];
+      var rawTitle = titleEl ? titleEl.value.trim() : '';
+      var minTitleLen = meta.minTitleLen || 2;
+      var maxTitleLen = meta.maxTitleLen || 120;
+
+      if (meta.titleRequired && rawTitle.length < minTitleLen) {
+        errorEl.textContent = 'Please add a title for your ' + meta.label + ' (at least ' + minTitleLen + ' characters).';
+        if (titleEl) titleEl.focus();
+        return;
+      }
+      if (rawTitle.length > maxTitleLen) {
+        errorEl.textContent = 'Title cannot exceed ' + maxTitleLen + ' characters.';
+        if (titleEl) titleEl.focus();
+        return;
+      }
+
       var rawBody = bodyEl.value.replace(/\r\n/g, '\n').trim();
       if (!rawBody) {
         errorEl.textContent = 'Please let a few lines rest on the page before posting.';
@@ -1337,7 +1394,22 @@
         return;
       }
 
-      var rawTitle = titleEl.value.trim();
+      var minLines = meta.minLines || 1;
+      if (countNonEmptyLines(rawBody) < minLines) {
+        errorEl.textContent = selectedForm === 'ghazal'
+          ? 'A Ghazal needs at least 4 lines (2 couplets).'
+          : 'A ' + meta.label + ' needs at least ' + minLines + ' lines.';
+        bodyEl.focus();
+        return;
+      }
+
+      var maxBodyLen = meta.maxBodyLen || 600;
+      if (rawBody.length > maxBodyLen) {
+        errorEl.textContent = meta.label + ' cannot exceed ' + maxBodyLen + ' characters.';
+        bodyEl.focus();
+        return;
+      }
+
       var rawAuthor = authorEl.value.trim();
       if (rawAuthor) {
         try { localStorage.setItem(STORAGE.author, rawAuthor); } catch (err) {}
@@ -1380,7 +1452,12 @@
         })
           .then(function (resp) { return resp.json(); })
           .then(function (payload) {
-            if (!payload || !payload.ok || !payload.data || !payload.data.work) return;
+            if (!payload || !payload.ok || !payload.data || !payload.data.work) {
+              if (payload && payload.error && payload.error.message) {
+                showToast(payload.error.message);
+              }
+              return;
+            }
             var saved = payload.data.work;
             newPost.id = saved.id;
             newPost.author = saved.author_name || newPost.author;
@@ -1399,6 +1476,7 @@
       errorEl.textContent = '';
       applyScriptClass(titleEl, '');
       syncComposerScripts();
+      syncComposerMeta();
       closeLetterbox();
 
       if (typeof onPostCreatedCallback === 'function') {

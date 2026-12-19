@@ -171,6 +171,8 @@ test('publishWork and deletePublishedWork validate input, persist works, and att
 
   await assert.rejects(() => service.publishWork('', { form_code: 'shayari', body: 'hi' }), UnauthorizedError);
   await assert.rejects(() => service.publishWork('u-1', { form_code: 'shayari', body: '' }), ValidationError);
+  await assert.rejects(() => service.publishWork('u-1', { form_code: 'ghazal', body: 'a\nb\nc\nd' }), ValidationError);
+  await assert.rejects(() => service.publishWork('u-1', { form_code: 'nazm', body: 'a\nb\nc\nd' }), ValidationError);
 
   const pub = await service.publishWork('u-1', {
     form_code: 'shayari',
@@ -180,6 +182,12 @@ test('publishWork and deletePublishedWork validate input, persist works, and att
   assert.equal(createdInput.authorId, 'u-1');
   assert.equal(pub.work.id, validId);
   assert.equal(pub.work.share_path, '/sriomdash04-0113/sher/chandni');
+
+  const untitledShayari = await service.publishWork('u-1', {
+    form_code: 'shayari',
+    body: 'Bas do lafz kaafi hain'
+  });
+  assert.equal(untitledShayari.work.title, null);
 
   await assert.rejects(() => service.deletePublishedWork('', validId), UnauthorizedError);
   await assert.rejects(() => service.deletePublishedWork('u-1', 'not-a-uuid'), ValidationError);
