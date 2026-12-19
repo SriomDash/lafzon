@@ -10,6 +10,11 @@ const searchRoute = require('../../api/search');
 const writersRoute = require('../../api/writers');
 const showcasesRoute = require('../../api/showcases');
 const poetsRoute = require('../../api/poets');
+const authConfigRoute = require('../../api/auth/config');
+const authSessionRoute = require('../../api/auth/session');
+const authMeRoute = require('../../api/auth/me');
+const authProfileRoute = require('../../api/auth/profile');
+const authLogoutRoute = require('../../api/auth/logout');
 
 /**
  * Independent validation & contract unit tests across all GET API routes.
@@ -82,4 +87,36 @@ test('GET /api/poets rejects invalid form, oversized query, bad limit, and non-G
 
   const rMethod = await invokeHandler(poetsRoute, { method: 'POST', url: '/api/poets?q=ghalib', ip: '192.0.2.75' });
   assert.equal(rMethod.status, 405);
+});
+
+test('Auth API routes enforce HTTP methods, JWT authentication (401), and validation (400)', async () => {
+  const rCfgMethod = await invokeHandler(authConfigRoute, { method: 'POST', url: '/api/auth/config', ip: '192.0.2.76' });
+  assert.equal(rCfgMethod.status, 405);
+
+  const rSessMethod = await invokeHandler(authSessionRoute, { method: 'GET', url: '/api/auth/session', ip: '192.0.2.76' });
+  assert.equal(rSessMethod.status, 405);
+
+  const rSessEmpty = await invokeHandler(authSessionRoute, { method: 'POST', url: '/api/auth/session', body: {}, ip: '192.0.2.76' });
+  assert.equal(rSessEmpty.status, 400);
+  assert.equal(rSessEmpty.body.error.code, 'VALIDATION_ERROR');
+
+  const rMeNoAuth = await invokeHandler(authMeRoute, { method: 'GET', url: '/api/auth/me', ip: '192.0.2.76' });
+  assert.equal(rMeNoAuth.status, 401);
+  assert.equal(rMeNoAuth.body.error.code, 'UNAUTHORIZED');
+
+  const rProfNoAuth = await invokeHandler(authProfileRoute, {
+    method: 'PATCH',
+    url: '/api/auth/profile',
+    body: { pen_name: 'Test' },
+    ip: '192.0.2.76'
+  });
+  assert.equal(rProfNoAuth.status, 401);
+
+  const rProfMethod = await invokeHandler(authProfileRoute, { method: 'GET', url: '/api/auth/profile', ip: '192.0.2.76' });
+  assert.equal(rProfMethod.status, 405);
+
+  const rLogout = await invokeHandler(authLogoutRoute, { method: 'POST', url: '/api/auth/logout', ip: '192.0.2.76' });
+  assert.equal(rLogout.status, 200);
+  assert.equal(rLogout.body.data.signedOut, true);
+  assert.ok(String(rLogout.headers['set-cookie'] || '').includes('Max-Age=0'));
 });

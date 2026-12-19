@@ -4,6 +4,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 
 const { getEnvConfig } = require('../../lib/env');
+const { signSessionJwt, SESSION_COOKIE_NAME } = require('../../lib/jwt');
 const { invokeHandler } = require('../helpers/httpMock');
 const apiClient = require('../../js/apiClient');
 
@@ -14,6 +15,10 @@ const workRoute = require('../../api/work');
 const searchRoute = require('../../api/search');
 const writersRoute = require('../../api/writers');
 const poetsRoute = require('../../api/poets');
+const authConfigRoute = require('../../api/auth/config');
+const authMeRoute = require('../../api/auth/me');
+const authProfileRoute = require('../../api/auth/profile');
+const authLogoutRoute = require('../../api/auth/logout');
 
 const MAX_LATENCY_MS = Number.parseInt(process.env.LAFZON_MAX_LATENCY_MS || '15000', 10);
 const COLD_START_LATENCY_MS = Math.max(MAX_LATENCY_MS, 25000);
@@ -315,6 +320,80 @@ test('Phase 1 Frontend Hydration: js/apiClient hydrates live showcases, works, a
   assert.ok(searchRes.writers.some((w) => w.username === 'gulzar'));
   assert.ok(searchRes.works.length >= 2);
   assert.ok(searchRes.works.every((w) => w.share_path && w.share_url));
+});
+
+test('Phase 2 Auth (Google OAuth + JWT): config, JWT-protected /api/auth/me, cookie auth, and logout work live', async () => {
+  // 1. Public OAuth config never leaks secretKey
+  const rCfg = await invokeHandler(authConfigRoute, { url: '/api/auth/config', ip: '203.0.113.115' });
+  assert.equal(rCfg.status, 200);
+  assertCommonContract(rCfg, 'GET /api/auth/config');
+  assert.ok(rCfg.body.data.supabaseUrl.startsWith('https://'));
+  assert.ok(rCfg.body.data.publishableKey);
+  assert.deepEqual(rCfg.body.data.providers, ['google']);
+
+  // 2. Unauthenticated & invalid JWT are rejected with 401
+  const rNoAuth = await invokeHandler(authMeRoute, { url: '/api/auth/me', ip: '203.0.113.115' });
+  assert.equal(rNoAuth.status, 401);
+  assertCommonContract(rNoAuth, 'GET /api/auth/me (401)');
+
+  const rBadJwt = await invokeHandler(authMeRoute, {
+    url: '/api/auth/me',
+    headers: { authorization: 'Bearer invalid.jwt.token' },
+    ip: '203.0.113.115'
+  });
+  assert.equal(rBadJwt.status, 401);
+
+  // 3. Look up a real profile ID from live Supabase and verify signed Lafzon HS256 JWT via Bearer + Cookie
+  const rPoet = await invokeHandler(poetsRoute, { url: '/api/poets?username=mirza_ghalib', ip: '203.0.113.115' });
+  assert.equal(rPoet.status, 200);
+  const ghalibProfile = rPoet.body.data.poet;
+
+  const signed = signSessionJwt({
+    sub: ghalibProfile.id,
+    email: 'ghalib@lafzon.in',
+    username: ghalibProfile.username,
+    pen_name: ghalibProfile.pen_name,
+    provider: 'google'
+  }, { expiresInSeconds: 300 });
+
+  const rMeBearer = await invokeHandler(authMeRoute, {
+    url: '/api/auth/me',
+    headers: { authorization: `Bearer ${signed.token}` },
+    ip: '203.0.113.115'
+  });
+  assert.equal(rMeBearer.status, 200);
+  assertCommonContract(rMeBearer, 'GET /api/auth/me (Bearer JWT)');
+  assert.equal(rMeBearer.body.data.profile.username, 'mirza_ghalib');
+  assert.ok(rMeBearer.body.data.stats.worksCount >= 2);
+
+  const rMeCookie = await invokeHandler(authMeRoute, {
+    url: '/api/auth/me',
+    headers: { cookie: `${SESSION_COOKIE_NAME}=${encodeURIComponent(signed.token)}` },
+    ip: '203.0.113.115'
+  });
+  assert.equal(rMeCookie.status, 200);
+  assert.equal(rMeCookie.body.data.profile.id, ghalibProfile.id);
+
+  // 4. PATCH /api/auth/profile enforces JWT validation (400 on invalid pen_name, without mutating seeded data)
+  const rBadProfile = await invokeHandler(authProfileRoute, {
+    method: 'PATCH',
+    url: '/api/auth/profile',
+    headers: { authorization: `Bearer ${signed.token}` },
+    body: { pen_name: 'X' },
+    ip: '203.0.113.115'
+  });
+  assert.equal(rBadProfile.status, 400);
+  assert.equal(rBadProfile.body.error.code, 'VALIDATION_ERROR');
+
+  // 5. Logout expires HttpOnly cookie
+  const rLogout = await invokeHandler(authLogoutRoute, {
+    method: 'POST',
+    url: '/api/auth/logout',
+    ip: '203.0.113.115'
+  });
+  assert.equal(rLogout.status, 200);
+  assert.equal(rLogout.body.data.signedOut, true);
+  assert.ok(String(rLogout.headers['set-cookie'] || '').includes('Max-Age=0'));
 });
 
 test('Rate limiting triggers 429 RATE_LIMIT_EXCEEDED with Retry-After header', async () => {

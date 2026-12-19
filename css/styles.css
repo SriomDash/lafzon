@@ -4230,6 +4230,184 @@ html, body {
   cursor: wait;
 }
 
+/* --------------------------------------------------------------------------
+   24. Google OAuth Sign-In & Synced Writer Profile Drawer Controls
+   -------------------------------------------------------------------------- */
+.profile-icon-btn.is-authenticated {
+  border-color: var(--accent-marigold);
+  box-shadow: 0 0 18px rgba(217, 138, 60, 0.34);
+}
+
+.profile-avatar {
+  overflow: hidden;
+}
+
+.profile-avatar-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.profile-auth-box {
+  margin-top: 1.15rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.profile-auth-box[hidden],
+.profile-signed-in-panel[hidden],
+.profile-edit-form[hidden],
+.profile-signout-btn[hidden] {
+  display: none;
+}
+
+.google-signin-btn {
+  width: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.72rem;
+  padding: 0.72rem 1rem;
+  border-radius: var(--radius-sharp);
+  border: 1px solid rgba(217, 138, 60, 0.48);
+  background: var(--paper-parchment);
+  color: var(--ink-dark);
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1.08rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  cursor: pointer;
+  transition: transform 280ms var(--ease-editorial), box-shadow 300ms, background 280ms;
+}
+
+.google-signin-btn:hover:not(:disabled) {
+  background: #F8F1E3;
+  box-shadow: var(--glow-halation);
+  transform: translateY(-1px);
+}
+
+.google-signin-btn:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.google-g-icon {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+
+.profile-auth-hint {
+  font-size: 0.82rem;
+  font-style: italic;
+  color: var(--text-sepia);
+  line-height: 1.45;
+  text-align: center;
+}
+
+.profile-signed-in-panel {
+  margin-top: 1rem;
+  padding: 0.85rem 0.95rem;
+  border: 1px solid rgba(217, 138, 60, 0.24);
+  background: rgba(15, 12, 10, 0.34);
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+:root[data-theme="parchment"] .profile-signed-in-panel {
+  background: rgba(255, 250, 240, 0.78);
+}
+
+.profile-bio-preview {
+  font-size: 0.88rem;
+  line-height: 1.55;
+  color: var(--text-sepia);
+  font-style: italic;
+}
+
+.profile-edit-toggle {
+  align-self: flex-start;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--accent-marigold);
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid rgba(217, 138, 60, 0.45);
+  padding: 0.1rem 0;
+  cursor: pointer;
+}
+
+.profile-edit-form {
+  margin-top: 0.4rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.profile-field-label {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 0.84rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--accent-marigold);
+}
+
+.profile-field-input,
+.profile-field-textarea {
+  width: 100%;
+  padding: 0.52rem 0.68rem;
+  border-radius: var(--radius-sharp);
+  border: 1px solid rgba(217, 138, 60, 0.32);
+  background: rgba(15, 12, 10, 0.5);
+  color: var(--text-ivory);
+  font-family: "Lora", Georgia, serif;
+  font-size: 0.9rem;
+}
+
+:root[data-theme="parchment"] .profile-field-input,
+:root[data-theme="parchment"] .profile-field-textarea {
+  background: #FFFDF8;
+  color: var(--ink-dark);
+}
+
+.profile-edit-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  margin-top: 0.2rem;
+}
+
+.profile-save-btn {
+  padding: 0.45rem 1rem;
+  font-size: 0.94rem;
+}
+
+.profile-cancel-btn,
+.profile-signout-btn {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 0.96rem;
+  font-weight: 600;
+  color: var(--text-sepia);
+  background: transparent;
+  border: 1px solid rgba(217, 138, 60, 0.26);
+  border-radius: var(--radius-sharp);
+  padding: 0.42rem 0.9rem;
+  cursor: pointer;
+  transition: color 240ms, border-color 240ms, background 240ms;
+}
+
+.profile-cancel-btn:hover,
+.profile-signout-btn:hover {
+  color: var(--text-ivory);
+  border-color: var(--accent-marigold);
+  background: rgba(217, 138, 60, 0.12);
+}
+
 @media (max-width: 640px) {
   .poet-dossier-head {
     flex-direction: column;

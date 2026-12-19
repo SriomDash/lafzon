@@ -11,6 +11,7 @@ function invokeHandler(handler, options = {}) {
     method = 'GET',
     url = '/',
     query = undefined,
+    body = undefined,
     ip = '127.0.0.1',
     headers: extraHeaders = {}
   } = options;
@@ -32,6 +33,9 @@ function invokeHandler(handler, options = {}) {
 
     if (query !== undefined) {
       req.query = query;
+    }
+    if (body !== undefined) {
+      req.body = body;
     }
 
     function finish(statusCode, body) {

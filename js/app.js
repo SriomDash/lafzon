@@ -13,6 +13,7 @@
   var DATA = global.LAFZON_DATA;
   if (!DATA) return;
   var API = global.LAFZON_API || null;
+  var AUTH = global.LAFZON_AUTH || null;
 
   var ALLOWED_FORMS = DATA.ALLOWED_FORMS;
   var FORM_META = DATA.FORM_META;
@@ -627,7 +628,7 @@
   }
 
   // ------------------------------------------------------------------------
-  // 5b. Hidden Top-Left Personal Profile Drawer
+  // 5b. Hidden Top-Left Personal Profile Drawer (Google OAuth + JWT Sync)
   // ------------------------------------------------------------------------
   var profileOpenBtn = document.getElementById('open-profile-drawer');
   var profileCloseBtn = document.getElementById('close-profile-drawer');
@@ -635,25 +636,206 @@
   var profileBackdrop = document.getElementById('profile-drawer-backdrop');
   var profileAvatarEl = document.getElementById('profile-avatar');
   var profileNameEl = document.getElementById('profile-name');
+  var profileRoleEl = document.getElementById('profile-role');
   var profilePostsCountEl = document.getElementById('profile-posts-count');
   var profileWahCountEl = document.getElementById('profile-wah-count');
   var profileWorksLink = document.getElementById('profile-works-link');
   var profileWriteBtn = document.getElementById('profile-write-btn');
+  var profileAuthBox = document.getElementById('profile-auth-box');
+  var googleSigninBtn = document.getElementById('google-signin-btn');
+  var profileSignedInPanel = document.getElementById('profile-signed-in-panel');
+  var profileBioPreviewEl = document.getElementById('profile-bio-preview');
+  var profileEditToggleBtn = document.getElementById('profile-edit-toggle');
+  var profileEditForm = document.getElementById('profile-edit-form');
+  var profileEditPenInput = document.getElementById('profile-edit-pen');
+  var profileEditBioInput = document.getElementById('profile-edit-bio');
+  var profileEditCancelBtn = document.getElementById('profile-edit-cancel');
+  var profileSaveBtn = document.getElementById('profile-save-btn');
+  var authSignoutBtn = document.getElementById('auth-signout-btn');
+  var activeAuthSession = AUTH ? AUTH.getStoredSession() : null;
+
+  function renderProfileAvatar(name, avatarUrl) {
+    if (!profileAvatarEl) return;
+    profileAvatarEl.innerHTML = '';
+    if (avatarUrl) {
+      var img = document.createElement('img');
+      img.className = 'profile-avatar-img';
+      img.src = avatarUrl;
+      img.alt = name || 'Writer avatar';
+      img.referrerPolicy = 'no-referrer';
+      img.addEventListener('error', function () {
+        profileAvatarEl.textContent = (name || 'L').charAt(0).toUpperCase();
+      });
+      profileAvatarEl.appendChild(img);
+    } else {
+      profileAvatarEl.textContent = (name || 'L').charAt(0).toUpperCase();
+    }
+  }
 
   function syncProfileDrawer() {
     var savedPen = '';
     try { savedPen = (localStorage.getItem(STORAGE.author) || '').trim(); } catch (e) {}
-    var displayName = savedPen || 'Guest Writer';
+
+    var signedProfile = activeAuthSession && activeAuthSession.profile ? activeAuthSession.profile : null;
+    var signedStats = activeAuthSession && activeAuthSession.stats ? activeAuthSession.stats : null;
+    var isSignedIn = Boolean(signedProfile);
+
+    var displayName = signedProfile ? signedProfile.pen_name : (savedPen || 'Guest Writer');
     if (profileNameEl) profileNameEl.textContent = displayName;
-    if (profileAvatarEl) profileAvatarEl.textContent = displayName.charAt(0).toUpperCase();
-    var ownCount = posts.filter(function (p) { return p.owned; }).length;
+    if (profileRoleEl) {
+      profileRoleEl.textContent = signedProfile && signedProfile.username
+        ? '@' + signedProfile.username + ' · Google Verified'
+        : 'Independent Voice · lafzon';
+    }
+    renderProfileAvatar(displayName, signedProfile ? signedProfile.avatar_url : null);
+
+    var ownCount = signedStats && typeof signedStats.worksCount === 'number'
+      ? signedStats.worksCount
+      : posts.filter(function (p) { return p.owned; }).length;
+    var wahCount = signedStats && typeof signedStats.wahsGivenCount === 'number'
+      ? Math.max(signedStats.wahsGivenCount, wahIds.length)
+      : wahIds.length;
+
     if (profilePostsCountEl) profilePostsCountEl.textContent = String(ownCount);
-    if (profileWahCountEl) profileWahCountEl.textContent = String(wahIds.length);
+    if (profileWahCountEl) profileWahCountEl.textContent = String(wahCount);
+
+    if (profileAuthBox) profileAuthBox.hidden = isSignedIn;
+    if (profileSignedInPanel) profileSignedInPanel.hidden = !isSignedIn;
+    if (authSignoutBtn) authSignoutBtn.hidden = !isSignedIn;
+    if (profileOpenBtn) profileOpenBtn.classList.toggle('is-authenticated', isSignedIn);
+
+    if (isSignedIn) {
+      if (profileBioPreviewEl) {
+        profileBioPreviewEl.textContent = signedProfile.bio || 'No bio added yet — share a quiet line about your writing.';
+      }
+      if (profileEditPenInput && document.activeElement !== profileEditPenInput) {
+        profileEditPenInput.value = signedProfile.pen_name || '';
+      }
+      if (profileEditBioInput && document.activeElement !== profileEditBioInput) {
+        profileEditBioInput.value = signedProfile.bio || '';
+      }
+      if (authorEl && !authorEl.value.trim()) {
+        authorEl.value = signedProfile.pen_name || '';
+      }
+      if (signedProfile.pen_name) {
+        try { localStorage.setItem(STORAGE.author, signedProfile.pen_name); } catch (e) {}
+      }
+    }
+
     if (profileWorksLink) {
-      profileWorksLink.href = savedPen
-        ? 'diwan.html?writer=' + encodeURIComponent(savedPen)
+      var writerTarget = (signedProfile && signedProfile.username) || savedPen;
+      profileWorksLink.href = writerTarget
+        ? 'diwan.html?writer=' + encodeURIComponent(writerTarget)
         : 'diwan.html';
     }
+  }
+
+  function initGoogleOAuthFlow() {
+    if (!AUTH || !CAN_USE_API) return;
+
+    // 1. Handle incoming Google OAuth redirect (?code=... or #access_token=...)
+    AUTH.completeOAuthCallback({
+      search: window.location.search,
+      hash: window.location.hash
+    }).then(function (callbackRes) {
+      if (callbackRes && callbackRes.handled) {
+        // Strip OAuth code/hash tokens from the browser address bar immediately
+        if (window.history && typeof window.history.replaceState === 'function') {
+          try {
+            var cleanUrl = new URL(window.location.href);
+            cleanUrl.searchParams.delete('code');
+            cleanUrl.searchParams.delete('error');
+            cleanUrl.searchParams.delete('error_description');
+            cleanUrl.hash = '';
+            window.history.replaceState({}, '', cleanUrl.pathname + cleanUrl.search);
+          } catch (e) {}
+        }
+
+        if (callbackRes.session) {
+          activeAuthSession = callbackRes.session;
+          syncProfileDrawer();
+          showToast('Welcome, ' + (callbackRes.session.profile.pen_name || 'Writer') + ' ✦');
+          return AUTH.fetchCurrentSession();
+        } else if (callbackRes.error) {
+          showToast(callbackRes.error);
+        }
+      }
+      return AUTH.fetchCurrentSession();
+    }).then(function (meRes) {
+      if (meRes && meRes.authenticated && meRes.session) {
+        activeAuthSession = meRes.session;
+      } else if (meRes && !meRes.authenticated) {
+        activeAuthSession = null;
+      }
+      syncProfileDrawer();
+    });
+  }
+
+  if (googleSigninBtn && AUTH) {
+    googleSigninBtn.addEventListener('click', function () {
+      if (!CAN_USE_API) {
+        showToast('Open lafzon over HTTPS to sign in with Google');
+        return;
+      }
+      googleSigninBtn.disabled = true;
+      AUTH.startGoogleSignIn({}).catch(function (err) {
+        googleSigninBtn.disabled = false;
+        showToast((err && err.message) || 'Could not start Google sign-in');
+      });
+    });
+  }
+
+  if (profileEditToggleBtn && profileEditForm) {
+    profileEditToggleBtn.addEventListener('click', function () {
+      profileEditForm.hidden = !profileEditForm.hidden;
+      if (!profileEditForm.hidden && profileEditPenInput) {
+        profileEditPenInput.focus();
+      }
+    });
+  }
+
+  if (profileEditCancelBtn && profileEditForm) {
+    profileEditCancelBtn.addEventListener('click', function () {
+      profileEditForm.hidden = true;
+    });
+  }
+
+  if (profileEditForm && AUTH) {
+    profileEditForm.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var pen = profileEditPenInput ? profileEditPenInput.value.trim() : '';
+      var bio = profileEditBioInput ? profileEditBioInput.value.trim() : '';
+      if (pen.length < 2) {
+        showToast('Pen name must be at least 2 characters');
+        return;
+      }
+      if (profileSaveBtn) profileSaveBtn.disabled = true;
+      AUTH.updateProfile({ pen_name: pen, bio: bio })
+        .then(function (updated) {
+          if (!activeAuthSession) activeAuthSession = {};
+          activeAuthSession.profile = updated;
+          profileEditForm.hidden = true;
+          syncProfileDrawer();
+          showToast('Writer profile updated');
+        })
+        .catch(function (err) {
+          showToast((err && err.message) || 'Could not update profile');
+        })
+        .finally(function () {
+          if (profileSaveBtn) profileSaveBtn.disabled = false;
+        });
+    });
+  }
+
+  if (authSignoutBtn && AUTH) {
+    authSignoutBtn.addEventListener('click', function () {
+      AUTH.signOut({}).then(function () {
+        activeAuthSession = null;
+        if (profileEditForm) profileEditForm.hidden = true;
+        syncProfileDrawer();
+        showToast('Signed out of lafzon');
+      });
+    });
   }
 
   function openProfileDrawer() {
@@ -687,6 +869,7 @@
   if (profileBackdrop) profileBackdrop.addEventListener('click', closeProfileDrawer);
   if (profileWriteBtn) profileWriteBtn.addEventListener('click', closeProfileDrawer);
   syncProfileDrawer();
+  initGoogleOAuthFlow();
 
   // ------------------------------------------------------------------------
   // 5c. Top Google-Style Glassmorphic Search Bar (Writers + Creations)
