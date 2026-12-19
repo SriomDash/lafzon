@@ -15,6 +15,11 @@ const authSessionRoute = require('../../api/auth/session');
 const authMeRoute = require('../../api/auth/me');
 const authProfileRoute = require('../../api/auth/profile');
 const authLogoutRoute = require('../../api/auth/logout');
+const profileCheckRoute = require('../../api/profile/check-username');
+const profileIdentityRoute = require('../../api/profile/identity');
+const profileAvatarRoute = require('../../api/profile/avatar');
+const profileWorksRoute = require('../../api/profile/works');
+const profileSavedRoute = require('../../api/profile/saved');
 
 /**
  * Independent validation & contract unit tests across all GET API routes.
@@ -119,4 +124,21 @@ test('Auth API routes enforce HTTP methods, JWT authentication (401), and valida
   assert.equal(rLogout.status, 200);
   assert.equal(rLogout.body.data.signedOut, true);
   assert.ok(String(rLogout.headers['set-cookie'] || '').includes('Max-Age=0'));
+});
+
+test('SOLID /api/profile/* routes enforce JWT auth (401) and HTTP methods (405)', async () => {
+  const rCheckMethod = await invokeHandler(profileCheckRoute, { method: 'POST', url: '/api/profile/check-username', ip: '192.0.2.77' });
+  assert.equal(rCheckMethod.status, 405);
+
+  const rIdNoAuth = await invokeHandler(profileIdentityRoute, { method: 'PATCH', url: '/api/profile/identity', body: { username: 'abc' }, ip: '192.0.2.77' });
+  assert.equal(rIdNoAuth.status, 401);
+
+  const rAvatarNoAuth = await invokeHandler(profileAvatarRoute, { method: 'POST', url: '/api/profile/avatar', body: { dataUrl: '' }, ip: '192.0.2.77' });
+  assert.equal(rAvatarNoAuth.status, 401);
+
+  const rWorksNoAuth = await invokeHandler(profileWorksRoute, { method: 'GET', url: '/api/profile/works', ip: '192.0.2.77' });
+  assert.equal(rWorksNoAuth.status, 401);
+
+  const rSavedNoAuth = await invokeHandler(profileSavedRoute, { method: 'GET', url: '/api/profile/saved', ip: '192.0.2.77' });
+  assert.equal(rSavedNoAuth.status, 401);
 });

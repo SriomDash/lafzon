@@ -19,6 +19,10 @@ const authConfigRoute = require('../../api/auth/config');
 const authMeRoute = require('../../api/auth/me');
 const authProfileRoute = require('../../api/auth/profile');
 const authLogoutRoute = require('../../api/auth/logout');
+const profileCheckRoute = require('../../api/profile/check-username');
+const profileIdentityRoute = require('../../api/profile/identity');
+const profileWorksRoute = require('../../api/profile/works');
+const profileSavedRoute = require('../../api/profile/saved');
 
 const MAX_LATENCY_MS = Number.parseInt(process.env.LAFZON_MAX_LATENCY_MS || '15000', 10);
 const COLD_START_LATENCY_MS = Math.max(MAX_LATENCY_MS, 25000);
@@ -394,6 +398,75 @@ test('Phase 2 Auth (Google OAuth + JWT): config, JWT-protected /api/auth/me, coo
   assert.equal(rLogout.status, 200);
   assert.equal(rLogout.body.data.signedOut, true);
   assert.ok(String(rLogout.headers['set-cookie'] || '').includes('Max-Age=0'));
+});
+
+test('SOLID Profile Studio APIs: username availability, conflict 409, published & saved writings work live', async () => {
+  // 1. Existing poet username must report available: false
+  const rTaken = await invokeHandler(profileCheckRoute, {
+    url: '/api/profile/check-username?username=mirza_ghalib',
+    ip: '203.0.113.118'
+  });
+  assert.equal(rTaken.status, 200);
+  assertCommonContract(rTaken, 'GET /api/profile/check-username (taken)');
+  assert.equal(rTaken.body.data.available, false);
+
+  // 2. Unused valid username must report available: true
+  const rFree = await invokeHandler(profileCheckRoute, {
+    url: '/api/profile/check-username?username=unused_poet_xyz_99',
+    ip: '203.0.113.118'
+  });
+  assert.equal(rFree.status, 200);
+  assert.equal(rFree.body.data.available, true);
+
+  // 3. Look up real Ghalib & Gulzar profiles to test conflict + published/saved lists read-only
+  const rGhalib = await invokeHandler(poetsRoute, { url: '/api/poets?username=mirza_ghalib', ip: '203.0.113.118' });
+  assert.equal(rGhalib.status, 200);
+  const ghalib = rGhalib.body.data.poet;
+
+  const rGulzar = await invokeHandler(poetsRoute, { url: '/api/poets?username=gulzar', ip: '203.0.113.118' });
+  assert.equal(rGulzar.status, 200);
+  const gulzar = rGulzar.body.data.poet;
+
+  const ghalibJwt = signSessionJwt({
+    sub: ghalib.id,
+    email: 'ghalib@lafzon.in',
+    username: ghalib.username,
+    pen_name: ghalib.pen_name,
+    provider: 'google'
+  }, { expiresInSeconds: 300 }).token;
+
+  // 4. Attempting to claim Gulzar's username as Ghalib must fail with 409 CONFLICT
+  const rConflict = await invokeHandler(profileIdentityRoute, {
+    method: 'PATCH',
+    url: '/api/profile/identity',
+    headers: { authorization: `Bearer ${ghalibJwt}` },
+    body: { username: gulzar.username },
+    ip: '203.0.113.118'
+  });
+  assert.equal(rConflict.status, 409);
+  assert.equal(rConflict.body.error.code, 'CONFLICT');
+
+  // 5. Published writings endpoint returns Ghalib's works with canonical share URLs
+  const rWorks = await invokeHandler(profileWorksRoute, {
+    url: '/api/profile/works?limit=10',
+    headers: { authorization: `Bearer ${ghalibJwt}` },
+    ip: '203.0.113.118'
+  });
+  assert.equal(rWorks.status, 200);
+  assertCommonContract(rWorks, 'GET /api/profile/works');
+  assert.ok(rWorks.body.data.items.length >= 2);
+  assert.ok(rWorks.body.data.items.every((w) => w.share_url && w.share_path));
+
+  // 6. Saved writings endpoint resolves cleanly (via saved_works or work_wahs fallback)
+  const rSaved = await invokeHandler(profileSavedRoute, {
+    url: '/api/profile/saved?limit=10',
+    headers: { authorization: `Bearer ${ghalibJwt}` },
+    ip: '203.0.113.118'
+  });
+  assert.equal(rSaved.status, 200);
+  assertCommonContract(rSaved, 'GET /api/profile/saved');
+  assert.ok(Array.isArray(rSaved.body.data.items));
+  assert.ok(rSaved.body.data.source === 'saved_works' || rSaved.body.data.source === 'work_wahs');
 });
 
 test('Rate limiting triggers 429 RATE_LIMIT_EXCEEDED with Retry-After header', async () => {
