@@ -145,3 +145,44 @@ test('getPublishedWorks and getSavedWorks attach canonical share URLs', async ()
   assert.deepEqual(await service.saveWork('u-1', 'w-1'), { saved: true, source: 'work_wahs' });
   assert.deepEqual(await service.removeSavedWork('u-1', 'w-1'), { saved: false, source: 'work_wahs' });
 });
+
+test('publishWork and deletePublishedWork validate input, persist works, and attach share links', async () => {
+  const validId = '550e8400-e29b-41d4-a716-446655440000';
+  let createdInput = null;
+  const service = createProfileStudioService({
+    repository: {
+      createPublishedWork: async (authorId, fields) => {
+        createdInput = { authorId, fields };
+        return {
+          id: validId,
+          author_id: authorId,
+          author_username: 'sriomdash04_0113',
+          author_name: 'sriom.dash04',
+          form_code: fields.form_code,
+          script_code: fields.script_code,
+          title: fields.title,
+          body: fields.body,
+          wah_count: 0
+        };
+      },
+      deletePublishedWork: async (authorId, workId) => authorId === 'u-1' && workId === validId
+    }
+  });
+
+  await assert.rejects(() => service.publishWork('', { form_code: 'shayari', body: 'hi' }), UnauthorizedError);
+  await assert.rejects(() => service.publishWork('u-1', { form_code: 'shayari', body: '' }), ValidationError);
+
+  const pub = await service.publishWork('u-1', {
+    form_code: 'shayari',
+    title: 'Chandni',
+    body: 'Chandni raat mein khamosh sitare'
+  });
+  assert.equal(createdInput.authorId, 'u-1');
+  assert.equal(pub.work.id, validId);
+  assert.equal(pub.work.share_path, '/sriomdash04-0113/sher/chandni');
+
+  await assert.rejects(() => service.deletePublishedWork('', validId), UnauthorizedError);
+  await assert.rejects(() => service.deletePublishedWork('u-1', 'not-a-uuid'), ValidationError);
+  await assert.rejects(() => service.deletePublishedWork('other-user', validId), NotFoundError);
+  assert.deepEqual(await service.deletePublishedWork('u-1', validId), { deleted: true, id: validId });
+});

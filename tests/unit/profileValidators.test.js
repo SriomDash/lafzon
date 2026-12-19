@@ -8,6 +8,8 @@ const {
   validateUsername,
   validatePenName,
   validateBio,
+  detectScriptCode,
+  validateNewWorkPayload,
   matchesImageMagicBytes,
   parseAndValidateAvatarDataUrl
 } = require('../../lib/profileValidators');
@@ -63,4 +65,34 @@ test('parseAndValidateAvatarDataUrl verifies MIME, base64 structure, and real ma
   // Unsupported MIME
   assert.throws(() => parseAndValidateAvatarDataUrl('data:image/svg+xml;base64,PHN2Zz4='), ValidationError);
   assert.throws(() => parseAndValidateAvatarDataUrl(''), ValidationError);
+});
+
+test('detectScriptCode and validateNewWorkPayload normalize forms, scripts, and lengths', () => {
+  assert.equal(detectScriptCode('कुछ तो है जिसकी पर्दादारी है'), 'hi');
+  assert.equal(detectScriptCode('دلِ ناداں تجھے ہوا کیا ہے'), 'ur');
+  assert.equal(detectScriptCode('Dil-e-naadaan tujhe hua kya hai'), 'ro');
+
+  const work = validateNewWorkPayload({
+    form: 'sher',
+    title: '  Raat ki Baat  ',
+    body: 'Chand khamosh tha\r\nMain jaagta raha  '
+  });
+  assert.deepEqual(work, {
+    form_code: 'shayari',
+    script_code: 'ro',
+    title: 'Raat ki Baat',
+    body: 'Chand khamosh tha\nMain jaagta raha'
+  });
+
+  const hiWork = validateNewWorkPayload({
+    form_code: 'nazm',
+    body: 'ख़ामोश रात की बात'
+  });
+  assert.equal(hiWork.script_code, 'hi');
+  assert.equal(hiWork.title, null);
+
+  assert.throws(() => validateNewWorkPayload({ form_code: 'novel', body: 'hi' }), ValidationError);
+  assert.throws(() => validateNewWorkPayload({ form_code: 'ghazal', body: '   ' }), ValidationError);
+  assert.throws(() => validateNewWorkPayload({ form_code: 'ghazal', title: 't'.repeat(161), body: 'line' }), ValidationError);
+  assert.throws(() => validateNewWorkPayload({ form_code: 'ghazal', body: 'b'.repeat(12001) }), ValidationError);
 });

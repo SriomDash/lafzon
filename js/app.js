@@ -1357,6 +1357,42 @@
 
       posts.unshift(newPost);
       savePosts();
+      try {
+        window.dispatchEvent(new CustomEvent('lafzon:works-changed'));
+      } catch (_evErr) {}
+
+      if (CAN_USE_API && AUTH && typeof AUTH.getToken === 'function' && AUTH.getToken()) {
+        var authToken = AUTH.getToken();
+        window.fetch('/api/profile/works', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Accept: 'application/json',
+            Authorization: 'Bearer ' + authToken
+          },
+          credentials: 'same-origin',
+          body: JSON.stringify({
+            form_code: newPost.form,
+            title: newPost.title,
+            body: newPost.body,
+            script_code: detectScript(newPost.title + ' ' + newPost.body)
+          })
+        })
+          .then(function (resp) { return resp.json(); })
+          .then(function (payload) {
+            if (!payload || !payload.ok || !payload.data || !payload.data.work) return;
+            var saved = payload.data.work;
+            newPost.id = saved.id;
+            newPost.author = saved.author_name || newPost.author;
+            newPost.share_path = saved.share_path || '';
+            newPost.share_url = saved.share_url || '';
+            savePosts();
+            try {
+              window.dispatchEvent(new CustomEvent('lafzon:works-changed'));
+            } catch (_evErr2) {}
+          })
+          .catch(function () {});
+      }
 
       titleEl.value = '';
       bodyEl.value = '';
@@ -3221,6 +3257,25 @@
         confirmingDeleteId = null;
         savePosts();
         renderFeed();
+        try {
+          window.dispatchEvent(new CustomEvent('lafzon:works-changed'));
+        } catch (_delEvErr) {}
+        if (UUID_PATTERN.test(String(id || '')) && CAN_USE_API && AUTH && typeof AUTH.getToken === 'function' && AUTH.getToken()) {
+          window.fetch('/api/profile/works?id=' + encodeURIComponent(id), {
+            method: 'DELETE',
+            headers: {
+              Accept: 'application/json',
+              Authorization: 'Bearer ' + AUTH.getToken()
+            },
+            credentials: 'same-origin'
+          })
+            .then(function () {
+              try {
+                window.dispatchEvent(new CustomEvent('lafzon:works-changed'));
+              } catch (_delEvErr2) {}
+            })
+            .catch(function () {});
+        }
         showToast('Verse removed from your Diwan');
       }
     });

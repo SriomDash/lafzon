@@ -139,6 +139,12 @@ test('SOLID /api/profile/* routes enforce JWT auth (401) and HTTP methods (405)'
   const rWorksNoAuth = await invokeHandler(profileWorksRoute, { method: 'GET', url: '/api/profile/works', ip: '192.0.2.77' });
   assert.equal(rWorksNoAuth.status, 401);
 
+  const rWorksPostNoAuth = await invokeHandler(profileWorksRoute, { method: 'POST', url: '/api/profile/works', body: { form_code: 'shayari', body: 'hi' }, ip: '192.0.2.77' });
+  assert.equal(rWorksPostNoAuth.status, 401);
+
+  const rWorksMethod = await invokeHandler(profileWorksRoute, { method: 'PUT', url: '/api/profile/works', ip: '192.0.2.77' });
+  assert.equal(rWorksMethod.status, 405);
+
   const rSavedNoAuth = await invokeHandler(profileSavedRoute, { method: 'GET', url: '/api/profile/saved', ip: '192.0.2.77' });
   assert.equal(rSavedNoAuth.status, 401);
 });

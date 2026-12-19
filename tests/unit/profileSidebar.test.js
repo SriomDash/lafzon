@@ -38,6 +38,20 @@ test('profileSidebar helpers format labels and canonical work links cleanly', ()
     sidebar.buildMyPoetPageHref(null),
     'diwan.html'
   );
+
+  const merged = sidebar.mergePublishedWithLocalOwned(
+    [{ id: 'w-1', form_code: 'shayari', title: 'Synced', body: 'Line A' }],
+    [
+      { id: 'w-1', owned: true, form: 'shayari', title: 'Synced', body: 'Line A' },
+      { id: 'p-123', owned: true, form: 'shayari', title: 'Unsynced', body: 'Line B', wah: 2 },
+      { id: 'seed-1', owned: false, form: 'ghazal', title: 'Seed', body: 'Line C' }
+    ],
+    { username: 'sriomdash04_0113', pen_name: 'sriom.dash04' }
+  );
+  assert.equal(merged.length, 2);
+  assert.equal(merged[1].id, 'p-123');
+  assert.equal(merged[1].isLocalPending, true);
+  assert.equal(merged[1].author_name, 'sriom.dash04');
 });
 
 test('createSidebarApiClient checks username, updates identity + token, uploads avatar, and manages saved works', async () => {
@@ -100,6 +114,14 @@ test('createSidebarApiClient checks username, updates identity + token, uploads 
 
   const pub = await client.getPublishedWorks();
   assert.equal(pub.items.length, 1);
+
+  await client.publishWork({ form_code: 'shayari', title: 'New', body: 'Verse' });
+  assert.equal(calls[calls.length - 1].method, 'POST');
+  assert.equal(calls[calls.length - 1].url, '/api/profile/works');
+
+  await client.deleteWork('w1');
+  assert.equal(calls[calls.length - 1].method, 'DELETE');
+  assert.equal(calls[calls.length - 1].url, '/api/profile/works?id=w1');
 
   const saved = await client.getSavedWorks();
   assert.equal(saved.items.length, 1);

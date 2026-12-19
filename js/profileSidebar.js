@@ -20,6 +20,7 @@
 
   var AUTH_TOKEN_KEY = 'lafzon:auth:jwt:v1';
   var AUTH_SESSION_KEY = 'lafzon:auth:session:v1';
+  var POSTS_STORAGE_KEY = 'lafzon:posts:v3';
 
   function getAuthToken(storage) {
     try {
@@ -130,6 +131,12 @@
       getPublishedWorks: function () {
         return request('/api/profile/works?limit=50', 'GET');
       },
+      publishWork: function (payload) {
+        return request('/api/profile/works', 'POST', payload);
+      },
+      deleteWork: function (workId) {
+        return request('/api/profile/works?id=' + encodeURIComponent(workId), 'DELETE');
+      },
       getSavedWorks: function () {
         return request('/api/profile/saved?limit=50', 'GET');
       },
@@ -203,6 +210,69 @@
     return 'diwan.html';
   }
 
+  function makeWorkSignature(formCode, title, body) {
+    return [
+      String(formCode || 'shayari').trim().toLowerCase(),
+      String(title || '').trim().toLowerCase(),
+      String(body || '').replace(/\r\n/g, '\n').trim()
+    ].join('||');
+  }
+
+  function mergePublishedWithLocalOwned(remoteItems, localPosts, profile) {
+    var result = Array.isArray(remoteItems) ? remoteItems.slice() : [];
+    var seenIds = {};
+    var seenSigs = {};
+    result.forEach(function (item) {
+      if (!item) return;
+      if (item.id) seenIds[item.id] = true;
+      seenSigs[makeWorkSignature(item.form_code || item.form, item.title, item.body)] = true;
+    });
+
+    if (!Array.isArray(localPosts)) return result;
+
+    localPosts.forEach(function (p) {
+      if (!p || p.owned !== true) return;
+      var formCode = p.form || 'shayari';
+      var sig = makeWorkSignature(formCode, p.title, p.body);
+      if ((p.id && seenIds[p.id]) || seenSigs[sig]) return;
+      if (p.id) seenIds[p.id] = true;
+      seenSigs[sig] = true;
+      result.push({
+        id: p.id,
+        form_code: formCode,
+        title: p.title || '',
+        body: p.body || '',
+        author_name: (profile && profile.pen_name) || p.author || 'You',
+        author_username: (profile && profile.username) || '',
+        wah_count: typeof p.wah === 'number' ? p.wah : 0,
+        share_path: p.share_path || '',
+        created_at: p.createdAt ? new Date(p.createdAt).toISOString() : new Date().toISOString(),
+        isLocalPending: /^p-/.test(String(p.id || ''))
+      });
+    });
+
+    return result;
+  }
+
+  function readLocalPosts(storage) {
+    try {
+      var st = storage || (typeof localStorage !== 'undefined' ? localStorage : null);
+      var raw = st && st.getItem(POSTS_STORAGE_KEY);
+      var parsed = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed) ? parsed : [];
+    } catch (_e) {
+      return [];
+    }
+  }
+
+  function saveLocalPosts(list, storage) {
+    try {
+      var st = storage || (typeof localStorage !== 'undefined' ? localStorage : null);
+      if (!st) return;
+      st.setItem(POSTS_STORAGE_KEY, JSON.stringify(list));
+    } catch (_e) {}
+  }
+
   /**
    * Mounts the Left Sliding Profile Studio Sidebar into the active document.
    * Intercepts the top-left profile button cleanly without altering unrelated app logic.
@@ -219,6 +289,8 @@
     var usernameReqSeq = 0;
     var usernameAvailable = true;
     var lastLoadedToken = '';
+    var isEditingProfile = false;
+    var isSyncingLocalWorks = false;
 
     document.body.classList.add('has-left-rail');
 
@@ -342,7 +414,12 @@
       '        </div>',
       '      </div>',
       '      <p class="ls-status-msg" id="ls-avatar-status" role="status"></p>',
-      '      <form class="ls-form" id="ls-identity-form" novalidate>',
+      '      <div class="ls-profile-view" id="ls-profile-view">',
+      '        <p class="ls-bio-display" id="ls-bio-display"></p>',
+      '        <p class="ls-status-msg" id="ls-profile-saved-msg" role="status"></p>',
+      '        <button class="ls-edit-profile-btn" id="ls-edit-profile-btn" type="button">Edit Profile</button>',
+      '      </div>',
+      '      <form class="ls-form" id="ls-identity-form" novalidate hidden>',
       '        <label class="profile-field-label" for="ls-username-input">Unique Username</label>',
       '        <div class="ls-username-wrap">',
       '          <span class="ls-at-prefix">@</span>',
@@ -354,7 +431,10 @@
       '        <label class="profile-field-label" for="ls-bio-input">Short Bio</label>',
       '        <textarea class="profile-field-textarea" id="ls-bio-input" rows="3" maxlength="280" placeholder="A quiet line about your poetry…"></textarea>',
       '        <p class="ls-status-msg" id="ls-form-status" role="status"></p>',
-      '        <button class="btn-crimson ls-save-btn" id="ls-save-identity" type="submit">Save Changes</button>',
+      '        <div class="ls-form-actions">',
+      '          <button class="btn-crimson ls-save-btn" id="ls-save-identity" type="submit">Save Changes</button>',
+      '          <button class="profile-cancel-btn ls-cancel-edit-btn" id="ls-cancel-edit-btn" type="button">Cancel</button>',
+      '        </div>',
       '      </form>',
       '      <div class="ls-footer-actions">',
       '        <button class="ls-write-btn" id="ls-write-btn" type="button" data-open-letterbox>Write a new verse</button>',
@@ -400,6 +480,11 @@
     var myPageLink = aside.querySelector('#ls-mypage-link');
     var displayNameEl = aside.querySelector('#ls-display-name');
     var handleEl = aside.querySelector('#ls-handle');
+    var profileView = aside.querySelector('#ls-profile-view');
+    var bioDisplayEl = aside.querySelector('#ls-bio-display');
+    var profileSavedMsg = aside.querySelector('#ls-profile-saved-msg');
+    var editProfileBtn = aside.querySelector('#ls-edit-profile-btn');
+    var cancelEditBtn = aside.querySelector('#ls-cancel-edit-btn');
     var identityForm = aside.querySelector('#ls-identity-form');
     var usernameInput = aside.querySelector('#ls-username-input');
     var usernameStatus = aside.querySelector('#ls-username-status');
@@ -572,6 +657,83 @@
       });
     }
 
+    function setEditMode(editing) {
+      isEditingProfile = Boolean(editing);
+      if (profileView) profileView.hidden = isEditingProfile;
+      if (identityForm) identityForm.hidden = !isEditingProfile;
+      if (isEditingProfile) {
+        var session = getStoredSession();
+        var profile = session && session.profile ? session.profile : null;
+        if (profile) {
+          usernameInput.value = profile.username || '';
+          pennameInput.value = profile.pen_name || '';
+          bioInput.value = profile.bio || '';
+        }
+        usernameAvailable = true;
+        usernameStatus.textContent = '';
+        usernameStatus.className = 'ls-availability';
+        setStatus(formStatus, '', '');
+        setStatus(profileSavedMsg, '', '');
+        usernameInput.focus();
+      }
+    }
+
+    function syncUnsyncedLocalWorks(remoteItems, profile) {
+      if (!canUseApi || !getAuthToken() || isSyncingLocalWorks) return;
+      var localPosts = readLocalPosts();
+      var remoteSigs = {};
+      (remoteItems || []).forEach(function (item) {
+        if (!item) return;
+        remoteSigs[makeWorkSignature(item.form_code || item.form, item.title, item.body)] = true;
+      });
+
+      var unsynced = localPosts.filter(function (p) {
+        if (!p || p.owned !== true) return false;
+        if (!/^p-/.test(String(p.id || ''))) return false;
+        return !remoteSigs[makeWorkSignature(p.form, p.title, p.body)];
+      });
+      if (!unsynced.length) return;
+
+      isSyncingLocalWorks = true;
+      var upgradedAny = false;
+
+      var chain = Promise.resolve();
+      unsynced.forEach(function (localPost) {
+        chain = chain.then(function () {
+          return api.publishWork({
+            form_code: localPost.form || 'shayari',
+            title: localPost.title || '',
+            body: localPost.body || ''
+          }).then(function (res) {
+            if (!res || !res.work || !res.work.id) return;
+            var latest = readLocalPosts();
+            latest.forEach(function (entry) {
+              if (entry && entry.id === localPost.id) {
+                entry.id = res.work.id;
+                entry.author = res.work.author_name || (profile && profile.pen_name) || entry.author;
+                entry.share_path = res.work.share_path || '';
+                entry.share_url = res.work.share_url || '';
+                upgradedAny = true;
+              }
+            });
+            saveLocalPosts(latest);
+          }).catch(function () {});
+        });
+      });
+
+      chain.then(function () {
+        isSyncingLocalWorks = false;
+        if (upgradedAny) {
+          try {
+            window.dispatchEvent(new CustomEvent('lafzon:works-changed'));
+          } catch (_e) {}
+          loadPublishedTab();
+        }
+      }).catch(function () {
+        isSyncingLocalWorks = false;
+      });
+    }
+
     function syncProfileUI() {
       var session = getStoredSession();
       var profile = session && session.profile ? session.profile : null;
@@ -605,17 +767,30 @@
       renderAvatar(profile);
       displayNameEl.textContent = profile.pen_name || 'Writer';
       handleEl.textContent = '@' + (profile.username || 'writer');
+      if (bioDisplayEl) {
+        bioDisplayEl.textContent = profile.bio || 'No bio added yet — share a quiet line about your poetry.';
+      }
+      if (profileView) profileView.hidden = isEditingProfile;
+      if (identityForm) identityForm.hidden = !isEditingProfile;
       if (document.activeElement !== usernameInput) usernameInput.value = profile.username || '';
       if (document.activeElement !== pennameInput) pennameInput.value = profile.pen_name || '';
       if (document.activeElement !== bioInput) bioInput.value = profile.bio || '';
+
+      var localMergedPreview = mergePublishedWithLocalOwned([], readLocalPosts(), profile);
+      if (localMergedPreview.length > 0 && Number(pubCount.textContent || '0') < localMergedPreview.length) {
+        pubCount.textContent = String(localMergedPreview.length);
+        updateRailBadges(localMergedPreview.length, undefined);
+      }
 
       if (canUseApi && token !== lastLoadedToken) {
         lastLoadedToken = token;
         api.getPublishedWorks()
           .then(function (data) {
-            var total = (data && data.items ? data.items.length : 0);
-            pubCount.textContent = String(total);
-            updateRailBadges(total, undefined);
+            var remoteItems = (data && data.items) || [];
+            var merged = mergePublishedWithLocalOwned(remoteItems, readLocalPosts(), profile);
+            pubCount.textContent = String(merged.length);
+            updateRailBadges(merged.length, undefined);
+            syncUnsyncedLocalWorks(remoteItems, profile);
           })
           .catch(function () {});
         api.getSavedWorks()
@@ -629,17 +804,36 @@
     }
 
     function loadPublishedTab() {
-      if (!canUseApi || !getAuthToken()) return;
+      var session = getStoredSession();
+      var profile = session && session.profile ? session.profile : null;
+      var localPosts = readLocalPosts();
+      if (!getAuthToken()) return;
+      if (!canUseApi) {
+        var offlineMerged = mergePublishedWithLocalOwned([], localPosts, profile);
+        pubCount.textContent = String(offlineMerged.length);
+        updateRailBadges(offlineMerged.length, undefined);
+        renderWorksList(pubList, offlineMerged, 'You have not published any writings yet. Tap “Write a new verse” to begin.');
+        return;
+      }
       pubList.innerHTML = '<p class="ls-empty">Loading published writings…</p>';
       api.getPublishedWorks()
         .then(function (data) {
-          var items = (data && data.items) || [];
-          pubCount.textContent = String(items.length);
-          updateRailBadges(items.length, undefined);
-          renderWorksList(pubList, items, 'You have not published any writings yet. Tap “Write a new verse” to begin.');
+          var remoteItems = (data && data.items) || [];
+          var merged = mergePublishedWithLocalOwned(remoteItems, readLocalPosts(), profile);
+          pubCount.textContent = String(merged.length);
+          updateRailBadges(merged.length, undefined);
+          renderWorksList(pubList, merged, 'You have not published any writings yet. Tap “Write a new verse” to begin.');
+          syncUnsyncedLocalWorks(remoteItems, profile);
         })
         .catch(function () {
-          renderWorksList(pubList, [], 'Could not load published writings right now.');
+          var fallbackMerged = mergePublishedWithLocalOwned([], readLocalPosts(), profile);
+          pubCount.textContent = String(fallbackMerged.length);
+          updateRailBadges(fallbackMerged.length, undefined);
+          if (fallbackMerged.length) {
+            renderWorksList(pubList, fallbackMerged, '');
+          } else {
+            renderWorksList(pubList, [], 'Could not load published writings right now.');
+          }
         });
     }
 
@@ -679,6 +873,8 @@
     }
 
     function openSidebar(tabName) {
+      setEditMode(false);
+      setStatus(profileSavedMsg, '', '');
       syncProfileUI();
       if (tabName) switchTab(tabName);
       aside.classList.add('is-open');
@@ -800,6 +996,18 @@
       }, 280);
     });
 
+    if (editProfileBtn) {
+      editProfileBtn.addEventListener('click', function () {
+        setEditMode(true);
+      });
+    }
+
+    if (cancelEditBtn) {
+      cancelEditBtn.addEventListener('click', function () {
+        setEditMode(false);
+      });
+    }
+
     // Save identity (username + pen name + bio)
     identityForm.addEventListener('submit', function (e) {
       e.preventDefault();
@@ -818,7 +1026,8 @@
       })
         .then(function () {
           syncProfileUI();
-          setStatus(formStatus, 'Profile updated successfully ✓', 'ok');
+          setEditMode(false);
+          setStatus(profileSavedMsg, 'Profile saved ✓', 'ok');
         })
         .catch(function (err) {
           setStatus(formStatus, (err && err.message) || 'Could not update profile.', 'err');
@@ -869,9 +1078,14 @@
     });
 
     window.addEventListener('lafzon:auth-changed', syncProfileUI);
+    window.addEventListener('lafzon:works-changed', function () {
+      if (getAuthToken()) loadPublishedTab();
+    });
     window.addEventListener('storage', function (e) {
       if (!e || e.key === AUTH_TOKEN_KEY || e.key === AUTH_SESSION_KEY) {
         syncProfileUI();
+      } else if (e.key === POSTS_STORAGE_KEY && getAuthToken()) {
+        loadPublishedTab();
       }
     });
 
@@ -892,6 +1106,7 @@
     formatFormLabel: formatFormLabel,
     buildWorkHref: buildWorkHref,
     buildMyPoetPageHref: buildMyPoetPageHref,
+    mergePublishedWithLocalOwned: mergePublishedWithLocalOwned,
     mountProfileSidebar: mountProfileSidebar
   };
 });
