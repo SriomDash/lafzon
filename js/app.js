@@ -254,6 +254,32 @@
       .replace(/^_+|_+$/g, '');
   }
 
+  function normalizeHandleKey(raw) {
+    return String(raw || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+  }
+
+  function computePoetFormCounts(writings) {
+    var counts = { all: 0, ghazal: 0, shayari: 0, nazm: 0 };
+    (writings || []).forEach(function (w) {
+      counts.all += 1;
+      if (w && Object.prototype.hasOwnProperty.call(counts, w.form_code)) {
+        counts[w.form_code] += 1;
+      }
+    });
+    return counts;
+  }
+
+  function formatJoinDate(isoStr) {
+    if (!isoStr) return '';
+    try {
+      var d = new Date(isoStr);
+      if (!Number.isFinite(d.getTime())) return '';
+      return d.toLocaleDateString(undefined, { month: 'short', year: 'numeric' });
+    } catch (e) {
+      return '';
+    }
+  }
+
   function createPoetPortraitEl(poet, sizeClass) {
     var frame = document.createElement('div');
     frame.className = 'poet-portrait ' + (sizeClass || 'poet-portrait-lg');
@@ -274,6 +300,7 @@
       img.alt = 'Portrait of ' + (poet.pen_name || poet.username || 'poet');
       img.loading = 'lazy';
       img.decoding = 'async';
+      img.referrerPolicy = 'no-referrer';
       img.addEventListener('error', mountMonogram);
       frame.appendChild(img);
     } else {
@@ -728,6 +755,12 @@
         ? 'diwan.html?writer=' + encodeURIComponent(writerTarget)
         : 'diwan.html';
     }
+
+    try {
+      window.dispatchEvent(new CustomEvent('lafzon:auth-changed', {
+        detail: { authenticated: isSignedIn, profile: signedProfile }
+      }));
+    } catch (e) {}
   }
 
   function initGoogleOAuthFlow() {
@@ -1696,6 +1729,7 @@
     var currentVisible = [];
 
     var activePoetDossiers = [];
+    var activePoetTab = 'all';
     var selectedDetail = null;
     var poetRequestSeq = 0;
     var detailRequestSeq = 0;
@@ -1759,7 +1793,9 @@
 
     function hidePoetStage() {
       activePoetDossiers = [];
+      activePoetTab = 'all';
       selectedDetail = null;
+      document.body.classList.remove('is-poet-page');
       if (poetStageEl) {
         poetStageEl.hidden = true;
         poetStageEl.innerHTML = '';
@@ -2209,6 +2245,425 @@
       return wrap;
     }
 
+    function isOwnPoetProfile(poet) {
+      var prof = activeAuthSession && activeAuthSession.profile;
+      if (!prof || !poet) return false;
+      if (prof.id && poet.id && prof.id === poet.id) return true;
+      var pKey = normalizeHandleKey(prof.username);
+      var tKey = normalizeHandleKey(poet.username || poet.pen_name);
+      return Boolean(pKey && tKey && pKey === tKey);
+    }
+
+    function mergeOwnerLocalWorksIntoPoet(poet) {
+      if (!poet) return poet;
+      var list = Array.isArray(poet.writings) ? poet.writings.slice() : [];
+      if (isOwnPoetProfile(poet)) {
+        var seenIds = {};
+        var seenTitles = {};
+        list.forEach(function (w) {
+          if (w.id) seenIds[w.id] = true;
+          if (w.title) seenTitles[String(w.title).trim().toLowerCase()] = true;
+        });
+        posts.forEach(function (p) {
+          if (!p || !p.owned) return;
+          var tKey = String(p.title || '').trim().toLowerCase();
+          if (seenIds[p.id] || (tKey && seenTitles[tKey])) return;
+          seenIds[p.id] = true;
+          if (tKey) seenTitles[tKey] = true;
+          var firstLine = (p.body || '').split('\n')[0];
+          list.push({
+            id: p.id,
+            title: p.title || firstLine || 'Untitled Verse',
+            form_code: p.form,
+            form_label: (FORM_META[p.form] && FORM_META[p.form].label) || p.form,
+            script_code: detectScript(p.body),
+            wah_count: typeof p.wah === 'number' ? p.wah : 0,
+            views_count: 0,
+            created_at: new Date(p.createdAt || Date.now()).toISOString()
+          });
+        });
+      }
+      var counts = computePoetFormCounts(list);
+      poet.writings = list;
+      poet.counts = counts;
+      poet.writings_count = list.length;
+      return poet;
+    }
+
+    function buildRekhtaRowsGroup(poet, groupTitle, groupCount, groupItems) {
+      var section = document.createElement('section');
+      section.className = 'rk-group';
+
+      var head = document.createElement('div');
+      head.className = 'rk-group-head';
+      var heading = document.createElement('h3');
+      heading.className = 'rk-group-title';
+      heading.textContent = groupTitle;
+      var countBadge = document.createElement('span');
+      countBadge.className = 'rk-group-count';
+      countBadge.textContent = String(groupCount);
+      head.appendChild(heading);
+      head.appendChild(countBadge);
+      section.appendChild(head);
+
+      var list = document.createElement('ol');
+      list.className = 'rk-list';
+
+      groupItems.forEach(function (writing) {
+        var idxInPoet = poet.writings.indexOf(writing);
+        if (idxInPoet === -1) idxInPoet = 0;
+
+        var li = document.createElement('li');
+        li.className = 'rk-item';
+
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'rk-row';
+        btn.setAttribute('aria-label', 'Read ' + (writing.title || 'Untitled Verse') + ' in full detail');
+
+        var left = document.createElement('span');
+        left.className = 'rk-row-left';
+
+        var mark = document.createElement('span');
+        mark.className = 'rk-row-mark';
+        mark.setAttribute('aria-hidden', 'true');
+        mark.textContent = '✦';
+
+        var titleSpan = document.createElement('span');
+        titleSpan.className = 'rk-row-title';
+        applyScriptClass(titleSpan, writing.title || '');
+        titleSpan.textContent = writing.title || 'Untitled Verse';
+
+        left.appendChild(mark);
+        left.appendChild(titleSpan);
+
+        var right = document.createElement('span');
+        right.className = 'rk-row-right';
+
+        var wahSpan = document.createElement('span');
+        wahSpan.className = 'rk-row-wah';
+        wahSpan.textContent = '✧ ' + (writing.wah_count || 0);
+
+        var cta = document.createElement('span');
+        cta.className = 'rk-row-cta';
+        cta.textContent = 'Read →';
+
+        right.appendChild(wahSpan);
+        right.appendChild(cta);
+
+        btn.appendChild(left);
+        btn.appendChild(right);
+        btn.addEventListener('click', function () {
+          openWritingDetail(poet, idxInPoet);
+        });
+
+        li.appendChild(btn);
+        list.appendChild(li);
+      });
+
+      section.appendChild(list);
+      return section;
+    }
+
+    function renderRekhtaPoetPage(poet) {
+      var counts = poet.counts || computePoetFormCounts(poet.writings);
+      var isOwner = isOwnPoetProfile(poet);
+      var wrap = document.createElement('div');
+      wrap.className = 'rk-page';
+
+      // 1. Atmospheric Rekhta-Style Poet Hero Banner
+      var hero = document.createElement('section');
+      hero.className = 'rk-hero';
+      hero.setAttribute('aria-label', poet.pen_name + ' profile banner');
+
+      var heroBg = document.createElement('div');
+      heroBg.className = 'rk-hero-bg';
+      heroBg.setAttribute('aria-hidden', 'true');
+      hero.appendChild(heroBg);
+
+      var heroInner = document.createElement('div');
+      heroInner.className = 'rk-hero-inner';
+      heroInner.appendChild(createPoetPortraitEl(poet, 'poet-portrait-xl'));
+
+      var heroCopy = document.createElement('div');
+      heroCopy.className = 'rk-hero-copy';
+
+      var titleRow = document.createElement('div');
+      titleRow.className = 'rk-hero-title-row';
+
+      var h1 = document.createElement('h1');
+      h1.className = 'rk-hero-name';
+      h1.textContent = poet.pen_name || poet.username || 'Writer';
+      titleRow.appendChild(h1);
+
+      if (poet.is_verified) {
+        var vBadge = document.createElement('span');
+        vBadge.className = 'poet-verified-badge';
+        vBadge.textContent = '✦ Verified';
+        titleRow.appendChild(vBadge);
+      }
+
+      var shareProfBtn = document.createElement('button');
+      shareProfBtn.type = 'button';
+      shareProfBtn.className = 'rk-icon-btn';
+      shareProfBtn.setAttribute('aria-label', 'Copy link to ' + (poet.pen_name || 'poet') + ' page');
+      shareProfBtn.title = 'Share poet page';
+      shareProfBtn.textContent = '↗ Share';
+      shareProfBtn.addEventListener('click', function () {
+        var profUrl = CANONICAL_ORIGIN + '/diwan?writer=' + encodeURIComponent(poet.username || poet.pen_name);
+        copyText(profUrl, shareProfBtn);
+      });
+      titleRow.appendChild(shareProfBtn);
+
+      if (isOwner && global.LAFZON_SIDEBAR && typeof global.LAFZON_SIDEBAR.mountProfileSidebar === 'function') {
+        var editBtn = document.createElement('button');
+        editBtn.type = 'button';
+        editBtn.className = 'rk-edit-btn';
+        editBtn.textContent = 'Edit Profile';
+        editBtn.addEventListener('click', function () {
+          var trigger = document.getElementById('open-profile-drawer');
+          if (trigger) trigger.click();
+        });
+        titleRow.appendChild(editBtn);
+      }
+
+      heroCopy.appendChild(titleRow);
+
+      var metaLine = document.createElement('p');
+      metaLine.className = 'rk-hero-meta';
+      var metaParts = [];
+      if (poet.username) metaParts.push('@' + poet.username);
+      var joinedStr = formatJoinDate(poet.created_at);
+      if (joinedStr) metaParts.push('Joined ' + joinedStr);
+      metaParts.push(counts.all + (counts.all === 1 ? ' Writing' : ' Writings'));
+      metaLine.textContent = metaParts.join('  ·  ');
+      heroCopy.appendChild(metaLine);
+
+      var bioEl = document.createElement('p');
+      bioEl.className = 'rk-hero-bio';
+      bioEl.textContent = poet.bio || 'Independent voice on lafzon sharing Ghazal, Shayari, and Nazm.';
+      heroCopy.appendChild(bioEl);
+
+      heroInner.appendChild(heroCopy);
+      hero.appendChild(heroInner);
+      wrap.appendChild(hero);
+
+      // 2. Rekhta Horizontal Underline Tabs Bar (Strictly THIS Poet's Counts)
+      var tabsBar = document.createElement('nav');
+      tabsBar.className = 'rk-tabs';
+      tabsBar.setAttribute('aria-label', poet.pen_name + ' sections');
+
+      var tabDefs = [
+        { id: 'all', label: 'ALL', count: counts.all },
+        { id: 'profile', label: 'PROFILE', count: null },
+        { id: 'ghazal', label: 'GHAZAL', count: counts.ghazal },
+        { id: 'shayari', label: 'SHER', count: counts.shayari },
+        { id: 'nazm', label: 'NAZM', count: counts.nazm }
+      ];
+
+      tabDefs.forEach(function (def) {
+        var tabBtn = document.createElement('button');
+        tabBtn.type = 'button';
+        tabBtn.className = 'rk-tab' + (activePoetTab === def.id ? ' is-active' : '');
+        tabBtn.setAttribute('aria-pressed', activePoetTab === def.id ? 'true' : 'false');
+
+        var lbl = document.createElement('span');
+        lbl.textContent = def.label;
+        tabBtn.appendChild(lbl);
+
+        if (def.count !== null) {
+          var num = document.createElement('span');
+          num.className = 'rk-tab-count';
+          num.textContent = String(def.count);
+          tabBtn.appendChild(num);
+        }
+
+        tabBtn.addEventListener('click', function () {
+          activePoetTab = def.id;
+          renderPoetStage();
+        });
+        tabsBar.appendChild(tabBtn);
+      });
+
+      wrap.appendChild(tabsBar);
+
+      // 3. Two-Column Rekhta Body Grid (Main Content + Index of Poets Rail)
+      var grid = document.createElement('div');
+      grid.className = 'rk-grid';
+
+      var main = document.createElement('div');
+      main.className = 'rk-main';
+
+      var mainHeading = document.createElement('h2');
+      mainHeading.className = 'rk-main-heading';
+      mainHeading.textContent = poet.pen_name || poet.username || 'Writer';
+      main.appendChild(mainHeading);
+
+      var headingRule = document.createElement('span');
+      headingRule.className = 'rk-heading-rule';
+      headingRule.setAttribute('aria-hidden', 'true');
+      main.appendChild(headingRule);
+
+      if (activePoetTab === 'profile') {
+        var profCard = document.createElement('div');
+        profCard.className = 'rk-profile-card';
+
+        var profBio = document.createElement('p');
+        profBio.className = 'rk-profile-bio';
+        profBio.textContent = poet.bio || 'No bio has been inscribed yet.';
+        profCard.appendChild(profBio);
+
+        var statsGrid = document.createElement('div');
+        statsGrid.className = 'rk-stats-grid';
+        [
+          { label: 'Total Writings', val: counts.all },
+          { label: 'Ghazals', val: counts.ghazal },
+          { label: 'Shers', val: counts.shayari },
+          { label: 'Nazms', val: counts.nazm }
+        ].forEach(function (st) {
+          var box = document.createElement('div');
+          box.className = 'rk-stat-box';
+          var valEl = document.createElement('span');
+          valEl.className = 'rk-stat-val';
+          valEl.textContent = String(st.val);
+          var lblEl = document.createElement('span');
+          lblEl.className = 'rk-stat-lbl';
+          lblEl.textContent = st.label;
+          box.appendChild(valEl);
+          box.appendChild(lblEl);
+          statsGrid.appendChild(box);
+        });
+        profCard.appendChild(statsGrid);
+
+        if (isOwner) {
+          var ownerActions = document.createElement('div');
+          ownerActions.className = 'rk-owner-actions';
+
+          var writeBtn = document.createElement('button');
+          writeBtn.type = 'button';
+          writeBtn.className = 'btn-crimson';
+          writeBtn.textContent = 'Write a New Verse';
+          writeBtn.addEventListener('click', function () { openLetterbox(null); });
+          ownerActions.appendChild(writeBtn);
+
+          var studioBtn = document.createElement('button');
+          studioBtn.type = 'button';
+          studioBtn.className = 'rk-edit-btn';
+          studioBtn.textContent = 'Edit Photo / Handle / Bio';
+          studioBtn.addEventListener('click', function () {
+            var trigger = document.getElementById('open-profile-drawer');
+            if (trigger) trigger.click();
+          });
+          ownerActions.appendChild(studioBtn);
+
+          profCard.appendChild(ownerActions);
+        }
+
+        main.appendChild(profCard);
+      } else {
+        var formSections = [
+          { code: 'ghazal', label: 'GHAZAL' },
+          { code: 'shayari', label: 'SHER' },
+          { code: 'nazm', label: 'NAZM' }
+        ];
+        var renderedAny = false;
+
+        formSections.forEach(function (fs) {
+          if (activePoetTab !== 'all' && activePoetTab !== fs.code) return;
+          var items = (poet.writings || []).filter(function (w) { return w.form_code === fs.code; });
+          if (items.length === 0) return;
+          renderedAny = true;
+          main.appendChild(buildRekhtaRowsGroup(poet, fs.label, items.length, items));
+        });
+
+        if (!renderedAny) {
+          var emptyBox = document.createElement('div');
+          emptyBox.className = 'rk-empty';
+          var emptyP = document.createElement('p');
+          emptyP.textContent = activePoetTab === 'all'
+            ? (isOwner
+                ? 'Your folio is quiet for now. Inscribe your first Ghazal, Sher, or Nazm to see it here.'
+                : (poet.pen_name || 'This poet') + ' has not published any writings yet.')
+            : 'No ' + activePoetTab.toUpperCase() + ' writings published by ' + (poet.pen_name || 'this poet') + ' yet.';
+          emptyBox.appendChild(emptyP);
+
+          if (isOwner) {
+            var ctaBtn = document.createElement('button');
+            ctaBtn.type = 'button';
+            ctaBtn.className = 'btn-crimson';
+            ctaBtn.textContent = 'Inscribe your first verse';
+            ctaBtn.addEventListener('click', function () {
+              openLetterbox(activePoetTab === 'all' ? null : activePoetTab);
+            });
+            emptyBox.appendChild(ctaBtn);
+          }
+
+          main.appendChild(emptyBox);
+        }
+      }
+
+      grid.appendChild(main);
+
+      // Right Rail: Return to Full Diwan + Index of Poets
+      var rail = document.createElement('aside');
+      rail.className = 'rk-rail';
+      rail.setAttribute('aria-label', 'Index of poets');
+
+      var backAllBtn = document.createElement('button');
+      backAllBtn.type = 'button';
+      backAllBtn.className = 'rk-rail-back';
+      backAllBtn.textContent = '← Return to Full Diwan';
+      backAllBtn.addEventListener('click', function () {
+        activeWriter = null;
+        searchQuery = '';
+        if (searchEl) searchEl.value = '';
+        hidePoetStage();
+        resetDiwanUrl(null);
+        updateSearchFloralMood();
+        renderFeed();
+      });
+      rail.appendChild(backAllBtn);
+
+      var railCard = document.createElement('div');
+      railCard.className = 'rk-rail-card';
+      var railHead = document.createElement('p');
+      railHead.className = 'rk-rail-title';
+      railHead.textContent = 'Index of Poets';
+      railCard.appendChild(railHead);
+
+      var railList = document.createElement('ul');
+      railList.className = 'rk-rail-list';
+
+      var activeNorm = normalizeHandleKey(poet.username || poet.pen_name);
+      var railEntries = POET_PROFILES.slice();
+      if (activeAuthSession && activeAuthSession.profile) {
+        var myProf = activeAuthSession.profile;
+        var hasMe = railEntries.some(function (e) {
+          return normalizeHandleKey(e.username) === normalizeHandleKey(myProf.username);
+        });
+        if (!hasMe) {
+          railEntries.unshift({ username: myProf.username, pen_name: myProf.pen_name });
+        }
+      }
+
+      railEntries.forEach(function (entry) {
+        var li = document.createElement('li');
+        var a = document.createElement('a');
+        var isCurrent = normalizeHandleKey(entry.username) === activeNorm;
+        a.className = 'rk-rail-link' + (isCurrent ? ' is-current' : '');
+        a.href = 'diwan.html?writer=' + encodeURIComponent(entry.username);
+        a.textContent = entry.pen_name;
+        li.appendChild(a);
+        railList.appendChild(li);
+      });
+
+      railCard.appendChild(railList);
+      rail.appendChild(railCard);
+      grid.appendChild(rail);
+      wrap.appendChild(grid);
+      return wrap;
+    }
+
     function renderPoetStage() {
       if (!poetStageEl) return;
       poetStageEl.innerHTML = '';
@@ -2217,12 +2672,14 @@
       if (loadMoreWrapEl) loadMoreWrapEl.hidden = true;
 
       if (selectedDetail) {
+        document.body.classList.add('is-poet-page');
         poetStageEl.appendChild(renderWritingDetailView());
         updateProgress();
         return;
       }
 
       if (!activePoetDossiers.length) {
+        document.body.classList.add('is-poet-page');
         var empty = document.createElement('div');
         empty.className = 'empty-state';
         var msg = document.createElement('p');
@@ -2232,6 +2689,14 @@
         return;
       }
 
+      if (activePoetDossiers.length === 1) {
+        document.body.classList.add('is-poet-page');
+        poetStageEl.appendChild(renderRekhtaPoetPage(activePoetDossiers[0]));
+        updateProgress();
+        return;
+      }
+
+      document.body.classList.remove('is-poet-page');
       var frag = document.createDocumentFragment();
       activePoetDossiers.forEach(function (poet) {
         frag.appendChild(createPoetDossierCard(poet));
@@ -2252,9 +2717,35 @@
       }).then(function (res) {
         if (mySeq !== poetRequestSeq) return;
 
-        // Explicit ?writer= mode always renders the poet dossier stage
+        // Explicit ?writer= mode always renders the Rekhta-style dedicated poet page
         if (modeOptions.username) {
-          activePoetDossiers = res.poets || [];
+          var foundPoets = (res.poets || []).map(mergeOwnerLocalWorksIntoPoet);
+
+          // If signed-in writer navigates to their own handle (even with minor punctuation diff), synthesize cleanly
+          if (!foundPoets.length && activeAuthSession && activeAuthSession.profile) {
+            var me = activeAuthSession.profile;
+            var targetKey = normalizeHandleKey(modeOptions.username);
+            if (
+              targetKey &&
+              (normalizeHandleKey(me.username) === targetKey ||
+               normalizeHandleKey(me.pen_name) === targetKey ||
+               normalizeHandleKey(me.username).indexOf(targetKey) === 0)
+            ) {
+              foundPoets = [mergeOwnerLocalWorksIntoPoet({
+                id: me.id,
+                username: me.username,
+                pen_name: me.pen_name,
+                avatar_url: me.avatar_url || null,
+                bio: me.bio || '',
+                is_verified: Boolean(me.is_verified),
+                created_at: me.created_at || null,
+                writings: []
+              })];
+            }
+          }
+
+          activePoetDossiers = foundPoets;
+          activePoetTab = formOpt || 'all';
           selectedDetail = null;
           if (writerBarEl && writerNameEl) {
             writerNameEl.textContent = activePoetDossiers.length === 1
@@ -2266,13 +2757,14 @@
           return;
         }
 
-        // General search (?q= / search box): if poets match by name, show poet dossiers (name + image + bio + list of writings ONLY)
+        // General search (?q= / search box): if poets match by name, show poet page (1 match) or dossier cards
         if (res.poets && res.poets.length > 0) {
-          activePoetDossiers = res.poets;
+          activePoetDossiers = res.poets.map(mergeOwnerLocalWorksIntoPoet);
+          activePoetTab = formOpt || 'all';
           selectedDetail = null;
           if (writerBarEl && writerNameEl) {
             writerNameEl.textContent = res.poets.length === 1
-              ? res.poets[0].pen_name
+              ? activePoetDossiers[0].pen_name
               : res.poets.length + ' poets matching “' + modeOptions.q + '”';
             writerBarEl.hidden = false;
           }

@@ -2743,21 +2743,31 @@ body::after {
   border-radius: 50%;
   display: grid;
   place-items: center;
-  background: rgba(59, 16, 22, 0.52);
+  overflow: hidden;
+  background: rgba(59, 16, 22, 0.72);
   backdrop-filter: blur(16px) saturate(140%);
   -webkit-backdrop-filter: blur(16px) saturate(140%);
-  border: 1px solid rgba(217, 138, 60, 0.36);
+  border: 1px solid rgba(217, 138, 60, 0.45);
   color: #F2ECE1;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1.15rem;
+  font-weight: 700;
   cursor: pointer;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45), 0 0 18px rgba(217, 138, 60, 0.14);
-  /* Hidden at rest; softly reveals when hovering top-left corner or focused */
-  opacity: 0.04;
-  transform: translate(-10px, -6px) scale(0.92);
-  transition: opacity 420ms var(--ease-editorial),
-              transform 450ms var(--ease-editorial),
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45), 0 0 18px rgba(217, 138, 60, 0.16);
+  opacity: 1;
+  transform: none;
+  transition: opacity 320ms var(--ease-editorial),
+              transform 320ms var(--ease-editorial),
               background 320ms,
               border-color 320ms,
               box-shadow 420ms var(--ease-editorial);
+}
+
+.profile-icon-btn img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
 }
 
 .profile-peek-zone:hover .profile-icon-btn,
@@ -3220,16 +3230,16 @@ html, body {
   text-align: center;
 }
 
-/* Touch devices (no hover): keep top-left profile subtly discoverable & tappable */
+/* Touch devices (no hover): keep top-left profile clearly visible & tappable */
 @media (hover: none), (pointer: coarse) {
   .profile-icon-btn {
-    opacity: 0.24;
-    transform: translate(0, 0) scale(0.96);
+    opacity: 1;
+    transform: none;
   }
   .profile-icon-btn:active,
   .profile-icon-btn[aria-expanded="true"] {
     opacity: 1;
-    transform: scale(1);
+    transform: scale(1.02);
   }
 }
 
@@ -4769,6 +4779,914 @@ html, body {
   font-style: italic;
   font-size: 0.88rem;
   color: var(--text-sepia);
+}
+
+/* --------------------------------------------------------------------------
+   25b. Always-Visible Left Sidebar Rail, My Poet Page Link & Parchment Theme
+   -------------------------------------------------------------------------- */
+@media (min-width: 861px) {
+  body.has-left-rail {
+    padding-left: 72px;
+  }
+
+  body.has-left-rail .topbar {
+    padding-left: 0;
+  }
+
+  body.has-left-rail .profile-peek-zone {
+    display: none;
+  }
+}
+
+.ls-rail {
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: 72px;
+  z-index: 435;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 1rem 0.45rem 1.1rem;
+  gap: 0.5rem;
+  background: linear-gradient(180deg, rgba(36, 12, 16, 0.96) 0%, rgba(18, 12, 10, 0.98) 100%);
+  border-right: 1px solid rgba(217, 138, 60, 0.28);
+  box-shadow: 6px 0 28px rgba(0, 0, 0, 0.42);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+.ls-rail-account,
+.ls-rail-btn {
+  position: relative;
+  width: 56px;
+  padding: 0.5rem 0.2rem;
+  border-radius: var(--radius-sharp);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-sepia);
+  text-decoration: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.28rem;
+  cursor: pointer;
+  transition: color 220ms, background 220ms, border-color 220ms, box-shadow 220ms;
+}
+
+.ls-rail-btn[hidden] {
+  display: none;
+}
+
+.ls-rail-btn svg {
+  width: 19px;
+  height: 19px;
+  flex-shrink: 0;
+}
+
+.ls-rail-account:hover,
+.ls-rail-btn:hover {
+  color: var(--text-ivory);
+  background: rgba(217, 138, 60, 0.14);
+  border-color: rgba(217, 138, 60, 0.26);
+}
+
+.ls-rail-btn.is-active {
+  color: var(--accent-marigold);
+  background: rgba(217, 138, 60, 0.14);
+  box-shadow: inset 3px 0 0 var(--accent-marigold);
+}
+
+.ls-rail-avatar {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1.15rem;
+  font-style: italic;
+  font-weight: 700;
+  color: #EFE6D5;
+  background: linear-gradient(145deg, #4B151D 0%, #1C0D0E 100%);
+  border: 1.5px solid rgba(217, 138, 60, 0.52);
+  box-shadow: 0 0 14px rgba(217, 138, 60, 0.16);
+}
+
+.ls-rail-avatar svg {
+  width: 18px;
+  height: 18px;
+}
+
+.ls-rail-account.is-signed-in .ls-rail-avatar {
+  border-color: var(--accent-marigold);
+}
+
+.ls-rail-status-dot {
+  position: absolute;
+  top: 7px;
+  right: 9px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: rgba(166, 150, 136, 0.45);
+  border: 1.5px solid #1C0D0E;
+}
+
+.ls-rail-account.is-signed-in .ls-rail-status-dot {
+  background: #8BC984;
+  box-shadow: 0 0 8px rgba(139, 201, 132, 0.65);
+}
+
+.ls-rail-label {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.ls-rail-divider {
+  width: 34px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(217, 138, 60, 0.42), transparent);
+  margin-block: 0.2rem;
+}
+
+.ls-rail-nav {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+  width: 100%;
+}
+
+.ls-rail-badge {
+  position: absolute;
+  top: 3px;
+  right: 6px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--accent-crimson);
+  color: #F2ECE1;
+  font-family: "Lora", Georgia, serif;
+  font-size: 0.62rem;
+  font-weight: 600;
+  line-height: 1;
+  border: 1px solid rgba(217, 138, 60, 0.48);
+}
+
+.ls-rail-badge[hidden] {
+  display: none;
+}
+
+.ls-rail-bottom {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.45rem;
+  width: 100%;
+  padding-top: 0.6rem;
+  border-top: 1px solid rgba(217, 138, 60, 0.18);
+}
+
+.ls-rail-write {
+  color: #F2ECE1;
+  background: rgba(184, 41, 36, 0.32);
+  border-color: rgba(184, 41, 36, 0.56);
+}
+
+.ls-rail-write:hover {
+  background: var(--accent-crimson);
+  border-color: var(--accent-marigold);
+  box-shadow: var(--glow-halation);
+}
+
+.ls-rail-expand svg {
+  transition: transform 280ms var(--ease-editorial);
+}
+
+.ls-rail.is-open .ls-rail-expand svg {
+  transform: rotate(180deg);
+}
+
+.ls-avatar-btn-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  margin-top: 0.35rem;
+}
+
+.ls-avatar-btn-row .ls-upload-btn {
+  margin-top: 0;
+}
+
+.ls-mypage-link {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--accent-marigold);
+  text-decoration: none;
+  border-bottom: 1px solid rgba(217, 138, 60, 0.48);
+  padding-bottom: 1px;
+  transition: color 220ms, border-color 220ms;
+}
+
+.ls-mypage-link:hover {
+  color: var(--text-ivory);
+  border-color: var(--accent-marigold);
+}
+
+/* Parchment Theme Support for Rail & Expanded Sidebar */
+:root[data-theme="parchment"] .ls-rail {
+  background: linear-gradient(180deg, #EFE6D5 0%, #E5D8C1 100%);
+  border-right-color: rgba(138, 104, 64, 0.32);
+  box-shadow: 6px 0 24px rgba(59, 16, 22, 0.14);
+}
+
+:root[data-theme="parchment"] .ls-rail-account,
+:root[data-theme="parchment"] .ls-rail-btn {
+  color: #5A493E;
+}
+
+:root[data-theme="parchment"] .ls-rail-account:hover,
+:root[data-theme="parchment"] .ls-rail-btn:hover {
+  color: var(--ink-dark);
+  background: rgba(184, 41, 36, 0.1);
+  border-color: rgba(184, 41, 36, 0.25);
+}
+
+:root[data-theme="parchment"] .ls-rail-btn.is-active {
+  color: var(--accent-crimson);
+  background: rgba(184, 41, 36, 0.12);
+  box-shadow: inset 3px 0 0 var(--accent-crimson);
+}
+
+:root[data-theme="parchment"] .ls-rail-status-dot {
+  border-color: #EFE6D5;
+}
+
+:root[data-theme="parchment"] .ls-rail-write {
+  color: #FFFDF8;
+  background: var(--accent-crimson);
+  border-color: var(--accent-crimson);
+}
+
+:root[data-theme="parchment"] .ls-rail-bottom {
+  border-top-color: rgba(138, 104, 64, 0.24);
+}
+
+:root[data-theme="parchment"] .ls-sidebar {
+  background-color: #EFE6D5;
+  background-image:
+    radial-gradient(90% 80% at 50% 0%, rgba(255, 250, 240, 0.56), transparent 72%),
+    radial-gradient(110% 110% at 50% 50%, transparent 62%, rgba(138, 104, 64, 0.14) 100%);
+  color: var(--ink-dark);
+  border-right-color: rgba(138, 104, 64, 0.34);
+  box-shadow: 24px 0 54px rgba(59, 16, 22, 0.22);
+}
+
+:root[data-theme="parchment"] .ls-title,
+:root[data-theme="parchment"] .ls-display-name,
+:root[data-theme="parchment"] .ls-work-title {
+  color: var(--ink-dark);
+}
+
+:root[data-theme="parchment"] .ls-kicker,
+:root[data-theme="parchment"] .ls-handle,
+:root[data-theme="parchment"] .ls-mypage-link,
+:root[data-theme="parchment"] .ls-write-btn,
+:root[data-theme="parchment"] .ls-work-wah {
+  color: var(--accent-crimson);
+}
+
+:root[data-theme="parchment"] .ls-tab {
+  color: #5A493E;
+}
+
+:root[data-theme="parchment"] .ls-tab:hover {
+  color: var(--ink-dark);
+}
+
+:root[data-theme="parchment"] .ls-tab.is-active {
+  color: var(--accent-crimson);
+  background: rgba(184, 41, 36, 0.1);
+  border-color: rgba(184, 41, 36, 0.36);
+}
+
+:root[data-theme="parchment"] .ls-guest-box,
+:root[data-theme="parchment"] .ls-work-card {
+  background: rgba(255, 250, 240, 0.82);
+  border-color: rgba(138, 104, 64, 0.28);
+}
+
+:root[data-theme="parchment"] .ls-username-wrap {
+  background: #FFFDF8;
+  border-color: rgba(138, 104, 64, 0.34);
+}
+
+:root[data-theme="parchment"] .ls-upload-btn {
+  color: var(--ink-dark);
+  background: rgba(184, 41, 36, 0.08);
+  border-color: rgba(184, 41, 36, 0.34);
+}
+
+:root[data-theme="parchment"] .ls-upload-btn:hover {
+  background: rgba(184, 41, 36, 0.16);
+}
+
+:root[data-theme="parchment"] .ls-mypage-link:hover {
+  color: var(--ink-dark);
+  border-color: var(--accent-crimson);
+}
+
+:root[data-theme="parchment"] .ls-availability.is-ok,
+:root[data-theme="parchment"] .ls-status-msg.is-ok {
+  color: #2D5A27;
+}
+
+:root[data-theme="parchment"] .ls-availability.is-taken,
+:root[data-theme="parchment"] .ls-status-msg.is-err,
+:root[data-theme="parchment"] .ls-work-remove {
+  color: #A6211C;
+}
+
+@media (max-width: 860px) {
+  .ls-rail {
+    display: none;
+  }
+
+  body.has-left-rail {
+    padding-left: 0;
+  }
+
+  body.has-left-rail .profile-peek-zone {
+    display: block;
+  }
+
+  .profile-icon-btn {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   26. Rekhta-Inspired Dedicated Poet Profile Page (Vintage Botanical Palette)
+   -------------------------------------------------------------------------- */
+body.is-poet-page .diwan-banner,
+body.is-poet-page .editorial-divider,
+body.is-poet-page #feed-header {
+  display: none;
+}
+
+body.is-poet-page #main-content.shell-narrow {
+  max-width: 1120px;
+}
+
+body.is-poet-page .feed-section {
+  margin-top: 0.65rem;
+}
+
+body.is-poet-page .poet-dossier-stage {
+  margin-top: 0.4rem;
+}
+
+.poet-portrait-xl {
+  width: 124px;
+  height: 124px;
+  border-width: 2px;
+  box-shadow:
+    0 0 0 5px rgba(15, 12, 10, 0.62),
+    0 0 0 6px rgba(217, 138, 60, 0.48),
+    0 18px 40px rgba(0, 0, 0, 0.58),
+    var(--glow-halation);
+}
+
+.poet-portrait-xl .poet-monogram {
+  font-size: 2.75rem;
+}
+
+.rk-page {
+  display: flex;
+  flex-direction: column;
+  animation: fadeSlideUp 420ms var(--ease-editorial) both;
+}
+
+/* Atmospheric Poet Hero Banner */
+.rk-hero {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--border-gold);
+  border-radius: var(--radius-sharp);
+  background: #140E0C;
+  box-shadow: var(--shadow-collage);
+}
+
+.rk-hero-bg {
+  position: absolute;
+  inset: -12px;
+  background-image:
+    linear-gradient(90deg, rgba(15, 10, 9, 0.92) 0%, rgba(28, 12, 14, 0.8) 54%, rgba(15, 10, 9, 0.88) 100%),
+    url("../assets/botanical-hero.jpg");
+  background-size: cover;
+  background-position: center;
+  filter: blur(2.5px) sepia(0.24) brightness(0.72);
+  transform: scale(1.04);
+  pointer-events: none;
+}
+
+.rk-hero-inner {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: clamp(1.35rem, 3.2vw, 2.3rem);
+  padding: clamp(1.75rem, 4vw, 2.75rem) clamp(1.4rem, 4vw, 2.8rem);
+}
+
+.rk-hero-copy {
+  min-width: 0;
+  flex: 1;
+}
+
+.rk-hero-title-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.65rem 0.95rem;
+}
+
+.rk-hero-name {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: clamp(1.95rem, 4.2vw, 2.85rem);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  line-height: 1.08;
+  color: #F6EFE2;
+}
+
+.rk-icon-btn,
+.rk-edit-btn {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 0.92rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #EFE6D5;
+  background: rgba(15, 12, 10, 0.48);
+  border: 1px solid rgba(217, 138, 60, 0.42);
+  border-radius: var(--radius-sharp);
+  padding: 0.3rem 0.72rem;
+  cursor: pointer;
+  transition: background 240ms, border-color 240ms, color 240ms;
+}
+
+.rk-icon-btn:hover,
+.rk-edit-btn:hover {
+  background: rgba(217, 138, 60, 0.2);
+  border-color: var(--accent-marigold);
+  color: #FFFFFF;
+}
+
+.rk-edit-btn {
+  border-color: rgba(184, 41, 36, 0.75);
+  background: rgba(184, 41, 36, 0.28);
+}
+
+.rk-hero-meta {
+  margin-top: 0.42rem;
+  font-family: "Lora", Georgia, serif;
+  font-size: 0.88rem;
+  letter-spacing: 0.02em;
+  color: var(--accent-marigold);
+}
+
+.rk-hero-bio {
+  margin-top: 0.72rem;
+  max-width: 66ch;
+  font-family: "Newsreader", "Lora", Georgia, serif;
+  font-size: 1.02rem;
+  line-height: 1.65;
+  color: #E3D7C8;
+}
+
+/* Rekhta Horizontal Underline Tabs Bar */
+.rk-tabs {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem 1.8rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 0 clamp(0.6rem, 2vw, 1.8rem);
+  background: rgba(59, 16, 22, 0.56);
+  border: 1px solid var(--border-gold);
+  border-top: 0;
+}
+
+.rk-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+:root[data-theme="parchment"] .rk-tabs {
+  background: rgba(239, 230, 213, 0.94);
+}
+
+.rk-tab {
+  position: relative;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.4rem;
+  padding: 0.98rem 0.2rem;
+  background: transparent;
+  border: 0;
+  border-bottom: 2.5px solid transparent;
+  color: var(--text-sepia);
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 0.98rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: color 220ms, border-color 220ms;
+}
+
+.rk-tab:hover {
+  color: var(--text-ivory);
+}
+
+.rk-tab.is-active {
+  color: var(--accent-marigold);
+  border-bottom-color: var(--accent-crimson);
+}
+
+:root[data-theme="parchment"] .rk-tab.is-active {
+  color: var(--accent-crimson);
+}
+
+.rk-tab-count {
+  font-size: 0.84rem;
+  font-weight: 600;
+  opacity: 0.85;
+}
+
+/* Two-Column Rekhta Body Layout */
+.rk-grid {
+  margin-top: 2.2rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 260px;
+  gap: clamp(1.8rem, 4vw, 3rem);
+  align-items: start;
+}
+
+.rk-main {
+  min-width: 0;
+}
+
+.rk-main-heading {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: clamp(1.75rem, 3.2vw, 2.3rem);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--text-ivory);
+}
+
+.rk-heading-rule {
+  display: block;
+  width: 38px;
+  height: 2px;
+  margin-top: 0.5rem;
+  margin-bottom: 1.85rem;
+  background: var(--accent-crimson);
+}
+
+.rk-group {
+  margin-bottom: 2.2rem;
+}
+
+.rk-group-head {
+  display: flex;
+  align-items: baseline;
+  gap: 0.55rem;
+  padding-bottom: 0.55rem;
+  border-bottom: 1px solid rgba(217, 138, 60, 0.28);
+}
+
+.rk-group-title {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1.24rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent-marigold);
+}
+
+:root[data-theme="parchment"] .rk-group-title {
+  color: var(--accent-crimson);
+}
+
+.rk-group-count {
+  font-family: "Lora", serif;
+  font-size: 0.88rem;
+  color: var(--text-sepia);
+}
+
+.rk-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.rk-item {
+  border-bottom: 1px solid rgba(242, 236, 225, 0.1);
+}
+
+:root[data-theme="parchment"] .rk-item {
+  border-bottom-color: rgba(59, 16, 22, 0.14);
+}
+
+.rk-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem 0.55rem;
+  background: transparent;
+  border: 0;
+  text-align: left;
+  color: var(--text-ivory);
+  cursor: pointer;
+  transition: background 240ms, padding-left 260ms var(--ease-editorial), color 220ms;
+}
+
+.rk-row:hover,
+.rk-row:focus-visible {
+  background: rgba(217, 138, 60, 0.1);
+  padding-left: 0.9rem;
+  outline: none;
+}
+
+.rk-row-left {
+  display: flex;
+  align-items: center;
+  gap: 0.82rem;
+  min-width: 0;
+  flex: 1;
+}
+
+.rk-row-mark {
+  color: var(--accent-crimson);
+  font-size: 0.9rem;
+  flex-shrink: 0;
+}
+
+.rk-row-title {
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rk-row-title.script-ro {
+  font-family: "Newsreader", "Cormorant Garamond", Georgia, serif;
+  font-size: 1.12rem;
+}
+
+.rk-row-title.script-hi {
+  font-size: 1.12rem;
+}
+
+.rk-row-title.script-ur {
+  font-size: 1.2rem;
+  line-height: 2;
+}
+
+.rk-row-right {
+  display: flex;
+  align-items: center;
+  gap: 0.95rem;
+  flex-shrink: 0;
+}
+
+.rk-row-wah {
+  font-family: "Cormorant Garamond", serif;
+  font-size: 0.95rem;
+  color: var(--text-sepia);
+}
+
+.rk-row-cta {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-style: italic;
+  font-weight: 600;
+  font-size: 0.98rem;
+  color: var(--accent-marigold);
+}
+
+:root[data-theme="parchment"] .rk-row-cta {
+  color: var(--accent-crimson);
+}
+
+.rk-profile-card {
+  padding: 1.6rem 1.5rem;
+  border: 1px solid var(--border-gold);
+  background: rgba(59, 16, 22, 0.34);
+  display: flex;
+  flex-direction: column;
+  gap: 1.35rem;
+}
+
+:root[data-theme="parchment"] .rk-profile-card {
+  background: rgba(245, 239, 226, 0.85);
+}
+
+.rk-profile-bio {
+  font-family: "Newsreader", "Lora", Georgia, serif;
+  font-size: 1.06rem;
+  line-height: 1.78;
+  color: var(--text-ivory);
+}
+
+.rk-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.rk-stat-box {
+  padding: 0.85rem 0.65rem;
+  border: 1px solid rgba(217, 138, 60, 0.24);
+  background: rgba(15, 12, 10, 0.34);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+:root[data-theme="parchment"] .rk-stat-box {
+  background: rgba(255, 250, 240, 0.8);
+}
+
+.rk-stat-val {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1.65rem;
+  font-weight: 700;
+  color: var(--accent-marigold);
+  line-height: 1.1;
+}
+
+:root[data-theme="parchment"] .rk-stat-val {
+  color: var(--accent-crimson);
+}
+
+.rk-stat-lbl {
+  font-size: 0.74rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-sepia);
+}
+
+.rk-owner-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.rk-empty {
+  padding: 2.2rem 1.4rem;
+  border: 1px dashed rgba(217, 138, 60, 0.34);
+  background: rgba(59, 16, 22, 0.2);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.1rem;
+  color: var(--text-sepia);
+  font-style: italic;
+}
+
+/* Right Editorial Rail: Index of Poets */
+.rk-rail {
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+}
+
+.rk-rail-back {
+  width: 100%;
+  padding: 0.65rem 0.9rem;
+  border: 1px solid rgba(217, 138, 60, 0.34);
+  background: rgba(59, 16, 22, 0.36);
+  color: var(--accent-marigold);
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1rem;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  transition: background 220ms, border-color 220ms;
+}
+
+.rk-rail-back:hover {
+  background: rgba(217, 138, 60, 0.14);
+  border-color: var(--accent-marigold);
+}
+
+.rk-rail-card {
+  border: 1px solid rgba(217, 138, 60, 0.24);
+  background: rgba(59, 16, 22, 0.26);
+  padding: 1rem 0;
+}
+
+:root[data-theme="parchment"] .rk-rail-card {
+  background: rgba(245, 239, 226, 0.78);
+}
+
+.rk-rail-title {
+  padding: 0 1rem 0.65rem;
+  margin-bottom: 0.35rem;
+  border-bottom: 1px solid rgba(217, 138, 60, 0.22);
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 0.84rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--accent-marigold);
+}
+
+:root[data-theme="parchment"] .rk-rail-title {
+  color: var(--accent-crimson);
+}
+
+.rk-rail-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.rk-rail-link {
+  display: block;
+  padding: 0.56rem 1rem;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1.04rem;
+  font-weight: 600;
+  color: var(--text-ivory);
+  text-decoration: none;
+  border-left: 2px solid transparent;
+  transition: background 200ms, color 200ms, border-color 200ms;
+}
+
+.rk-rail-link:hover {
+  background: rgba(217, 138, 60, 0.1);
+  color: var(--accent-marigold);
+}
+
+.rk-rail-link.is-current {
+  background: rgba(184, 41, 36, 0.2);
+  border-left-color: var(--accent-crimson);
+  color: var(--accent-marigold);
+}
+
+@media (max-width: 860px) {
+  .rk-grid {
+    grid-template-columns: 1fr;
+    gap: 2rem;
+  }
+}
+
+@media (max-width: 640px) {
+  .rk-hero-inner {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1rem;
+  }
+
+  .poet-portrait-xl {
+    width: 92px;
+    height: 92px;
+  }
+
+  .rk-stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .rk-row-title {
+    white-space: normal;
+  }
 }
 
 @media (max-width: 640px) {

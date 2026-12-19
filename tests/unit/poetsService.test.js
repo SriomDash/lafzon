@@ -234,3 +234,58 @@ test('searchPoetsWithWritingsIndex wraps Supabase query errors into DatabaseErro
     failSingleWorks.restore();
   }
 });
+
+test('searchPoetsWithWritingsIndex resolves normalized handles, includes real 0-work writers in ?q=, and returns per-poet counts', async () => {
+  const sriomProfile = {
+    id: 'p-sriom',
+    username: 'sriomdash04_0113',
+    pen_name: 'sriom.dash04',
+    avatar_url: 'https://lh3.googleusercontent.com/sriom.jpg',
+    bio: 'A new writer',
+    is_verified: false,
+    created_at: '2026-12-19T14:41:01Z'
+  };
+  const dummyReader = {
+    id: 'p-reader',
+    username: 'reader_09_abcd',
+    pen_name: 'Reader 9',
+    avatar_url: null,
+    bio: '',
+    is_verified: false
+  };
+
+  let profilesCall = 0;
+  const fallbackMock = loadServiceWithMockClient((table) => {
+    if (table === 'profiles') {
+      profilesCall += 1;
+      // First call (exact ilike) misses; second call (candidate fallback) returns sriom + dummy reader
+      if (profilesCall === 1) return createChain({ data: null, error: null });
+      return createChain({ data: [dummyReader, sriomProfile], error: null });
+    }
+    return createChain({ data: [], error: null });
+  });
+
+  try {
+    const res = await fallbackMock.service.searchPoetsWithWritingsIndex({ username: 'sriom_dash04' });
+    assert.equal(res.poet.pen_name, 'sriom.dash04');
+    assert.equal(res.poet.username, 'sriomdash04_0113');
+    assert.equal(res.poet.created_at, '2026-12-19T14:41:01Z');
+    assert.deepEqual(res.poet.counts, { all: 0, ghazal: 0, shayari: 0, nazm: 0 });
+  } finally {
+    fallbackMock.restore();
+  }
+
+  // In ?q= search, real 0-work writer appears while reader_* dummy accounts stay excluded
+  const searchMock = loadServiceWithMockClient((table) => {
+    if (table === 'profiles') return createChain({ data: [dummyReader, sriomProfile], error: null });
+    return createChain({ data: [], error: null });
+  });
+  try {
+    const res = await searchMock.service.searchPoetsWithWritingsIndex({ q: 'sriom' });
+    assert.equal(res.poets.length, 1);
+    assert.equal(res.poets[0].pen_name, 'sriom.dash04');
+    assert.deepEqual(res.poets[0].counts, { all: 0, ghazal: 0, shayari: 0, nazm: 0 });
+  } finally {
+    searchMock.restore();
+  }
+});

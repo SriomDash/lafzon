@@ -193,6 +193,16 @@
     return 'diwan.html';
   }
 
+  function buildMyPoetPageHref(profile) {
+    if (profile && profile.username) {
+      return 'diwan.html?writer=' + encodeURIComponent(profile.username);
+    }
+    if (profile && profile.pen_name) {
+      return 'diwan.html?writer=' + encodeURIComponent(profile.pen_name);
+    }
+    return 'diwan.html';
+  }
+
   /**
    * Mounts the Left Sliding Profile Studio Sidebar into the active document.
    * Intercepts the top-left profile button cleanly without altering unrelated app logic.
@@ -208,6 +218,76 @@
     var usernameTimer = null;
     var usernameReqSeq = 0;
     var usernameAvailable = true;
+    var lastLoadedToken = '';
+
+    document.body.classList.add('has-left-rail');
+
+    // Build Always-Visible Left Sidebar Rail (desktop dock)
+    var rail = document.createElement('nav');
+    rail.className = 'ls-rail';
+    rail.id = 'lafzon-left-rail';
+    rail.setAttribute('aria-label', 'Writer sidebar navigation');
+    rail.innerHTML = [
+      '<button class="ls-rail-account" id="ls-rail-account" type="button" data-ls-rail="profile" title="Writer Profile Studio">',
+      '  <span class="ls-rail-avatar" id="ls-rail-avatar" aria-hidden="true">',
+      '    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">',
+      '      <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>',
+      '      <circle cx="12" cy="7" r="4"></circle>',
+      '    </svg>',
+      '  </span>',
+      '  <span class="ls-rail-status-dot" aria-hidden="true"></span>',
+      '  <span class="ls-rail-label" id="ls-rail-account-label">Sign in</span>',
+      '</button>',
+      '<span class="ls-rail-divider" aria-hidden="true"></span>',
+      '<div class="ls-rail-nav">',
+      '  <button class="ls-rail-btn is-active" type="button" data-ls-rail="profile" title="Profile">',
+      '    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">',
+      '      <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>',
+      '      <circle cx="12" cy="7" r="4"></circle>',
+      '    </svg>',
+      '    <span class="ls-rail-label">Profile</span>',
+      '  </button>',
+      '  <button class="ls-rail-btn" type="button" data-ls-rail="published" title="Published works">',
+      '    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">',
+      '      <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>',
+      '      <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>',
+      '    </svg>',
+      '    <span class="ls-rail-badge" id="ls-rail-pub-badge" hidden>0</span>',
+      '    <span class="ls-rail-label">Works</span>',
+      '  </button>',
+      '  <button class="ls-rail-btn" type="button" data-ls-rail="saved" title="Saved writings">',
+      '    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">',
+      '      <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>',
+      '    </svg>',
+      '    <span class="ls-rail-badge" id="ls-rail-saved-badge" hidden>0</span>',
+      '    <span class="ls-rail-label">Saved</span>',
+      '  </button>',
+      '  <a class="ls-rail-btn" id="ls-rail-mypage" href="diwan.html" title="My Poet Page" hidden>',
+      '    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">',
+      '      <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>',
+      '      <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>',
+      '    </svg>',
+      '    <span class="ls-rail-label">My Page</span>',
+      '  </a>',
+      '</div>',
+      '<div class="ls-rail-bottom">',
+      '  <button class="ls-rail-btn ls-rail-write" type="button" data-open-letterbox title="Inscribe a new verse">',
+      '    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">',
+      '      <path d="M12 19l7-7 3 3-7 7-3-3z"></path>',
+      '      <path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"></path>',
+      '      <path d="M2 2l7.586 7.586"></path>',
+      '    </svg>',
+      '    <span class="ls-rail-label">Write</span>',
+      '  </button>',
+      '  <button class="ls-rail-btn ls-rail-expand" id="ls-rail-toggle" type="button" aria-expanded="false" aria-controls="lafzon-left-sidebar" title="Expand Writer Studio sidebar">',
+      '    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">',
+      '      <polyline points="13 17 18 12 13 7"></polyline>',
+      '      <polyline points="6 17 11 12 6 7"></polyline>',
+      '    </svg>',
+      '    <span class="ls-rail-label">Open</span>',
+      '  </button>',
+      '</div>'
+    ].join('\n');
 
     // Build Left Sliding Sidebar DOM
     var backdrop = document.createElement('div');
@@ -254,7 +334,10 @@
       '        <div class="ls-avatar-actions">',
       '          <p class="ls-display-name" id="ls-display-name">Writer</p>',
       '          <p class="ls-handle" id="ls-handle">@writer</p>',
-      '          <label class="ls-upload-btn" for="ls-avatar-input">Upload photo</label>',
+      '          <div class="ls-avatar-btn-row">',
+      '            <label class="ls-upload-btn" for="ls-avatar-input">Upload photo</label>',
+      '            <a class="ls-mypage-link" id="ls-mypage-link" href="diwan.html">View My Poet Page →</a>',
+      '          </div>',
       '          <input class="sr-only" id="ls-avatar-input" type="file" accept="image/jpeg,image/png,image/webp,image/gif">',
       '        </div>',
       '      </div>',
@@ -290,8 +373,20 @@
       '</div>'
     ].join('\n');
 
+    document.body.appendChild(rail);
     document.body.appendChild(backdrop);
     document.body.appendChild(aside);
+
+    var railAccountBtn = rail.querySelector('#ls-rail-account');
+    var railAvatarEl = rail.querySelector('#ls-rail-avatar');
+    var railAccountLabel = rail.querySelector('#ls-rail-account-label');
+    var railPubBadge = rail.querySelector('#ls-rail-pub-badge');
+    var railSavedBadge = rail.querySelector('#ls-rail-saved-badge');
+    var railMyPageLink = rail.querySelector('#ls-rail-mypage');
+    var railToggleBtn = rail.querySelector('#ls-rail-toggle');
+    var railNavBtns = Array.prototype.slice.call(rail.querySelectorAll('[data-ls-rail]'));
+    var existingTrigger = document.getElementById('open-profile-drawer');
+    var defaultTriggerHtml = existingTrigger ? existingTrigger.innerHTML : '';
 
     var closeBtn = aside.querySelector('#ls-close-btn');
     var tabs = Array.prototype.slice.call(aside.querySelectorAll('.ls-tab'));
@@ -302,6 +397,7 @@
     var avatarFrame = aside.querySelector('#ls-avatar-frame');
     var avatarInput = aside.querySelector('#ls-avatar-input');
     var avatarStatus = aside.querySelector('#ls-avatar-status');
+    var myPageLink = aside.querySelector('#ls-mypage-link');
     var displayNameEl = aside.querySelector('#ls-display-name');
     var handleEl = aside.querySelector('#ls-handle');
     var identityForm = aside.querySelector('#ls-identity-form');
@@ -341,6 +437,78 @@
       } else {
         avatarFrame.textContent = name.charAt(0).toUpperCase();
       }
+    }
+
+    function renderRailAvatar(profile, signedIn) {
+      if (!railAvatarEl) return;
+      railAvatarEl.innerHTML = '';
+      if (!signedIn) {
+        railAvatarEl.innerHTML = [
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">',
+          '  <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>',
+          '  <circle cx="12" cy="7" r="4"></circle>',
+          '</svg>'
+        ].join('');
+        return;
+      }
+      var name = (profile && profile.pen_name) || 'L';
+      if (profile && profile.avatar_url) {
+        var img = document.createElement('img');
+        img.className = 'ls-avatar-img';
+        img.src = profile.avatar_url;
+        img.alt = name;
+        img.referrerPolicy = 'no-referrer';
+        img.addEventListener('error', function () {
+          railAvatarEl.textContent = name.charAt(0).toUpperCase();
+        });
+        railAvatarEl.appendChild(img);
+      } else {
+        railAvatarEl.textContent = name.charAt(0).toUpperCase();
+      }
+    }
+
+    function syncMobileTrigger(profile, signedIn) {
+      if (!existingTrigger) return;
+      existingTrigger.classList.toggle('is-authenticated', signedIn);
+      if (!signedIn) {
+        existingTrigger.innerHTML = defaultTriggerHtml;
+        existingTrigger.title = 'Sign in · Personal Profile';
+        return;
+      }
+      var name = (profile && profile.pen_name) || 'Writer';
+      existingTrigger.title = name + ' · Writer Profile';
+      existingTrigger.innerHTML = '';
+      if (profile && profile.avatar_url) {
+        var img = document.createElement('img');
+        img.className = 'ls-avatar-img';
+        img.src = profile.avatar_url;
+        img.alt = name;
+        img.referrerPolicy = 'no-referrer';
+        img.addEventListener('error', function () {
+          existingTrigger.textContent = name.charAt(0).toUpperCase();
+        });
+        existingTrigger.appendChild(img);
+      } else {
+        existingTrigger.textContent = name.charAt(0).toUpperCase();
+      }
+    }
+
+    function updateRailBadges(pubTotal, savedTotal) {
+      if (railPubBadge && typeof pubTotal === 'number') {
+        railPubBadge.textContent = String(pubTotal);
+        railPubBadge.hidden = pubTotal <= 0;
+      }
+      if (railSavedBadge && typeof savedTotal === 'number') {
+        railSavedBadge.textContent = String(savedTotal);
+        railSavedBadge.hidden = savedTotal <= 0;
+      }
+    }
+
+    function syncRailActiveTab(tabName) {
+      railNavBtns.forEach(function (btn) {
+        if (!btn.classList.contains('ls-rail-btn')) return;
+        btn.classList.toggle('is-active', btn.dataset.lsRail === tabName);
+      });
     }
 
     function renderWorksList(container, items, emptyText, options) {
@@ -407,14 +575,28 @@
     function syncProfileUI() {
       var session = getStoredSession();
       var profile = session && session.profile ? session.profile : null;
-      var signedIn = Boolean(profile && getAuthToken());
+      var token = getAuthToken();
+      var signedIn = Boolean(profile && token);
+      var myPageHref = buildMyPoetPageHref(profile);
 
       guestBox.hidden = signedIn;
       authContent.hidden = !signedIn;
+      renderRailAvatar(profile, signedIn);
+      syncMobileTrigger(profile, signedIn);
+
+      if (railAccountBtn) railAccountBtn.classList.toggle('is-signed-in', signedIn);
+      if (railAccountLabel) railAccountLabel.textContent = signedIn ? 'Studio' : 'Sign in';
+      if (railMyPageLink) {
+        railMyPageLink.hidden = !signedIn;
+        railMyPageLink.href = myPageHref;
+      }
+      if (myPageLink) myPageLink.href = myPageHref;
 
       if (!signedIn) {
+        lastLoadedToken = '';
         pubCount.textContent = '0';
         savedCount.textContent = '0';
+        updateRailBadges(0, 0);
         renderWorksList(pubList, [], 'Sign in with Google to view your published writings.');
         renderWorksList(savedList, [], 'Sign in with Google to view your saved writings.');
         return;
@@ -426,6 +608,24 @@
       if (document.activeElement !== usernameInput) usernameInput.value = profile.username || '';
       if (document.activeElement !== pennameInput) pennameInput.value = profile.pen_name || '';
       if (document.activeElement !== bioInput) bioInput.value = profile.bio || '';
+
+      if (canUseApi && token !== lastLoadedToken) {
+        lastLoadedToken = token;
+        api.getPublishedWorks()
+          .then(function (data) {
+            var total = (data && data.items ? data.items.length : 0);
+            pubCount.textContent = String(total);
+            updateRailBadges(total, undefined);
+          })
+          .catch(function () {});
+        api.getSavedWorks()
+          .then(function (data) {
+            var total = (data && data.items ? data.items.length : 0);
+            savedCount.textContent = String(total);
+            updateRailBadges(undefined, total);
+          })
+          .catch(function () {});
+      }
     }
 
     function loadPublishedTab() {
@@ -435,6 +635,7 @@
         .then(function (data) {
           var items = (data && data.items) || [];
           pubCount.textContent = String(items.length);
+          updateRailBadges(items.length, undefined);
           renderWorksList(pubList, items, 'You have not published any writings yet. Tap “Write a new verse” to begin.');
         })
         .catch(function () {
@@ -449,6 +650,7 @@
         .then(function (data) {
           var items = (data && data.items) || [];
           savedCount.textContent = String(items.length);
+          updateRailBadges(undefined, items.length);
           if (savedNote) {
             savedNote.textContent = data && data.source === 'work_wahs'
               ? 'Showing verses you applauded (Wah) on lafzon.'
@@ -471,6 +673,7 @@
       panels.forEach(function (p) {
         p.hidden = p.dataset.lsPanel !== tabName;
       });
+      syncRailActiveTab(tabName);
       if (tabName === 'published') loadPublishedTab();
       if (tabName === 'saved') loadSavedTab();
     }
@@ -482,6 +685,8 @@
       aside.setAttribute('aria-hidden', 'false');
       backdrop.classList.add('is-open');
       backdrop.setAttribute('aria-hidden', 'false');
+      rail.classList.add('is-open');
+      if (railToggleBtn) railToggleBtn.setAttribute('aria-expanded', 'true');
       document.body.style.overflow = 'hidden';
       if (getAuthToken() && canUseApi) {
         loadPublishedTab();
@@ -495,11 +700,12 @@
       aside.setAttribute('aria-hidden', 'true');
       backdrop.classList.remove('is-open');
       backdrop.setAttribute('aria-hidden', 'true');
+      rail.classList.remove('is-open');
+      if (railToggleBtn) railToggleBtn.setAttribute('aria-expanded', 'false');
       document.body.style.overflow = '';
     }
 
     // Intercept top-left profile button to open the new Left Sliding Sidebar
-    var existingTrigger = document.getElementById('open-profile-drawer');
     if (existingTrigger) {
       existingTrigger.addEventListener('click', function (e) {
         e.preventDefault();
@@ -508,14 +714,44 @@
       }, true);
     }
 
+    railNavBtns.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        openSidebar(btn.dataset.lsRail);
+      });
+    });
+
+    if (railToggleBtn) {
+      railToggleBtn.addEventListener('click', function () {
+        if (aside.classList.contains('is-open')) {
+          closeSidebar();
+        } else {
+          openSidebar(activeTab);
+        }
+      });
+    }
+
     closeBtn.addEventListener('click', closeSidebar);
     backdrop.addEventListener('click', closeSidebar);
     tabs.forEach(function (t) {
       t.addEventListener('click', function () { switchTab(t.dataset.lsTab); });
     });
 
+    function triggerPageLetterbox() {
+      closeSidebar();
+      var candidates = Array.prototype.slice.call(document.querySelectorAll('[data-open-letterbox]'));
+      var externalBtn = candidates.find(function (el) {
+        return !rail.contains(el) && !aside.contains(el);
+      });
+      if (externalBtn) externalBtn.click();
+    }
+
+    var railWriteBtn = rail.querySelector('.ls-rail-write');
+    if (railWriteBtn) {
+      railWriteBtn.addEventListener('click', triggerPageLetterbox);
+    }
+
     if (writeBtn) {
-      writeBtn.addEventListener('click', closeSidebar);
+      writeBtn.addEventListener('click', triggerPageLetterbox);
     }
 
     if (googleBtn && authClient) {
@@ -605,6 +841,7 @@
         .then(function (res) {
           if (res && res.profile) {
             renderAvatar(res.profile);
+            syncProfileUI();
           }
           setStatus(avatarStatus, 'Portrait updated ✓', 'ok');
         })
@@ -631,6 +868,13 @@
       }
     });
 
+    window.addEventListener('lafzon:auth-changed', syncProfileUI);
+    window.addEventListener('storage', function (e) {
+      if (!e || e.key === AUTH_TOKEN_KEY || e.key === AUTH_SESSION_KEY) {
+        syncProfileUI();
+      }
+    });
+
     syncProfileUI();
     return { open: openSidebar, close: closeSidebar, switchTab: switchTab, sync: syncProfileUI };
   }
@@ -647,6 +891,7 @@
     createSidebarApiClient: createSidebarApiClient,
     formatFormLabel: formatFormLabel,
     buildWorkHref: buildWorkHref,
+    buildMyPoetPageHref: buildMyPoetPageHref,
     mountProfileSidebar: mountProfileSidebar
   };
 });

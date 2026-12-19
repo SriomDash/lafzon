@@ -26,6 +26,18 @@ test('profileSidebar helpers format labels and canonical work links cleanly', ()
     sidebar.buildWorkHref({ id: 'w-99' }),
     'diwan.html?post=w-99'
   );
+  assert.equal(
+    sidebar.buildMyPoetPageHref({ username: 'sriomdash04_0113', pen_name: 'sriom.dash04' }),
+    'diwan.html?writer=sriomdash04_0113'
+  );
+  assert.equal(
+    sidebar.buildMyPoetPageHref({ pen_name: 'Mirza Ghalib' }),
+    'diwan.html?writer=Mirza%20Ghalib'
+  );
+  assert.equal(
+    sidebar.buildMyPoetPageHref(null),
+    'diwan.html'
+  );
 });
 
 test('createSidebarApiClient checks username, updates identity + token, uploads avatar, and manages saved works', async () => {

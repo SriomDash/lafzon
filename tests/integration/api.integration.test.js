@@ -208,6 +208,17 @@ test('GET /api/poets returns poet name, image, bio & writing titles (no body) an
 
   // 6. Verify poet writings index carries canonical share_url while still omitting body
   assert.ok(ghalib.writings.every((w) => /^https:\/\/lafzon\.in\/mirza-ghalib\/(ghazal|nazm|sher)\/.+$/.test(w.share_url)));
+
+  // 7. Verify per-poet counts match ONLY that poet's own writings (never site-wide totals)
+  assert.ok(ghalib.counts && ghalib.counts.all === ghalib.writings.length);
+  assert.equal(ghalib.counts.ghazal + ghalib.counts.shayari + ghalib.counts.nazm, ghalib.counts.all);
+
+  // 8. Normalized handle lookup resolves sriom_dash04 -> sriom.dash04 (sriomdash04_0113) with accurate counts
+  const rSriom = await invokeHandler(poetsRoute, { url: '/api/poets?username=sriom_dash04', ip: '203.0.113.107' });
+  assert.equal(rSriom.status, 200);
+  assertCommonContract(rSriom, 'GET /api/poets?username=sriom_dash04');
+  assert.equal(rSriom.body.data.poet.pen_name, 'sriom.dash04');
+  assert.equal(rSriom.body.data.poet.counts.all, rSriom.body.data.poet.writings.length);
 });
 
 test('Canonical unique share URLs resolve cleanly via GET /api/work?poet&type&title across ghazal, nazm, and sher', async () => {
