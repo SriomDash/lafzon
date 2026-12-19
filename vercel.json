@@ -3,6 +3,10 @@
   "trailingSlash": false,
   "rewrites": [
     {
+      "source": "/api/(.*)",
+      "destination": "/api/index?__route=$1"
+    },
+    {
       "source": "/:poet/ghazal/:title",
       "destination": "/diwan"
     },

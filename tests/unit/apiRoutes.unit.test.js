@@ -4,22 +4,22 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 
 const { invokeHandler } = require('../helpers/httpMock');
-const worksRoute = require('../../api/works');
-const workRoute = require('../../api/work');
-const searchRoute = require('../../api/search');
-const writersRoute = require('../../api/writers');
-const showcasesRoute = require('../../api/showcases');
-const poetsRoute = require('../../api/poets');
-const authConfigRoute = require('../../api/auth/config');
-const authSessionRoute = require('../../api/auth/session');
-const authMeRoute = require('../../api/auth/me');
-const authProfileRoute = require('../../api/auth/profile');
-const authLogoutRoute = require('../../api/auth/logout');
-const profileCheckRoute = require('../../api/profile/check-username');
-const profileIdentityRoute = require('../../api/profile/identity');
-const profileAvatarRoute = require('../../api/profile/avatar');
-const profileWorksRoute = require('../../api/profile/works');
-const profileSavedRoute = require('../../api/profile/saved');
+const worksRoute = require('../../lib/routes/works');
+const workRoute = require('../../lib/routes/work');
+const searchRoute = require('../../lib/routes/search');
+const writersRoute = require('../../lib/routes/writers');
+const showcasesRoute = require('../../lib/routes/showcases');
+const poetsRoute = require('../../lib/routes/poets');
+const authConfigRoute = require('../../lib/routes/auth/config');
+const authSessionRoute = require('../../lib/routes/auth/session');
+const authMeRoute = require('../../lib/routes/auth/me');
+const authProfileRoute = require('../../lib/routes/auth/profile');
+const authLogoutRoute = require('../../lib/routes/auth/logout');
+const profileCheckRoute = require('../../lib/routes/profile/check-username');
+const profileIdentityRoute = require('../../lib/routes/profile/identity');
+const profileAvatarRoute = require('../../lib/routes/profile/avatar');
+const profileWorksRoute = require('../../lib/routes/profile/works');
+const profileSavedRoute = require('../../lib/routes/profile/saved');
 
 /**
  * Independent validation & contract unit tests across all GET API routes.

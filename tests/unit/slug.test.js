@@ -98,11 +98,13 @@ test('vercel.json rewrites route ghazal, nazm, sher, and shayari cleanly under c
 
   assert.equal(config.cleanUrls, true);
   assert.ok(Array.isArray(config.rewrites));
-  const sources = config.rewrites.map((r) => r.source);
+  const bySource = new Map(config.rewrites.map((r) => [r.source, r.destination]));
+  assert.equal(bySource.get('/api/(.*)'), '/api/index?__route=$1');
   for (const expected of ['/:poet/ghazal/:title', '/:poet/nazm/:title', '/:poet/sher/:title', '/:poet/shayari/:title']) {
-    assert.ok(sources.includes(expected), `Missing Vercel rewrite for ${expected}`);
-  }
-  for (const rule of config.rewrites) {
-    assert.equal(rule.destination, '/diwan', 'With cleanUrls: true, Vercel rewrite destination must be "/diwan" (not .html)');
+    assert.equal(
+      bySource.get(expected),
+      '/diwan',
+      `With cleanUrls: true, Vercel rewrite destination for ${expected} must be "/diwan" (not .html)`
+    );
   }
 });

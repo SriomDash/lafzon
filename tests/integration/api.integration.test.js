@@ -8,21 +8,22 @@ const { signSessionJwt, SESSION_COOKIE_NAME } = require('../../lib/jwt');
 const { invokeHandler } = require('../helpers/httpMock');
 const apiClient = require('../../js/apiClient');
 
-const healthRoute = require('../../api/health');
-const showcasesRoute = require('../../api/showcases');
-const worksRoute = require('../../api/works');
-const workRoute = require('../../api/work');
-const searchRoute = require('../../api/search');
-const writersRoute = require('../../api/writers');
-const poetsRoute = require('../../api/poets');
-const authConfigRoute = require('../../api/auth/config');
-const authMeRoute = require('../../api/auth/me');
-const authProfileRoute = require('../../api/auth/profile');
-const authLogoutRoute = require('../../api/auth/logout');
-const profileCheckRoute = require('../../api/profile/check-username');
-const profileIdentityRoute = require('../../api/profile/identity');
-const profileWorksRoute = require('../../api/profile/works');
-const profileSavedRoute = require('../../api/profile/saved');
+const apiRouter = require('../../api/index');
+const healthRoute = require('../../lib/routes/health');
+const showcasesRoute = require('../../lib/routes/showcases');
+const worksRoute = require('../../lib/routes/works');
+const workRoute = require('../../lib/routes/work');
+const searchRoute = require('../../lib/routes/search');
+const writersRoute = require('../../lib/routes/writers');
+const poetsRoute = require('../../lib/routes/poets');
+const authConfigRoute = require('../../lib/routes/auth/config');
+const authMeRoute = require('../../lib/routes/auth/me');
+const authProfileRoute = require('../../lib/routes/auth/profile');
+const authLogoutRoute = require('../../lib/routes/auth/logout');
+const profileCheckRoute = require('../../lib/routes/profile/check-username');
+const profileIdentityRoute = require('../../lib/routes/profile/identity');
+const profileWorksRoute = require('../../lib/routes/profile/works');
+const profileSavedRoute = require('../../lib/routes/profile/saved');
 
 const MAX_LATENCY_MS = Number.parseInt(process.env.LAFZON_MAX_LATENCY_MS || '15000', 10);
 const COLD_START_LATENCY_MS = Math.max(MAX_LATENCY_MS, 25000);
@@ -467,6 +468,23 @@ test('SOLID Profile Studio APIs: username availability, conflict 409, published 
   assertCommonContract(rSaved, 'GET /api/profile/saved');
   assert.ok(Array.isArray(rSaved.body.data.items));
   assert.ok(rSaved.body.data.source === 'saved_works' || rSaved.body.data.source === 'work_wahs');
+});
+
+test('Consolidated api/index.js router dispatches live direct and Vercel-rewritten requests end-to-end', async () => {
+  const rDirect = await invokeHandler(apiRouter, { url: '/api/health', ip: '203.0.113.120' });
+  assert.equal(rDirect.status, 200);
+  assertCommonContract(rDirect, 'ROUTER direct /api/health');
+  assert.equal(rDirect.body.data.connected, true);
+
+  const rRewrite = await invokeHandler(apiRouter, {
+    url: '/api/index?__route=poets&username=gulzar',
+    query: { __route: 'poets', username: 'gulzar' },
+    ip: '203.0.113.120'
+  });
+  assert.equal(rRewrite.status, 200);
+  assertCommonContract(rRewrite, 'ROUTER rewrite ?__route=poets');
+  assert.equal(rRewrite.body.data.poet.pen_name, 'Gulzar');
+  assert.ok(rRewrite.body.data.poet.writings.length >= 1);
 });
 
 test('Rate limiting triggers 429 RATE_LIMIT_EXCEEDED with Retry-After header', async () => {
